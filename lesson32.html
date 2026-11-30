@@ -861,6 +861,23 @@ A.jigok=function(){var el=$("#jun-key"),k=el?el.value.trim():"";if(!k){toast("�
     var m=S.jig,mk=matKeys(m);[mk.p,mk.s].forEach(function(x){delete S.c[x];});mk.w.forEach(function(x){delete S.w[x];});
     S.jig="";JUN=false;TBV.pg=0;GRP.list=null;touch();saveNow();render(true);setTimeout(liveSend,400);setTimeout(grpFetch,1200);toast(m+" 자료를 풀었습니다. 맡을 자료를 다시 고르세요.");
   }).catch(function(){toast("확인하지 못했습니다. 인터넷 연결을 확인해 주세요.");});};
+/* 자료 먼저 맡기: 같은 모둠 친구가 이미 맡은 자료는 고를 수 없다(네 자료가 모두 찼으면 겹쳐도 됨). 서버가 한 명씩 차례로 확인한다 */
+function grpTaken(){var me=S.user?liveKey(S.user):"",t={};(GRP.list||[]).forEach(function(x){if(x.key!==me&&x.jig)(t[x.jig]=t[x.jig]||[]).push(x.name);});t.full=ML.every(function(m){return t[m];});return t;}
+var _gV3c=V[3];V[3]=function(){var h=_gV3c();if(!S.grp)return h;var t=grpTaken();if(t.full)return h;
+  ML.forEach(function(m){if(!t[m]||S.jig===m)return;var re=new RegExp('(<button[^>]*data-act="jig" data-m="'+m+'")( disabled)?(>[\\s\\S]*?)(</button>)');
+    h=h.replace(re,function(_,a,d,b,c){return a+' disabled title="이미 맡은 친구가 있습니다"'+b+'<br><span class="count" style="color:#c0392b">'+t[m].map(esc).join(", ")+' 맡음</span>'+c;});});
+  return h;};
+var _gPaint=grpPaint;grpPaint=function(){_gPaint();if(S.step===3&&!S.jig){var sig=JSON.stringify(grpTaken());if(sig!==GRP.sig){GRP.sig=sig;render(true);}}};
+var _gJig2=A.jig;A.jig=function(d){if(!d||!d.m||S.jig===d.m)return;if(S.jig&&jigLocked())return;
+  if(!LIVE_URL||framed||!S.user||!S.grp){_gJig2(d);return;}
+  var t=grpTaken();if(t[d.m]&&!t.full){toast(t[d.m].join(", ")+"이(가) 이미 "+d.m+" 자료를 맡았습니다. 다른 자료를 고르세요.");return;}
+  if(GRP.claiming)return;GRP.claiming=true;
+  fetch(LIVE_URL+(LIVE_URL.indexOf("?")<0?"?":"&")+"action=claim&act="+ACT+"&ban="+encodeURIComponent(S.user.ban)+"&grp="+encodeURIComponent(S.grp)+"&key="+encodeURIComponent(liveKey(S.user))+"&m="+d.m+"&t="+Date.now())
+   .then(function(r){return r.json();}).then(function(r){GRP.claiming=false;
+     if(r&&r.members){GRP.list=r.members;GRP.at=Date.now();}
+     if(r&&!r.ok&&r.error==="taken"){GRP.sig="";render(true);toast((r.by||[]).join(", ")+"이(가) 방금 "+d.m+" 자료를 먼저 맡았습니다. 다른 자료를 고르세요.");return;}
+     _gJig2(d);})
+   .catch(function(){GRP.claiming=false;_gJig2(d);});};
 setInterval(liveSend,20000);setTimeout(liveSend,3000);
 (function(){var k=lsGet(PRE+"last"),d=k&&lsGet(k);if(d){try{S=Object.assign(fresh(),JSON.parse(d));}catch(e){S=fresh();}}})();
 render();
