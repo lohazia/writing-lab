@@ -285,7 +285,7 @@ function sc(){return S.scene==null?null:SC[S.scene];}
 
 /* ================= 단계 ================= */
 var STEPS=[
- {l:1,t:"짝 등록"},{l:1,t:"이야기 순서"},{l:1,t:"장면 고르기"},{l:1,t:"우리 장면 읽기"},{l:1,t:"구도 초안"},{l:1,t:"1차시 저장"},
+ {l:1,t:"짝 등록"},{l:1,t:"이야기 순서"},{l:1,t:"장면 고르기"},{l:1,t:"우리 장면 읽기"},{l:1,t:"구도 초안"},{l:1,t:"중간 저장"},
  {l:2,t:"루빈의 말투"},{l:2,t:"참고 그림"},{l:2,t:"그림책 글 쓰기"},{l:2,t:"글 카드·제출"}
 ];
 function ordDone(){return S.ord.ok.every(Boolean);}
@@ -402,7 +402,7 @@ function v0(){
    '<label class="f"><span>이름 (대표)</span><input type="text" id="r-name" value="'+esc(u.name)+'" autocomplete="off"></label>'+
    '<label class="f"><span>짝 이름</span><input type="text" id="r-mate" value="'+esc(u.mate)+'" placeholder="표지팀은 두 명" autocomplete="off"></label></div>'+
    '<div class="btns"><button class="btn pri" data-act="reg">등록하고 시작 →</button><button class="btn" data-act="loadpdf">저장한 PDF 불러오기</button><input type="file" id="pdfin" accept="application/pdf" hidden></div>'+
-   '<p class="meta">1차시에 저장한 PDF를 불러오면 2차시를 다른 크롬북에서도 이어서 할 수 있어요.</p></div>'+
+   '<p class="meta">1차시 끝에 내려받은 <b>중간 저장 PDF</b>를 불러오면 2차시를 다른 크롬북에서도 이어서 할 수 있어요.</p></div>'+
    '<div class="btns" style="justify-content:flex-end"><button class="btn sm" data-act="teacher">교사용 · 장면 배정과 인물 설정표</button></div></div>';
 }
 /* ---------- 1. 이야기 순서 맞히기 ---------- */
@@ -505,11 +505,12 @@ function cfgShow(big){
 function v3(){
   var d=doneOf(),miss=[];
   if(!d[0])miss.push("짝 등록");if(!d[1])miss.push("이야기 순서");if(!d[2])miss.push("장면 고르기");if(!d[3])miss.push("꼭 넣을 것 3가지, 짝 역할");if(!d[4])miss.push("구도 초안");
-  return '<div class="stack"><div class="card stack"><div class="head"><h2>5. 1차시 저장</h2><span class="meta">3분</span></div>'+
-   (miss.length?'<div class="todo">아직 남은 것: '+miss.join(", ")+'</div>':'<div class="okbox">1차시를 다 했어요! PDF로 저장해 클래스룸에 올려요.</div>')+
-   '<p class="lead">3칸 스케치 종이는 짝 이름을 쓰고 선생님께 내요. 2차시에 돌려받아 완성 그림을 그려요. 저장한 PDF는 1차시 활동지예요. 2차시에 다른 크롬북을 쓰게 되면 첫 화면에서 이 PDF를 불러오면 돼요.</p>'+
-   '<div class="btns"><button class="btn pri" data-act="pdf1"'+(miss.length?' disabled':'')+'>1차시 PDF 저장</button></div>'+
-   '<p class="meta">파일 이름: 국어활동지35_1차시_2학년'+esc(S.user?S.user.ban:"")+'반'+esc(S.user?S.user.num:"")+'번_'+esc(S.user?S.user.name:"")+'.pdf</p>'+
+  return '<div class="stack"><div class="card stack"><div class="head"><h2>5. 중간 저장</h2><span class="meta">3분</span></div>'+
+   (miss.length?'<div class="todo">아직 남은 것: '+miss.join(", ")+'</div>':'<div class="okbox">1차시를 다 했어요! 중간 저장 PDF를 내려받아 두어요.</div>')+
+   '<p class="lead">3칸 스케치 종이는 짝 이름을 쓰고 선생님께 내요. 2차시에 돌려받아 완성 그림을 그려요.</p>'+
+   '<div class="tip"><b>중간 저장 PDF는 클래스룸에 내지 않아요.</b> 대표 학생의 크롬북(또는 드라이브)에 보관만 해요. 2차시에 크롬북이 바뀌거나 대표가 결석하면 첫 화면에서 이 PDF를 불러와 이어서 해요. 클래스룸 제출은 2차시 끝에 <b>최종 PDF 하나</b>만 해요.</div>'+
+   '<div class="btns"><button class="btn pri" data-act="pdf1"'+(miss.length?' disabled':'')+'>중간 저장 PDF 내려받기</button></div>'+
+   '<p class="meta">파일 이름: 국어활동지35_중간저장_2학년'+esc(S.user?S.user.ban:"")+'반'+esc(S.user?S.user.num:"")+'번_'+esc(S.user?S.user.name:"")+'.pdf</p>'+
    nav(4,6,"2차시 시작 →")+'</div></div>';
 }
 /* ---------- 4. 루빈의 말투 ---------- */
@@ -594,17 +595,18 @@ function countUpd(){
 /* ---------- 7. 글 카드·제출 ---------- */
 function v7(){
   var d=doneOf(),miss=[];
+  if(!d[3])miss.push("1차시 우리 장면 읽기(꼭 넣을 것, 짝 역할)");if(!d[4])miss.push("1차시 구도 초안");
   if(!d[6])miss.push("말투 연습");if(!d[7])miss.push("참고 그림에서 빌려 올 것");
   if(!d[8])miss.push(isCover()?"표지 글(제목, 속표지, 뒤표지)":"그림책 글 40자 이상");
   if(!isCover()&&len(S.w.text)>MAXC)miss.push("글이 "+MAXC+"자를 넘음");
   var fc=TONE.filter(function(t,i){return S.w.feats[i];}).length;
   if(!isCover()&&fc<2)miss.push("말투 특징 두 가지 이상 표시");
-  return '<div class="stack"><div class="card stack"><div class="head"><h2>9. 글 카드·제출</h2><span class="meta">5분</span></div>'+
-   (miss.length?'<div class="todo">아직 남은 것: '+miss.join(", ")+'</div>':'<div class="okbox">다 했어요! PDF로 저장해 클래스룸에 올려요.</div>')+
-   '<p class="lead">PDF 첫 장은 선생님이 그대로 인쇄해서 그림에 붙이는 <b>글 카드</b>, 둘째 장부터는 오늘 활동 기록이에요.</p>'+
+  return '<div class="stack"><div class="card stack"><div class="head"><h2>9. 글 카드·최종 제출</h2><span class="meta">5분</span></div>'+
+   (miss.length?'<div class="todo">아직 남은 것: '+miss.join(", ")+'</div>':'<div class="okbox">다 했어요! 최종 PDF를 저장해 클래스룸에 하나만 올려요.</div>')+
+   '<p class="lead">최종 PDF 첫 장은 선생님이 그대로 인쇄해서 그림에 붙이는 <b>글 카드</b>, 둘째 장부터는 <b>1·2차시 활동 기록</b>이에요. 이 파일 하나만 클래스룸에 내요.</p>'+
    (isCover()?'':'<div class="bookwrap"><div class="bookcard">'+esc(S.w.text)+'</div></div>')+
-   '<div class="btns"><button class="btn pri" data-act="pdf2"'+(miss.length?' disabled':'')+'>2차시 PDF 저장</button></div>'+
-   '<p class="meta">파일 이름: 국어활동지35_2차시_2학년'+esc(S.user?S.user.ban:"")+'반'+esc(S.user?S.user.num:"")+'번_'+esc(S.user?S.user.name:"")+'.pdf</p>'+
+   '<div class="btns"><button class="btn pri" data-act="pdf2"'+(miss.length?' disabled':'')+'>최종 PDF 저장 (제출용)</button></div>'+
+   '<p class="meta">파일 이름: 국어활동지35_그림책_2학년'+esc(S.user?S.user.ban:"")+'반'+esc(S.user?S.user.num:"")+'번_'+esc(S.user?S.user.name:"")+'.pdf</p>'+
    '<div class="btns" style="justify-content:space-between">'+'<button class="btn" data-act="go" data-i="8">← 이전</button><button class="btn sm" data-act="reset">새로 시작 (이 크롬북의 기록 지우기)</button></div>'+
    '<p id="rsAsk" hidden class="todo">정말 지울까요? 제출을 마친 뒤에만 지워요. <button class="btn sm" data-act="resetY">지우기</button> <button class="btn sm" data-act="resetN">취소</button></p>'+
    '</div></div>';
@@ -617,8 +619,8 @@ function htmlText(html){
 }
 function recordHTML(lesson){
   var u=S.user||{},x=sc()||{t:""},w=S.w,c=w.cover;
-  var h='<h1>'+(lesson===1?'1차시':'2차시')+' · 「목요일엔 떡볶이를」 협동 그림책</h1><div class="whoL">2학년 '+esc(u.ban)+'반 '+esc(u.num)+'번 '+esc(u.name)+' · 짝 '+esc(u.mate)+' · 활동지(35) · '+new Date().toLocaleDateString("ko-KR")+'</div>'+
-   '<h2>우리 장면</h2><div class="a">'+(S.scene===0?'표지팀':S.scene+'번')+' '+esc(x.t)+'</div>'+
+  var h='<h1>'+(lesson===1?'중간 저장(1차시)':'최종 제출(1·2차시)')+' · 「목요일엔 떡볶이를」 협동 그림책</h1><div class="whoL">2학년 '+esc(u.ban)+'반 '+esc(u.num)+'번 '+esc(u.name)+' · 짝 '+esc(u.mate)+' · 활동지(35) · '+new Date().toLocaleDateString("ko-KR")+'</div>'+
+   (lesson===2?'<div style="font-weight:600;color:#555;margin-top:6px">▶ 1차시</div>':'')+'<h2>우리 장면</h2><div class="a">'+(S.scene===0?'표지팀':S.scene+'번')+' '+esc(x.t)+'</div>'+
    '<h2>꼭 넣어야 할 것 3가지</h2><div class="a">'+esc(S.s1.must)+'</div>'+
    '<h2>짝 역할</h2><div class="a">'+esc(u.name)+': '+esc(S.s1.roleA)+'<br>'+esc(u.mate)+': '+esc(S.s1.roleB)+'</div>';
   var O=S.ord,k=S.k;
@@ -626,7 +628,7 @@ function recordHTML(lesson){
   h+='<h2>구도 초안</h2><div class="a">'+(S.scene===0?'앞표지 그림: '+esc(k.front)+'<br>제목 자리: '+esc(k.tpos)+'<br>뒤표지 그림: '+esc(k.back):
     '그릴 순간: '+esc(k.moment)+'<br>고른 구도: '+(k.pick?['①','②','③'][+k.pick-1]+' '+SHOTS[+k.pick-1][1]:'')+' · '+esc(k.eye)+'<br>고른 까닭: '+esc(k.why))+'</div>';
   if(lesson===2){
-    h+='<h2>루빈의 말투 연습</h2><div class="a">'+esc(w.try1)+'</div>'+
+    h+='<div style="font-weight:600;color:#555;margin-top:16px">▶ 2차시</div><h2>루빈의 말투 연습</h2><div class="a">'+esc(w.try1)+'</div>'+
      '<h2>참고 그림</h2><div class="a">덧붙인 구도: '+esc(w.comp)+'<br>빌려 올 것: '+esc(w.compNote)+'</div>';
     if(S.scene===0)h+='<h2>표지 글</h2><div class="a">제목: '+esc(c.title||"목요일엔 떡볶이를")+'<br>제목 글씨 아이디어: '+esc(c.idea)+'<br>속표지: '+esc(c.inner)+'<br>뒤표지: '+esc(c.back)+'</div>';
     else h+='<h2>그림책 글 ('+len(w.text)+'자)</h2><div class="a">'+esc(w.text)+'</div><h2>스스로 표시한 말투 특징</h2><div class="a">'+(TONE.filter(function(t,i){return w.feats[i];}).map(function(t){return t[0];}).join(", ")||"없음")+'</div>';
@@ -635,7 +637,7 @@ function recordHTML(lesson){
 }
 function packState(lesson){
   var o=JSON.parse(JSON.stringify(S));
-  try{o.__text=htmlText(recordHTML(lesson));var d=doneOf();o.__meta={act:ACT,title:ACT_TITLE+" "+lesson+"차시",done:d.filter(Boolean).length+"/"+d.length,first:(S.scene===0?"표지":S.scene)+"번 장면",miss:len(S.w.text)+"자"};}catch(e){}
+  try{o.__text=htmlText(recordHTML(lesson));var d=doneOf();o.__meta={act:ACT,title:ACT_TITLE+(lesson===1?" 중간 저장":" 최종(1·2차시)"),done:d.filter(Boolean).length+"/"+d.length,first:(S.scene===0?"표지":S.scene)+"번 장면",miss:len(S.w.text)+"자"};}catch(e){}
   var b=new TextEncoder().encode(JSON.stringify(o)),s="";for(var i=0;i<b.length;i+=8192)s+=String.fromCharCode.apply(null,b.subarray(i,i+8192));return btoa(s);
 }
 function unpackPDF(buf){var t=new TextDecoder("latin1").decode(buf),k=t.lastIndexOf(MARK);if(k<0)return null;var e=t.indexOf("\n",k),s=atob(t.slice(k+MARK.length,e<0?t.length:e).trim()),b=new Uint8Array(s.length);for(var i=0;i<s.length;i++)b[i]=s.charCodeAt(i);return new TextDecoder("utf-8").decode(b);}
@@ -655,7 +657,7 @@ function cardHTML(){
 }
 function makePDF(lesson){
   if(typeof html2canvas!=="function"||!window.jspdf){toast("PDF 기능을 불러오지 못했어요. 인터넷 연결을 확인하고 새로 고침 해요.");return;}
-  var u=S.user,name="국어활동지35_"+lesson+"차시_2학년"+u.ban+"반"+u.num+"번_"+u.name+".pdf";
+  var u=S.user,name="국어활동지35_"+(lesson===1?"중간저장":"그림책")+"_2학년"+u.ban+"반"+u.num+"번_"+u.name+".pdf";
   var rec=document.createElement("div");rec.className="sheet";rec.innerHTML=recordHTML(lesson);document.body.appendChild(rec);
   var card=null;if(lesson===2){card=document.createElement("div");card.className="cardsheet";card.innerHTML=cardHTML();document.body.appendChild(card);}
   toast("PDF를 만드는 중이에요. 잠시 기다려요.");
