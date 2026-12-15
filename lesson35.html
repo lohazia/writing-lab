@@ -158,6 +158,35 @@ table.lv td,table.lv th{border-bottom:1px solid var(--line);padding:6px 8px;text
 .sheet h2{font-family:"Do Hyeon",sans-serif;font-weight:400;font-size:18px;color:#a8321f;margin:14px 0 4px}
 .sheet .a{white-space:pre-wrap;border:1px solid #e5e5e5;border-radius:8px;padding:8px 10px;min-height:26px}
 .cardsheet{position:absolute;left:-10000px;top:0;width:1123px;height:794px;background:#fff;color:#222;font-family:"Gowun Dodum",sans-serif}
+/* 이야기 순서 맞히기 */
+.ordpart{border:1.5px solid var(--line);border-radius:18px;padding:14px 16px;display:grid;gap:10px;background:var(--surface)}
+.ordpart.done{border-color:var(--ok)}
+.ordpart h3{font-family:var(--display);font-weight:400;font-size:1.3rem;margin:0;color:var(--accent)}
+.slots{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.slot{min-height:96px;border:2px dashed var(--line);border-radius:14px;padding:8px 10px;display:grid;align-content:start;gap:2px;font:inherit;color:inherit;background:transparent;text-align:left}
+.slot .k{font-family:var(--display);color:var(--muted);font-size:1.1rem;line-height:1}
+.slot.fill{border-style:solid;border-color:var(--accent);background:var(--accent-soft);cursor:pointer}
+.slot.ok{border-color:var(--ok);background:var(--ok-soft);cursor:default}
+.slot.no{border-color:var(--warn);background:var(--warn-soft)}
+.slot b,.oc b{font-size:.95rem}
+.slot small,.oc small{color:var(--muted);font-size:.8rem;line-height:1.4}
+.pool{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px}
+.oc{border:1.5px solid var(--line);background:var(--bg);border-radius:12px;padding:8px 10px;text-align:left;cursor:pointer;font:inherit;color:inherit;display:grid;gap:2px}
+.oc:hover{border-color:var(--accent)}
+.toc{margin:0;padding-left:1.4em;columns:2;column-gap:28px}
+.toc li{break-inside:avoid;margin:2px 0}
+@media(max-width:760px){.slots{grid-template-columns:repeat(2,minmax(0,1fr))}.toc{columns:1}}
+/* 구도 초안 */
+.shots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.shot{border:1.5px solid var(--line);border-radius:14px;padding:10px 12px;display:grid;gap:6px;background:var(--surface);font:inherit;color:inherit;text-align:left;cursor:pointer}
+.shot.on{border:3px solid var(--accent);background:var(--accent-soft)}
+.shot svg{width:100%;height:auto;display:block;background:var(--bg);border-radius:8px}
+.shot b{font-family:var(--display);font-weight:400;font-size:1.15rem}
+.shot small{color:var(--muted);font-size:.84rem}
+@media(max-width:760px){.shots{grid-template-columns:1fr}}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.gate{border:2px solid var(--accent);border-radius:16px;padding:14px 16px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.gate.open{border-color:var(--ok);background:var(--ok-soft)}
 </style>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
@@ -194,6 +223,26 @@ var SC=[
  {t:"매운 치즈떡볶이",pg:[40,41],s:"검색하지 않고, 틀려 가며 만든 매운 치즈떡볶이. 까치산 볼 빨간 아이 아래에서 그 떡볶이를 먹으며 루빈은 펄쩍펄쩍 뛰고 눈물을 흘려요.",draw:"흐린 하늘, 소나무 아래에서 떡볶이를 먹으며 눈물을 흘리는 루빈"}
 ];
 var MAXSC=SC.length-1;
+/* 이야기 순서 맞히기: 3부로 나눠 부마다 5장면. mix는 처음에 섞여 보이는 순서 */
+var PARTS=[
+ {t:"1부 · 첫 만남",d:"루빈이 할머니를 처음 만나 집과 떡볶이를 알게 되는 날",s:[1,2,3,4,5],mix:[3,5,1,4,2]},
+ {t:"2부 · 기다려지는 목요일",d:"목요일이 기다려지기 시작하고, 함께 요리하고 소풍을 가요",s:[6,7,8,9,10],mix:[8,6,10,7,9]},
+ {t:"3부 · 혼자인 사람들, 그리고 이별",d:"루빈이 '혼자'와 '걱정'을 알게 되고, 할머니를 떠나보내요",s:[11,12,13,14,15],mix:[13,11,15,12,14]}
+];
+var SHOTS=[
+ ["1","멀리서","장소 전체가 보여요. 어디에서 일어난 일인지 알려 줘요."],
+ ["2","중간","두 인물의 몸짓이 다 보여요. 무엇을 하고 있는지 알려 줘요."],
+ ["3","가까이","얼굴, 손, 물건이 크게 보여요. 어떤 마음인지 알려 줘요."]
+];
+var EYES=["눈높이에서","위에서 내려다보며","아래에서 올려다보며"];
+var TPOS=["위쪽","가운데","아래쪽"];
+function shotSVG(n){
+  var fr='<rect x="2" y="2" width="116" height="78" rx="4" fill="none" stroke="currentColor" stroke-opacity=".35"/><rect x="2" y="66" width="116" height="14" fill="currentColor" fill-opacity=".08"/>';
+  var p=function(x,y,k){return '<g transform="translate('+x+' '+y+') scale('+k+')" fill="none" stroke="currentColor" stroke-width="'+(2/k)+'" stroke-linecap="round"><circle cx="0" cy="-12" r="5"/><path d="M0 -7V6M-6 -2H6M0 6L-5 16M0 6L5 16"/></g>';};
+  if(n==="1")return '<svg viewBox="0 0 120 82">'+fr+'<path d="M8 50 Q35 34 60 44 T112 38" fill="none" stroke="currentColor" stroke-opacity=".4"/><path d="M92 16 L86 40 M92 16 L80 30 M92 16 L104 30" stroke="currentColor" stroke-opacity=".5" fill="none"/>'+p(46,46,.55)+p(56,46,.55)+'</svg>';
+  if(n==="2")return '<svg viewBox="0 0 120 82">'+fr+p(42,40,1.3)+p(78,40,1.3)+'</svg>';
+  return '<svg viewBox="0 0 120 82">'+fr+'<circle cx="60" cy="32" r="20" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="53" cy="29" r="2" fill="currentColor"/><circle cx="67" cy="29" r="2" fill="currentColor"/><path d="M53 39 Q60 44 67 39" fill="none" stroke="currentColor" stroke-width="2"/><path d="M28 64 Q40 52 52 60" fill="none" stroke="currentColor" stroke-width="2"/></svg>';
+}
 var TONE=[
  ["숫자와 데이터로 말해요","7분 21초, 72.64%처럼 정확한 숫자"],
  ["감정에 이름표를 붙여요","이것은 '상쾌함'이다처럼 감정을 낱말로 확인"],
@@ -210,12 +259,22 @@ var CFGF=[
 ];
 
 /* ================= 상태 ================= */
-var LS="pb35-v1",S,framed=false,liveOk=null,liveLast="",T=null,PK={ban:"",list:[],at:0,err:""},CFG={ban:"",cfg:null};
+var LS="pb35-v1",S,framed=false,liveOk=null,liveLast="",T=null,PK={ban:"",list:[],at:0,err:""},CFG={ban:"",cfg:null},GATE={open:null,err:""};
 try{framed=window.self!==window.top;}catch(e){framed=true;}
-function fresh(){return {v:1,user:null,lesson:1,step:0,scene:null,s1:{must:"",roleA:"",roleB:""},w:{try1:"",comp:"",compNote:"",text:"",feats:{},cover:{title:"",inner:"",back:"",idea:""}},lock:{}};}
+function freshOrd(){return {a:[[],[],[]],ok:[false,false,false],tries:[0,0,0],shown:[false,false,false],chk:[null,null,null],want:""};}
+function freshK(){return {moment:"",pick:"",eye:"",why:"",front:"",tpos:"",back:""};}
+function fresh(){return {v:2,user:null,lesson:1,step:0,scene:null,ord:freshOrd(),k:freshK(),s1:{must:"",roleA:"",roleB:""},w:{try1:"",comp:"",compNote:"",text:"",feats:{},cover:{title:"",inner:"",back:"",idea:""}},lock:{}};}
+/* 단계가 8개였던 첫 판(v1) 기록을 새 단계(10개)로 옮김 */
+function migrate(d){
+  if(!d||typeof d!=="object")return null;
+  if(d.v===1){var map=[0,2,3,5,6,7,8,9];d.step=map[d.step]||0;d.ord=freshOrd();if(d.scene!=null)d.ord.ok=[true,true,true];d.k=freshK();d.v=2;}
+  if(d.v!==2)return null;
+  if(!d.ord)d.ord=freshOrd();if(!d.k)d.k=freshK();
+  return d;
+}
 function lsGet(){try{return JSON.parse(localStorage.getItem(LS)||"null");}catch(e){return null;}}
 function lsSet(){try{localStorage.setItem(LS,JSON.stringify(S));}catch(e){}}
-S=lsGet();if(!S||S.v!==1)S=fresh();
+S=migrate(lsGet())||fresh();
 var $=function(s){return document.querySelector(s);};
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
 function toast(m){var t=$("#toast");t.textContent=m;t.classList.add("show");clearTimeout(t._h);t._h=setTimeout(function(){t.classList.remove("show");},3000);}
@@ -226,19 +285,23 @@ function sc(){return S.scene==null?null:SC[S.scene];}
 
 /* ================= 단계 ================= */
 var STEPS=[
- {l:1,t:"짝 등록"},{l:1,t:"장면 고르기"},{l:1,t:"우리 장면 읽기"},{l:1,t:"1차시 저장"},
+ {l:1,t:"짝 등록"},{l:1,t:"이야기 순서"},{l:1,t:"장면 고르기"},{l:1,t:"우리 장면 읽기"},{l:1,t:"구도 초안"},{l:1,t:"1차시 저장"},
  {l:2,t:"루빈의 말투"},{l:2,t:"참고 그림"},{l:2,t:"그림책 글 쓰기"},{l:2,t:"글 카드·제출"}
 ];
+function ordDone(){return S.ord.ok.every(Boolean);}
+function kDone(){var k=S.k;if(S.scene==null)return false;
+  if(isCover())return k.front.trim().length>=5&&!!k.tpos&&k.back.trim().length>=5;
+  return k.moment.trim().length>=5&&!!k.pick&&!!k.eye&&lenNs(k.why)>=10;}
 function doneOf(){
   var u=S.user,c=S.scene!=null,w=S.w;
   var txt=isCover()?(w.cover.title.trim()&&w.cover.inner.trim()&&w.cover.back.trim()):(lenNs(w.text)>=40);
-  return [!!(u&&u.ban&&u.num&&u.name&&u.mate),c,c&&S.s1.must.trim().length>=5&&S.s1.roleA.trim()&&S.s1.roleB.trim(),!!S.lock.s1pdf,
-    lenNs(w.try1)>=10,w.comp.trim().length>=4,!!txt,!!S.lock.s2pdf];
+  return [!!(u&&u.ban&&u.num&&u.name&&u.mate),ordDone(),c,c&&S.s1.must.trim().length>=5&&S.s1.roleA.trim()&&S.s1.roleB.trim(),kDone(),!!S.lock.s1pdf,
+    lenNs(w.try1)>=10,w.compNote.trim().length>=4,!!txt,!!S.lock.s2pdf];
 }
 function canGo(i){
   if(i<=0)return true;
   if(!S.user)return false;
-  if(i>=2&&S.scene==null)return false;
+  if(i>=3&&S.scene==null)return false;
   return true;
 }
 
@@ -270,6 +333,11 @@ function pkLoad(ban,cb){
     if(cb)cb();
   }).catch(function(){PK.err="연결하지 못했어요. 잠시 뒤 다시 시도해요.";if(cb)cb();});
 }
+function relLoad(cb){
+  if(!S.user||T)return;
+  api("action=rel&id="+encodeURIComponent(liveKey(S.user))).then(function(d){var o=!!(d&&d.open);if(S.lock&&o!==GATE.open&&GATE.open===false&&o)toast("장면 고르기가 열렸어요!");GATE.open=o;GATE.err="";if(cb)cb();})
+   .catch(function(){GATE.err="선생님 화면과 연결하지 못했어요.";if(cb)cb();});
+}
 function takenBy(n){return PK.list.filter(function(x){return x.scene===n;})[0];}
 function cfgLoad(ban,cb){
   if(!ban)return;
@@ -296,7 +364,7 @@ function render(){
   renderNav();
   var m=$("#main");
   if(T){m.innerHTML=teacherView();return;}
-  var f=[v0,v1,v2,v3,v4,v5,v6,v7][S.step]||v0;
+  var f=[v0,vOrd,v1,v2,vK,v3,v4,v5,v6,v7][S.step]||v0;
   m.innerHTML=f();
   if(S.step===6)countUpd();
   fitCards();
@@ -333,9 +401,39 @@ function v0(){
    '<label class="f"><span>번호 (대표)</span><input type="number" id="r-num" min="1" max="40" value="'+esc(u.num)+'"></label>'+
    '<label class="f"><span>이름 (대표)</span><input type="text" id="r-name" value="'+esc(u.name)+'" autocomplete="off"></label>'+
    '<label class="f"><span>짝 이름</span><input type="text" id="r-mate" value="'+esc(u.mate)+'" placeholder="표지팀은 두 명" autocomplete="off"></label></div>'+
-   '<div class="btns"><button class="btn pri" data-act="reg">등록하고 장면 고르기 →</button><button class="btn" data-act="loadpdf">저장한 PDF 불러오기</button><input type="file" id="pdfin" accept="application/pdf" hidden></div>'+
+   '<div class="btns"><button class="btn pri" data-act="reg">등록하고 시작 →</button><button class="btn" data-act="loadpdf">저장한 PDF 불러오기</button><input type="file" id="pdfin" accept="application/pdf" hidden></div>'+
    '<p class="meta">1차시에 저장한 PDF를 불러오면 2차시를 다른 크롬북에서도 이어서 할 수 있어요.</p></div>'+
    '<div class="btns" style="justify-content:flex-end"><button class="btn sm" data-act="teacher">교사용 · 장면 배정과 인물 설정표</button></div></div>';
+}
+/* ---------- 1. 이야기 순서 맞히기 ---------- */
+function ocInner(n){var x=SC[n];return '<b>'+esc(x.t)+'</b><small>'+esc(x.draw)+'</small>';}
+function vOrd(){
+  var O=S.ord,h="";
+  PARTS.forEach(function(P,pi){
+    if(pi>0&&!O.ok[pi-1])return;
+    var a=O.a[pi],ok=O.ok[pi],chk=O.chk[pi];
+    var slots=P.s.map(function(_,k){var n=a[k];
+      if(n==null)return '<div class="slot"><span class="k">'+(k+1)+'</span><small>빈 칸</small></div>';
+      var cls=ok?' ok':(chk?(chk[k]?' ok':' no'):' fill');
+      return '<button class="slot'+cls+'" data-act="ordout" data-p="'+pi+'" data-k="'+k+'"'+(ok?' disabled':'')+'><span class="k">'+(ok?P.s[k]+'번':(k+1))+'</span>'+ocInner(n)+'</button>';}).join("");
+    var pool=P.mix.filter(function(n){return a.indexOf(n)<0;}).map(function(n){return '<button class="oc" data-act="ordin" data-p="'+pi+'" data-n="'+n+'">'+ocInner(n)+'</button>';}).join("");
+    var msg="";
+    if(ok)msg='<div class="okbox">'+(O.shown[pi]?'정답을 확인했어요.':'다 맞혔어요! ('+(O.tries[pi]+1)+'번 만에)')+(pi<2?' 다음 부로 가요.':'')+'</div>';
+    else if(chk){var c=chk.filter(Boolean).length;msg='<div class="todo">'+c+'개 맞았어요. 빨간 카드를 눌러 빼고 다시 놓아 보아요.'+(O.tries[pi]>=2?' <button class="btn sm" data-act="ordshow" data-p="'+pi+'">정답 보기</button>':'')+'</div>';}
+    h+='<section class="ordpart'+(ok?' done':'')+'"><h3>'+esc(P.t)+'</h3><p class="meta" style="margin:0">'+esc(P.d)+'</p>'+
+      '<div class="slots">'+slots+'</div>'+(ok?'':'<div><b>그림 카드</b> <span class="meta">일어난 순서대로 누르면 빈 칸에 차례로 들어가요.</span></div><div class="pool">'+(pool||'<span class="meta" style="grid-column:1/-1">카드를 다 놓았어요. 확인을 눌러요.</span>')+'</div>'+
+      '<div class="btns"><button class="btn pri" data-act="ordchk" data-p="'+pi+'"'+(a.length<5?' disabled':'')+'>확인</button><button class="btn" data-act="ordclr" data-p="'+pi+'">다시 놓기</button></div>')+msg+'</section>';
+  });
+  var all=ordDone();
+  if(all){
+    h+='<div class="card stack"><div class="head"><h2>우리 그림책 차례</h2><span class="meta">표지 + 15장면</span></div>'+
+     '<ol class="toc" start="0"><li><b>표지·속표지·뒤표지</b> (표지팀 3명)</li>'+SC.slice(1).map(function(x){return '<li><b>'+esc(x.t)+'</b>'+(x.flag?' · '+esc(x.flag):'')+'</li>';}).join("")+'</ol>'+
+     '<label class="f"><span>짝과 그려 보고 싶은 장면 (2개, 번호와 까닭)</span>'+inp("ord.want",O.want,"예: 4번 콩나물떡볶이, 9번 볼 빨간 아이 아래에서 — 표정을 재미있게 그릴 수 있어서")+'</label>'+
+     '<p class="meta">선생님이 장면 고르기를 열면 먼저 고른 짝이 그 장면을 맡아요. 원하는 장면이 겹칠 수 있으니 두 개를 생각해 두어요.</p></div>';
+  }
+  return '<div class="stack"><div class="card stack"><div class="head"><h2>1. 이야기 순서 맞히기</h2><span class="meta">10분 · 짝과 함께</span></div>'+
+   '<p class="lead">우리 반 그림책은 표지와 15장면으로 만들어요. 장면을 고르기 전에, 짝과 함께 1학기에 읽은 이야기의 흐름을 되살려 보아요. 부마다 그림 카드 5장을 일어난 순서대로 놓아요.</p></div>'+
+   h+nav(0,2,"장면 고르기 →",all)+'</div>';
 }
 /* ---------- 1. 장면 고르기 ---------- */
 function v1(){
@@ -346,12 +444,15 @@ function v1(){
       '<span class="no">'+(i===0?'표지팀 (3명)':i)+'</span><b>'+esc(x.t)+'</b>'+(x.flag?'<span class="flag">'+esc(x.flag)+'</span>':'')+
       '<small>'+esc(x.s)+'</small>'+(tk?'<span class="by">'+(mine?'✔ 우리 장면 · ':'')+esc(tk.names)+'</span>':'')+'</button>';
   }).join("")+'</div>';
-  var left=SC.length-PK.list.length;
-  return '<div class="stack"><div class="card stack"><div class="head"><h2>1. 장면 고르기</h2><span class="meta">5분 · '+(PK.at?'남은 장면 '+left+'개 · 8초마다 새로 읽음':'')+'</span></div>'+
+  var left=SC.length-PK.list.length,closed=GATE.open!==true&&!GATE.err;
+  if(closed)grid=grid.replace(/data-act="pick"/g,'data-act="pickwait"');
+  var gate=closed?'<div class="gate"><div><b>⏳ 아직 장면 고르기 전이에요.</b><br><span class="meta">선생님이 교실 화면으로 장면들을 소개한 뒤 열어 주어요. 그동안 짝과 그리고 싶은 장면 두 개를 정해 두어요.</span></div><button class="btn sm" data-act="relre">열렸는지 확인</button></div>':
+    (GATE.err?'<div class="todo">'+esc(GATE.err)+' 선생님께 알려요.</div>':'<div class="gate open"><b>장면 고르기가 열렸어요. 짝과 의논해서 골라요!</b></div>');
+  return '<div class="stack"><div class="card stack"><div class="head"><h2>2. 장면 고르기</h2><span class="meta">5분 · '+(PK.at?'남은 장면 '+left+'개 · 8초마다 새로 읽음':'')+'</span></div>'+
    '<p class="lead">짝과 의논해서 맡고 싶은 장면을 골라요. 회색 카드는 이미 다른 짝이 고른 장면이에요. 다른 장면을 누르면 우리 장면이 바뀌어요.</p>'+
-   (PK.err?'<div class="todo">'+esc(PK.err)+'</div>':'')+grid+
+   gate+(PK.err?'<div class="todo">'+esc(PK.err)+'</div>':'')+grid+
    (S.scene!=null?'<div class="okbox">우리 장면: <b>'+(S.scene===0?'표지팀':S.scene+'번')+' '+esc(SC[S.scene].t)+'</b></div>':'')+
-   nav(0,2,"우리 장면 읽기 →",S.scene!=null)+'</div></div>';
+   nav(1,3,"우리 장면 읽기 →",S.scene!=null)+'</div></div>';
 }
 /* ---------- 2. 우리 장면 읽기 ---------- */
 function ctxHTML(){
@@ -361,13 +462,35 @@ function ctxHTML(){
 }
 function v2(){
   var x=sc();if(!x)return v1();
-  var inner='<div class="card stack"><div class="head"><h2>2. 우리 장면 읽기</h2><span class="meta">'+(isCover()?'교과서 24쪽, 41쪽':'교과서 '+pgText(x.pg))+'</span></div>'+
+  var inner='<div class="card stack"><div class="head"><h2>3. 우리 장면 읽기</h2><span class="meta">'+(isCover()?'교과서 24쪽, 41쪽':'교과서 '+pgText(x.pg))+'</span></div>'+
    '<div class="tip"><b>'+(isCover()?'표지팀':S.scene+'번')+' '+esc(x.t)+'</b><br>'+esc(x.s)+(x.note?'<br><b>'+esc(x.note)+'</b>':'')+'</div>'+ctxHTML()+
    '<p class="lead">교과서에서 우리 장면을 짝과 함께 소리 내어 읽어요.</p>'+
    '<label class="f"><span>우리 장면에 꼭 넣어야 할 것 3가지</span>'+ta("s1.must",S.s1.must,isCover()?"예: 제목 글씨, 할머니와 루빈이 함께 있는 모습, 떡볶이":"인물의 행동, 소재(물건), 숫자나 말 등을 교과서에서 찾아 써요.")+'</label>'+
    '<div class="row2"><label class="f"><span>'+esc(S.user?S.user.name:"대표")+'의 역할</span>'+inp("s1.roleA",S.s1.roleA,"예: 인물 밑그림, 글 타이핑")+'</label>'+
    '<label class="f"><span>'+esc(S.user&&S.user.mate?S.user.mate:"짝")+'의 역할</span>'+inp("s1.roleB",S.s1.roleB,"예: 배경과 색칠, 글 다듬기")+'</label></div>'+
-   cfgShow(false)+nav(1,3)+'</div>';
+   cfgShow(false)+nav(2,4,"구도 초안 →")+'</div>';
+  return withTB(x.pg,inner);
+}
+/* ---------- 4. 구도 초안 ---------- */
+function optBtns(key,list,cur){return '<div class="opts">'+list.map(function(v){return '<button class="chip'+(cur===v?' on':'')+'" data-act="opt" data-k="'+key+'" data-v="'+esc(v)+'">'+esc(v)+'</button>';}).join("")+'</div>';}
+function vK(){
+  var x=sc();if(!x)return v1();var k=S.k,inner;
+  var band=CFG.cfg&&String(CFG.cfg.cl||"").trim()?CFG.cfg.cl:"도화지 아래쪽 띠를 비워 두기";
+  var paper='<div class="notice"><b>✏️ 3칸 스케치 종이</b><ol><li>'+(isCover()?'세 칸에 <b>앞표지, 속표지, 뒤표지</b>를 하나씩 작게 그려요.':'세 칸에 <b>같은 순간</b>을 멀리서, 중간, 가까이 <b>세 가지 구도</b>로 작게 그려요.')+'</li><li>잘 그릴 필요 없어요. 동그라미 얼굴과 막대 몸이면 충분해요. 칸마다 2분 정도.</li><li>칸 아래 회색 띠는 글 자리예요. 우리 반 약속: '+esc(band)+'</li></ol></div>';
+  if(isCover()){
+    inner='<div class="card stack"><div class="head"><h2>4. 구도 초안 · 표지</h2><span class="meta">12분 · 종이와 함께</span></div>'+paper+
+     '<label class="f"><span>앞표지 대표 그림 (누가, 어디서, 무엇을)</span>'+ta("k.front",k.front,"예: 붉은 소나무 아래에서 떡볶이 그릇을 사이에 두고 웃는 할머니와 루빈")+'</label>'+
+     '<div class="f"><span>제목 글씨 자리</span>'+optBtns("k.tpos",TPOS,k.tpos)+'</div>'+
+     '<label class="f"><span>뒤표지 그림</span>'+ta("k.back",k.back,"예: 빈 그릇 두 개와 이젤, 작게 핀 찔레꽃")+'</label>'+
+     nav(3,5)+'</div>';
+    return withTB(x.pg,inner);
+  }
+  inner='<div class="card stack"><div class="head"><h2>4. 구도 초안</h2><span class="meta">12분 · 종이와 함께</span></div>'+ctxHTML()+paper+
+   '<label class="f"><span>그림으로 남길 한 순간 (우리 장면에서 딱 한 장면)</span>'+inp("k.moment",k.moment,"예: 루빈이 떡볶이를 처음 먹고 혀가 화끈거려 물컵을 든 순간")+'</label>'+
+   '<div class="f"><span>세 칸 중 고른 구도</span><div class="shots">'+SHOTS.map(function(o){return '<button class="shot'+(k.pick===o[0]?' on':'')+'" data-act="opt" data-k="k.pick" data-v="'+o[0]+'">'+shotSVG(o[0])+'<b>'+(['①','②','③'][+o[0]-1])+' '+o[1]+'</b><small>'+o[2]+'</small></button>';}).join("")+'</div></div>'+
+   '<div class="f"><span>보는 눈의 높이</span>'+optBtns("k.eye",EYES,k.eye)+'</div>'+
+   '<label class="f"><span>이 구도를 고른 까닭 (우리 장면에서 가장 보여 주고 싶은 것)</span>'+ta("k.why",k.why,"예: 매워서 놀란 루빈의 얼굴이 이 장면의 재미라서 가까이에서 크게 그리기로 했다.")+'</label>'+
+   nav(3,5)+'</div>';
   return withTB(x.pg,inner);
 }
 function cfgShow(big){
@@ -381,25 +504,25 @@ function cfgShow(big){
 /* ---------- 3. 1차시 저장 ---------- */
 function v3(){
   var d=doneOf(),miss=[];
-  if(!d[0])miss.push("짝 등록");if(!d[1])miss.push("장면 고르기");if(!d[2])miss.push("꼭 넣을 것 3가지, 짝 역할");
-  return '<div class="stack"><div class="card stack"><div class="head"><h2>3. 1차시 저장</h2><span class="meta">3분</span></div>'+
+  if(!d[0])miss.push("짝 등록");if(!d[1])miss.push("이야기 순서");if(!d[2])miss.push("장면 고르기");if(!d[3])miss.push("꼭 넣을 것 3가지, 짝 역할");if(!d[4])miss.push("구도 초안");
+  return '<div class="stack"><div class="card stack"><div class="head"><h2>5. 1차시 저장</h2><span class="meta">3분</span></div>'+
    (miss.length?'<div class="todo">아직 남은 것: '+miss.join(", ")+'</div>':'<div class="okbox">1차시를 다 했어요! PDF로 저장해 클래스룸에 올려요.</div>')+
-   '<p class="lead">저장한 PDF는 1차시 활동지예요. 2차시에 다른 크롬북을 쓰게 되면 첫 화면에서 이 PDF를 불러오면 돼요.</p>'+
+   '<p class="lead">3칸 스케치 종이는 짝 이름을 쓰고 선생님께 내요. 2차시에 돌려받아 완성 그림을 그려요. 저장한 PDF는 1차시 활동지예요. 2차시에 다른 크롬북을 쓰게 되면 첫 화면에서 이 PDF를 불러오면 돼요.</p>'+
    '<div class="btns"><button class="btn pri" data-act="pdf1"'+(miss.length?' disabled':'')+'>1차시 PDF 저장</button></div>'+
    '<p class="meta">파일 이름: 국어활동지35_1차시_2학년'+esc(S.user?S.user.ban:"")+'반'+esc(S.user?S.user.num:"")+'번_'+esc(S.user?S.user.name:"")+'.pdf</p>'+
-   nav(2,4,"2차시 시작 →")+'</div></div>';
+   nav(4,6,"2차시 시작 →")+'</div></div>';
 }
 /* ---------- 4. 루빈의 말투 ---------- */
 function late(){return S.scene!=null&&S.scene>=10;}
 function v4(){
   var x=sc();if(!x)return v1();
-  return '<div class="stack"><div class="card stack"><div class="head"><h2>4. 루빈의 말투</h2><span class="meta">7분</span></div>'+
+  return '<div class="stack"><div class="card stack"><div class="head"><h2>6. 루빈의 말투</h2><span class="meta">7분</span></div>'+
    '<p class="lead">이 소설은 정서 지원 안드로이드 루빈이 \'나\'로서 이야기해요. 그림책 글도 <b>루빈이 말하듯</b> 써야 이 작품만의 맛이 살아요. "루빈은 ~했어요" 같은 동화 말투는 쓰지 않아요.</p>'+
    '<div class="tone">'+TONE.map(function(t){return '<div><b>'+esc(t[0])+'</b><i>'+esc(t[1])+'</i></div>';}).join("")+'</div>'+
    (isCover()?'<div class="tip">표지팀은 뒤표지 문장을 쓸 때 루빈의 말투를 살려 보아요.</div>':
    '<div class="tip"><b>우리 장면은 '+S.scene+'번이에요.</b> '+(late()?'뒤로 갈수록 루빈은 사람처럼 변해요. 숫자와 판단 사이로 <b>감정이 묻어나게</b> 써요. (예: \'아쉽습니다\'가 저절로 나와 놀라는 루빈)':'앞부분의 루빈은 아직 기계 같아요. 숫자, 판단, 표정 선택이 잘 드러나게 <b>기계적으로</b> 써요.')+'</div>')+
    '<label class="f"><span>연습: 아래 문장을 루빈의 말투로 바꿔 써요</span><span class="meta">"할머니가 웃으면서 맛있냐고 물었어요. 나는 맛있다고 대답했어요."</span>'+ta("w.try1",S.w.try1,"예: 할머니의 입꼬리가 ○○도 올라갔다. ...")+'</label>'+
-   nav(3,5)+'</div></div>';
+   nav(5,7)+'</div></div>';
 }
 /* ---------- 5. 참고 그림 ---------- */
 function promptText(){
@@ -409,22 +532,27 @@ function promptText(){
   who.push("할머니: 95세 할머니"+(gm?" ("+gm+")":""));
   who.push("루빈: 17세 소녀 모습의 안드로이드"+(rb?" ("+rb+")":""));
   var place=[g("ph")?"할머니의 집: "+g("ph"):"",g("pk")?"까치산: "+g("pk"):""].filter(Boolean).join(" / ");
-  return "그림책에 넣을 장면을 손으로 따라 그리려고 해. 참고할 그림을 서로 다른 구도로 3가지 보여 줘.\n"+
-    "- 그림 방식: 그림책 스케치처럼 단순한 선 그림. 사진처럼 사실적으로 그리지 말고, 따라 그리기 쉽게. 그림 안에 글자는 넣지 마.\n"+
+  var k=S.k||{},shot={"1":"멀리서 본 장면, 장소 전체가 보이게","2":"중간 거리, 두 인물의 몸짓이 다 보이게","3":"가까이에서, 얼굴과 손과 물건이 크게"}[k.pick],plan=[];
+  if(isCover()){if(String(k.front||"").trim())plan.push("앞표지 대표 그림: "+k.front.trim());if(k.tpos)plan.push("제목 글씨가 들어갈 자리를 그림의 "+k.tpos+"에 비워 두기");}
+  else{if(String(k.moment||"").trim())plan.push("그릴 순간: "+k.moment.trim());if(shot)plan.push("구도: "+shot+(k.eye?", "+k.eye+" 본 모습":""));}
+  if(S.w.comp.trim())plan.push("덧붙일 구도: "+S.w.comp.trim());
+  return "그림책에 넣을 장면을 손으로 따라 그리려고 해. 아래 구도를 지키면서 조금씩 다르게 참고 그림 3가지를 보여 줘.\n"+
+    "- 그림 방식: 그림책 스케치처럼 단순한 선 그림. 사진처럼 사실적으로 그리지 말고, 따라 그리기 쉽게. 그림 안에 글자는 넣지 마. 그림 아래쪽 띠는 글 자리로 비워 둬.\n"+
     "- 장면: "+x.draw+"\n- 등장인물: "+who.join(" / ")+(place?"\n- 장소: "+place:"")+
-    (S.w.comp.trim()?"\n- 우리가 원하는 구도: "+S.w.comp.trim():"");
+    (plan.length?"\n- "+plan.join("\n- "):"");
 }
 function v5(){
   var x=sc();if(!x)return v1();
-  return '<div class="stack"><div class="card stack"><div class="head"><h2>5. 참고 그림 만들기</h2><span class="meta">8분 · 제미나이</span></div>'+
+  return '<div class="stack"><div class="card stack"><div class="head"><h2>7. 참고 그림 만들기</h2><span class="meta">8분 · 제미나이</span></div>'+
    '<p class="lead">구도가 막막할 때 제미나이에게 참고 그림을 받아 보아요. <b>완성 그림은 종이에 손으로</b> 그려요.</p>'+
    '<div class="notice"><b>📌 약속</b><ol><li>제미나이는 <b>그림 구도 참고용</b>으로만 써요. 그림책 글을 대신 쓰게 하지 않아요.</li><li>그대로 따라 그리지 말고 인물 위치, 크기, 시선 방향만 빌려 와요. 인물 모습은 <b>우리 반 설정표</b>대로 그려요.</li><li>학교 계정으로 로그인한 제미나이를 써요.</li></ol></div>'+
-   '<label class="f"><span>우리가 원하는 구도 한 줄</span>'+inp("w.comp",S.w.comp,"예: 할머니는 왼쪽, 루빈은 오른쪽에서 크게. 떡볶이 냄비가 가운데")+'</label>'+
+   '<div class="tip"><b>1차시 구도 초안</b> · 3칸 스케치 종이를 꺼내 놓아요.<br>'+(isCover()?'앞표지: '+esc(S.k.front)+(S.k.tpos?' · 제목 자리 '+esc(S.k.tpos):''):esc(S.k.moment||"(그릴 순간을 아직 안 썼어요)")+(S.k.pick?' · '+['①','②','③'][+S.k.pick-1]+' '+SHOTS[+S.k.pick-1][1]:'')+(S.k.eye?' · '+esc(S.k.eye):''))+'</div>'+
+   '<label class="f"><span>덧붙일 구도 (선택)</span>'+inp("w.comp",S.w.comp,"예: 할머니는 왼쪽, 루빈은 오른쪽. 떡볶이 냄비가 가운데")+'</label>'+
    '<div><b>제미나이에게 보낼 말</b> <span class="meta">(설정표와 구도가 자동으로 들어가요)</span><div class="prompt" id="prompt">'+esc(promptText())+'</div></div>'+
    '<div class="btns"><button class="btn pri" data-act="copyp">프롬프트 복사</button><a class="btn" style="display:inline-flex;align-items:center;text-decoration:none" href="'+GEMINI+'" target="_blank" rel="noopener">제미나이 열기 ↗</a></div>'+
    '<p class="meta">크롬북 화면 나누기: 제미나이 창의 제목 부분을 잡고 화면 오른쪽 끝으로 끌면 이 활동지와 나란히 볼 수 있어요.</p>'+
-   '<label class="f"><span>고른 구도 메모 (스토리보드에 옮길 내용)</span>'+ta("w.compNote",S.w.compNote,"예: 2번 그림처럼 할머니가 냄비를 들고 루빈 쪽으로 몸을 기울인 구도. 배경 벽에 그림 여러 장")+'</label>'+
-   cfgShow(false)+nav(4,6)+'</div></div>';
+   '<label class="f"><span>참고 그림에서 빌려 올 것 (도화지에 옮길 내용)</span>'+ta("w.compNote",S.w.compNote,"예: 2번 그림처럼 할머니가 냄비를 들고 루빈 쪽으로 몸을 기울인 자세. 배경 벽에 그림 여러 장")+'</label>'+
+   cfgShow(false)+nav(6,8)+'</div></div>';
 }
 /* ---------- 6. 그림책 글 쓰기 ---------- */
 var MINC=60,MAXC=200;
@@ -433,21 +561,21 @@ function v6(){
   var inner;
   if(isCover()){
     var c=S.w.cover;
-    inner='<div class="card stack"><div class="head"><h2>6. 표지 글 쓰기</h2><span class="meta">표지팀</span></div>'+
+    inner='<div class="card stack"><div class="head"><h2>8. 표지 글 쓰기</h2><span class="meta">표지팀</span></div>'+
      '<label class="f"><span>앞표지 제목 글씨 아이디어</span>'+ta("w.cover.idea",c.idea,"예: 떡볶이 떡 모양으로 쓴 제목, 빨간 고추장 색")+'</label>'+
      '<label class="f"><span>앞표지 제목</span>'+inp("w.cover.title",c.title||"목요일엔 떡볶이를")+'</label>'+
      '<label class="f"><span>속표지 문구</span>'+ta("w.cover.inner",c.inner,"예: 원작 문이소 · 2학년 ○반이 함께 그리고 씀 · 2026년 12월")+'</label>'+
      '<label class="f"><span>뒤표지 한 문장 (루빈의 말투로)</span>'+ta("w.cover.back",c.back,"우리 반이 이 그림책을 읽을 사람에게 건네는 한 문장")+'</label>'+
-     nav(5,7)+'</div>';
+     nav(7,9)+'</div>';
     return withTB(x.pg,inner);
   }
-  inner='<div class="card stack"><div class="head"><h2>6. 그림책 글 쓰기</h2><span class="meta">15분 · '+S.scene+'번 '+esc(x.t)+'</span></div>'+ctxHTML()+
+  inner='<div class="card stack"><div class="head"><h2>8. 그림책 글 쓰기</h2><span class="meta">15분 · '+S.scene+'번 '+esc(x.t)+'</span></div>'+ctxHTML()+
    '<div class="tip">루빈이 \'나\'로 말하듯 3~5문장으로 써요. 그림이 보여 주는 것은 글에서 줄이고, <b>루빈의 생각과 판단</b>을 살려요. '+(late()?'<b>감정이 묻어나게</b>':'<b>기계적으로</b>')+' 써요.</div>'+
    '<label class="f"><span>우리 장면 그림책 글</span>'+ta("w.text",S.w.text,"나는 ...","style=\"min-height:150px\"")+'</label>'+
    '<div class="count" id="cnt"></div>'+
    '<div><b>내 글에 들어간 루빈의 말투</b> <span class="meta">(두 가지 이상)</span><div class="checks">'+TONE.map(function(t,i){return '<label><input type="checkbox" data-k="w.feats.'+i+'"'+(S.w.feats[i]?' checked':'')+'>'+esc(t[0])+'</label>';}).join("")+'</div></div>'+
    '<div><b>글 카드 미리 보기</b> <span class="meta">(도화지 아래 띠에 붙일 크기)</span><div class="bookwrap"><div class="bookcard" id="prev">'+esc(S.w.text)+'</div></div></div>'+
-   nav(5,7)+'</div>';
+   nav(7,9)+'</div>';
   return withTB(x.pg,inner);
 }
 function fitCards(){
@@ -462,18 +590,18 @@ function countUpd(){
 /* ---------- 7. 글 카드·제출 ---------- */
 function v7(){
   var d=doneOf(),miss=[];
-  if(!d[4])miss.push("말투 연습");if(!d[5])miss.push("구도 한 줄");
-  if(!d[6])miss.push(isCover()?"표지 글(제목, 속표지, 뒤표지)":"그림책 글 40자 이상");
+  if(!d[6])miss.push("말투 연습");if(!d[7])miss.push("참고 그림에서 빌려 올 것");
+  if(!d[8])miss.push(isCover()?"표지 글(제목, 속표지, 뒤표지)":"그림책 글 40자 이상");
   if(!isCover()&&len(S.w.text)>MAXC)miss.push("글이 "+MAXC+"자를 넘음");
   var fc=TONE.filter(function(t,i){return S.w.feats[i];}).length;
   if(!isCover()&&fc<2)miss.push("말투 특징 두 가지 이상 표시");
-  return '<div class="stack"><div class="card stack"><div class="head"><h2>7. 글 카드·제출</h2><span class="meta">5분</span></div>'+
+  return '<div class="stack"><div class="card stack"><div class="head"><h2>9. 글 카드·제출</h2><span class="meta">5분</span></div>'+
    (miss.length?'<div class="todo">아직 남은 것: '+miss.join(", ")+'</div>':'<div class="okbox">다 했어요! PDF로 저장해 클래스룸에 올려요.</div>')+
    '<p class="lead">PDF 첫 장은 선생님이 그대로 인쇄해서 그림에 붙이는 <b>글 카드</b>, 둘째 장부터는 오늘 활동 기록이에요.</p>'+
    (isCover()?'':'<div class="bookwrap"><div class="bookcard">'+esc(S.w.text)+'</div></div>')+
    '<div class="btns"><button class="btn pri" data-act="pdf2"'+(miss.length?' disabled':'')+'>2차시 PDF 저장</button></div>'+
    '<p class="meta">파일 이름: 국어활동지35_2차시_2학년'+esc(S.user?S.user.ban:"")+'반'+esc(S.user?S.user.num:"")+'번_'+esc(S.user?S.user.name:"")+'.pdf</p>'+
-   '<div class="btns" style="justify-content:space-between">'+'<button class="btn" data-act="go" data-i="6">← 이전</button><button class="btn sm" data-act="reset">새로 시작 (이 크롬북의 기록 지우기)</button></div>'+
+   '<div class="btns" style="justify-content:space-between">'+'<button class="btn" data-act="go" data-i="8">← 이전</button><button class="btn sm" data-act="reset">새로 시작 (이 크롬북의 기록 지우기)</button></div>'+
    '<p id="rsAsk" hidden class="todo">정말 지울까요? 제출을 마친 뒤에만 지워요. <button class="btn sm" data-act="resetY">지우기</button> <button class="btn sm" data-act="resetN">취소</button></p>'+
    '</div></div>';
 }
@@ -489,9 +617,13 @@ function recordHTML(lesson){
    '<h2>우리 장면</h2><div class="a">'+(S.scene===0?'표지팀':S.scene+'번')+' '+esc(x.t)+'</div>'+
    '<h2>꼭 넣어야 할 것 3가지</h2><div class="a">'+esc(S.s1.must)+'</div>'+
    '<h2>짝 역할</h2><div class="a">'+esc(u.name)+': '+esc(S.s1.roleA)+'<br>'+esc(u.mate)+': '+esc(S.s1.roleB)+'</div>';
+  var O=S.ord,k=S.k;
+  h+='<h2>이야기 순서 맞히기</h2><div class="a">'+PARTS.map(function(P,i){return esc(P.t)+': '+(O.ok[i]?(O.shown[i]?'정답 보기로 확인':(O.tries[i]+1)+'번 만에 맞힘'):'끝내지 못함');}).join('<br>')+(O.want?'<br>그려 보고 싶었던 장면: '+esc(O.want):'')+'</div>';
+  h+='<h2>구도 초안</h2><div class="a">'+(S.scene===0?'앞표지 그림: '+esc(k.front)+'<br>제목 자리: '+esc(k.tpos)+'<br>뒤표지 그림: '+esc(k.back):
+    '그릴 순간: '+esc(k.moment)+'<br>고른 구도: '+(k.pick?['①','②','③'][+k.pick-1]+' '+SHOTS[+k.pick-1][1]:'')+' · '+esc(k.eye)+'<br>고른 까닭: '+esc(k.why))+'</div>';
   if(lesson===2){
     h+='<h2>루빈의 말투 연습</h2><div class="a">'+esc(w.try1)+'</div>'+
-     '<h2>참고 그림 구도</h2><div class="a">구도 한 줄: '+esc(w.comp)+'<br>고른 구도 메모: '+esc(w.compNote)+'</div>';
+     '<h2>참고 그림</h2><div class="a">덧붙인 구도: '+esc(w.comp)+'<br>빌려 올 것: '+esc(w.compNote)+'</div>';
     if(S.scene===0)h+='<h2>표지 글</h2><div class="a">제목: '+esc(c.title||"목요일엔 떡볶이를")+'<br>제목 글씨 아이디어: '+esc(c.idea)+'<br>속표지: '+esc(c.inner)+'<br>뒤표지: '+esc(c.back)+'</div>';
     else h+='<h2>그림책 글 ('+len(w.text)+'자)</h2><div class="a">'+esc(w.text)+'</div><h2>스스로 표시한 말투 특징</h2><div class="a">'+(TONE.filter(function(t,i){return w.feats[i];}).map(function(t){return t[0];}).join(", ")||"없음")+'</div>';
   }
@@ -549,9 +681,12 @@ function teacherView(){
    ['배정 현황','인물 설정표 정하기','설정표 크게 보기','실시간 진행'].map(function(t,i){return '<button class="chip'+(TV.tab===i?' on':'')+'" data-act="ttab" data-i="'+i+'">'+t+'</button>';}).join("")+'</div></div>';
   var body="";
   if(TV.tab===0){
-    body='<div class="card stack big"><div class="head"><h2>'+esc(TV.ban)+'반 장면 배정</h2><span class="meta">8초마다 새로 읽음 · 남은 장면 '+(SC.length-PK.list.length)+'개</span></div>'+(PK.err?'<div class="todo">'+esc(PK.err)+'</div>':'')+
+    var op=(TV.rels||[]).indexOf(String(TV.ban))>=0;
+    body='<div class="gate'+(op?' open':'')+'"><div><b>'+esc(TV.ban)+'반 장면 고르기: '+(op?'열림':'닫힘')+'</b><br><span class="meta">'+(op?'학생들이 지금 장면을 고를 수 있어요.':'학생들은 이야기 순서 맞히기를 마치고 기다려요. 아래 차례로 장면을 소개한 뒤 열어 주세요.')+'</span></div>'+
+     '<button class="btn '+(op?'':'pri')+'" data-act="gate">'+(op?'장면 고르기 닫기':'장면 고르기 열기')+'</button></div>'+
+     '<div class="card stack big"><div class="head"><h2>'+esc(TV.ban)+'반 장면 배정</h2><span class="meta">8초마다 새로 읽음 · 남은 장면 '+(SC.length-PK.list.length)+'개</span></div>'+(PK.err?'<div class="todo">'+esc(PK.err)+'</div>':'')+
      '<div class="scenes">'+SC.map(function(x,i){var tk=takenBy(i);return '<div class="sc'+(tk?' mine':'')+'"><span class="no">'+(i===0?'표지팀':i)+'</span><b>'+esc(x.t)+'</b>'+(x.flag?'<span class="flag">'+esc(x.flag)+'</span>':'')+
-       (tk?'<span class="by">'+esc(tk.names)+'</span><button class="btn sm" data-act="unpick" data-i="'+i+'">배정 풀기</button>':'<small>아직 없음</small>')+'</div>';}).join("")+'</div></div>';
+       (tk?'<span class="by">'+esc(tk.names)+'</span><button class="btn sm" data-act="unpick" data-i="'+i+'">배정 풀기</button>':'<small>'+esc(x.s)+'</small>')+'</div>';}).join("")+'</div></div>';
   }else if(TV.tab===1){
     var c=TV.cfg||{};
     body='<div class="card stack"><div class="head"><h2>'+esc(TV.ban)+'반 인물 설정표 정하기</h2><button class="btn pri" data-act="cfgsave">저장 (학생 화면에 나타남)</button></div>'+
@@ -576,6 +711,7 @@ function tPoll(){
   if(TV.tab===0)pkLoad(String(TV.ban),function(){if(T&&TV.tab===0)render();});
   if(TV.tab===3)tGet("action=list").then(function(d){if(d&&d.ok){TV.rows=d.rows;TV.lerr="";}else TV.lerr=d&&d.error==="key"?"비밀번호가 다릅니다.":"목록을 읽지 못했어요.";if(T&&TV.tab===3)render();}).catch(function(){TV.lerr="연결하지 못했어요.";if(T)render();});
 }
+function tRels(){tGet("action=rels").then(function(d){if(d&&d.ok){TV.rels=(d.open||[]).map(String);if(T&&TV.tab===0)render();}}).catch(function(){});}
 function tCfg(){api("action=pbcfg&ban="+TV.ban).then(function(d){TV.cfg=(d&&d.cfg)||{};if(T&&(TV.tab===1||TV.tab===2))render();}).catch(function(){});}
 
 /* ================= 이벤트 ================= */
@@ -591,30 +727,44 @@ document.addEventListener("input",function(e){
   if(e.target.closest&&e.target.closest("textarea,input")){e.preventDefault();toast("붙여 넣기는 할 수 없어요. 짝과 의논해서 직접 써요.");}
 },true);});
 document.addEventListener("change",function(e){
-  if(e.target.id==="tban"){TV.ban=e.target.value;TV.msg="";PK.list=[];PK.at=0;pkLoad(TV.ban,render);tCfg();render();}
+  if(e.target.id==="tban"){TV.ban=e.target.value;TV.msg="";PK.list=[];PK.at=0;pkLoad(TV.ban,render);tCfg();tRels();render();}
   if(e.target.id==="pdfin"){var f=e.target.files&&e.target.files[0];if(!f)return;
     f.arrayBuffer().then(function(buf){var s=unpackPDF(buf),d=null;try{d=JSON.parse(s);}catch(x){}
-      if(!d||d.v!==1||!d.user){toast("이 활동지에서 저장한 PDF가 아니에요.");return;}
-      delete d.__text;delete d.__meta;S=d;S.step=Math.max(S.step,4);if(S.lock)S.lock.s2pdf=false;lsSet();toast("불러왔어요. 이어서 해요.");pkLoad(S.user.ban);cfgLoad(S.user.ban);render();
+      d=migrate(d);if(!d||!d.user){toast("이 활동지에서 저장한 PDF가 아니에요.");return;}
+      delete d.__text;delete d.__meta;S=d;S.step=Math.max(S.step,6);if(S.lock)S.lock.s2pdf=false;lsSet();toast("불러왔어요. 이어서 해요.");pkLoad(S.user.ban);cfgLoad(S.user.ban);render();
     });}
 });
 document.addEventListener("error",function(e){var t=e.target;if(t&&t.tagName==="IMG"&&t.dataset.pg){TBV.err[t.dataset.pg]=true;render();}},true);
 document.addEventListener("click",function(e){
   var b=e.target.closest("[data-act]");if(!b)return;var a=b.getAttribute("data-act");
   if(a==="go"){var i=+b.getAttribute("data-i");if(!canGo(i)){toast(S.user?"먼저 장면을 골라요.":"먼저 짝 등록을 해요.");return;}S.step=i;touch();render();window.scrollTo(0,0);
-    if(i===1&&S.user)pkLoad(S.user.ban,function(){if(S.step===1)render();});
-    if((i===2||i===5)&&S.user)cfgLoad(S.user.ban,function(){if(S.step===i)render();});return;}
+    if(i===2&&S.user){relLoad(function(){if(S.step===2)render();});pkLoad(S.user.ban,function(){if(S.step===2)render();});}
+    if((i===3||i===4||i===7)&&S.user)cfgLoad(S.user.ban,function(){if(S.step===i)render();});return;}
+  if(a==="ordin"){var pi=+b.getAttribute("data-p"),O=S.ord;if(O.ok[pi]||O.a[pi].length>=5)return;O.a[pi].push(+b.getAttribute("data-n"));O.chk[pi]=null;touch();render();return;}
+  if(a==="ordout"){var pi2=+b.getAttribute("data-p");if(S.ord.ok[pi2])return;S.ord.a[pi2].splice(+b.getAttribute("data-k"),1);S.ord.chk[pi2]=null;touch();render();return;}
+  if(a==="ordclr"){var pi3=+b.getAttribute("data-p");S.ord.a[pi3]=[];S.ord.chk[pi3]=null;touch();render();return;}
+  if(a==="ordchk"){var pi4=+b.getAttribute("data-p"),O4=S.ord,ans=PARTS[pi4].s,c4=ans.map(function(n,k){return O4.a[pi4][k]===n;});
+    if(c4.every(Boolean)){O4.ok[pi4]=true;O4.chk[pi4]=null;toast(pi4<2?"다 맞혔어요! 다음 부로 가요.":"이야기 순서를 다 맞혔어요!");}
+    else{O4.chk[pi4]=c4;O4.tries[pi4]++;}
+    touch();render();return;}
+  if(a==="ordshow"){var pi5=+b.getAttribute("data-p");S.ord.a[pi5]=PARTS[pi5].s.slice();S.ord.ok[pi5]=true;S.ord.shown[pi5]=true;S.ord.chk[pi5]=null;touch();render();return;}
+  if(a==="opt"){setK(b.getAttribute("data-k"),b.getAttribute("data-v"));touch();render();return;}
+  if(a==="pickwait"){toast("선생님이 장면 고르기를 열면 고를 수 있어요.");return;}
+  if(a==="relre"){relLoad(function(){if(S.step===2)render();if(GATE.open===false)toast("아직 열리지 않았어요.");});return;}
+  if(a==="gate"){var op=(TV.rels||[]).indexOf(String(TV.ban))>=0;
+    tGet("action=release&ban="+TV.ban+"&open="+(op?"0":"1")).then(function(d){if(d&&d.ok){TV.rels=(d.open||[]).map(String);toast(TV.ban+"반 장면 고르기를 "+(op?"닫았어요.":"열었어요."));}else toast("바꾸지 못했어요.");render();}).catch(function(){toast("연결하지 못했어요.");});return;}
   if(a==="reg"){
     var ban=$("#r-ban").value,num=String($("#r-num").value||"").replace(/[^0-9]/g,""),name=$("#r-name").value.trim(),mate=$("#r-mate").value.trim();
     if(!ban||!num||!name||!mate){toast("반, 번호, 이름, 짝 이름을 모두 써요.");return;}
     var old=S.user;S.user={ban:ban,num:num,name:name,mate:mate};
     if(old&&(old.ban!==ban||old.num!==num||old.name!==name)){S.scene=null;S.lock.serverPick=false;}
-    S.step=1;touch();liveSend();render();pkLoad(ban,function(){if(S.step===1)render();});cfgLoad(ban);return;}
+    S.step=old&&old.ban===ban&&old.num===num&&old.name===name&&S.step>1?S.step:1;touch();liveSend();render();pkLoad(ban);cfgLoad(ban);return;}
   if(a==="loadpdf"){$("#pdfin").click();return;}
   if(a==="pick"){
     var n=+b.getAttribute("data-i"),tk=takenBy(n),me=liveKey(S.user);
     if(tk&&tk.id!==me){toast(tk.names+" 짝이 이미 골랐어요.");return;}
     if(tk&&tk.id===me)return;
+    if(GATE.open===false){toast("선생님이 장면 고르기를 열면 고를 수 있어요.");return;}
     b.disabled=true;
     api("action=pick&ban="+encodeURIComponent(S.user.ban)+"&scene="+n+"&max="+MAXSC+"&id="+encodeURIComponent(me)+"&names="+encodeURIComponent(S.user.name+"·"+S.user.mate)).then(function(d){
       if(d&&d.ok){S.scene=n;S.lock.serverPick=true;PK.list=d.picks||[];PK.at=Date.now();touch();liveSend();toast((n===0?"표지팀":n+"번 장면")+"을 골랐어요!");}
@@ -634,13 +784,13 @@ document.addEventListener("click",function(e){
   if(a==="pdf2"){makePDF(2);return;}
   if(a==="reset"){$("#rsAsk").hidden=false;return;}
   if(a==="resetN"){$("#rsAsk").hidden=true;return;}
-  if(a==="resetY"){try{localStorage.removeItem(LS);}catch(x){}S=fresh();PK.list=[];PK.at=0;CFG.cfg=null;render();toast("이 크롬북의 기록을 지웠어요.");return;}
+  if(a==="resetY"){try{localStorage.removeItem(LS);}catch(x){}S=fresh();GATE.open=null;PK.list=[];PK.at=0;CFG.cfg=null;render();toast("이 크롬북의 기록을 지웠어요.");return;}
   /* 교사용 */
   if(a==="teacher"){T=true;TV={key:"",ban:S.user?S.user.ban:"3",tab:0,cfg:null,msg:"",err:""};render();return;}
   if(a==="tclose"){T=null;TV=null;PK.list=[];PK.at=0;if(S.user)pkLoad(S.user.ban);render();return;}
   if(a==="tstart"){var k=$("#tk").value.trim();if(!k)return;
     fetch(LIVE_URL+"?action=list&act="+ACT+"&key="+encodeURIComponent(k)+"&t="+Date.now()).then(function(r){return r.json();}).then(function(d){
-      if(d&&d.ok){TV.key=k;TV.err="";PK.list=[];PK.at=0;pkLoad(String(TV.ban),render);tCfg();}else TV.err="비밀번호가 다릅니다.";render();
+      if(d&&d.ok){TV.key=k;TV.err="";PK.list=[];PK.at=0;pkLoad(String(TV.ban),render);tCfg();tRels();}else TV.err="비밀번호가 다릅니다.";render();
     }).catch(function(){TV.err="연결하지 못했어요. 웹에 올린 주소로 열었는지 확인해요.";render();});return;}
   if(a==="ttab"){TV.tab=+b.getAttribute("data-i");TV.msg="";render();tPoll();if(TV.tab===1||TV.tab===2)tCfg();return;}
   if(a==="hint"){var ta2=$("#cf-"+b.getAttribute("data-f")),v=b.getAttribute("data-v");if(ta2){ta2.value=ta2.value.trim()?ta2.value.trim()+", "+v:v;}return;}
@@ -650,14 +800,14 @@ document.addEventListener("click",function(e){
     tGet("action=unpick&ban="+TV.ban+"&scene="+sn).then(function(d){if(d&&d.ok){PK.list=d.picks||[];toast("배정을 풀었어요.");}else toast("풀지 못했어요.");render();}).catch(function(){toast("연결하지 못했어요.");});return;}
 });
 setInterval(function(){
-  if(T){tPoll();return;}
-  if(S.user&&S.step===1)pkLoad(S.user.ban,function(){if(S.step===1&&!T)render();});
+  if(T){tPoll();if(TV&&TV.key&&TV.tab===0)tRels();return;}
+  if(S.user&&S.step===2){if(GATE.open!==true)relLoad(function(){if(S.step===2&&!T)render();});pkLoad(S.user.ban,function(){if(S.step===2&&!T)render();});}
 },8000);
 setInterval(function(){if(T&&TV&&TV.tab===3)tPoll();},10000);
 window.addEventListener("pagehide",function(){lsSet();});
 
 render();
-if(S.user){pkLoad(S.user.ban,function(){if(S.step===1)render();});cfgLoad(S.user.ban,function(){if(S.step===2||S.step===5)render();});}
+if(S.user){if(S.step===2)relLoad(function(){if(S.step===2)render();});pkLoad(S.user.ban,function(){if(S.step===2)render();});cfgLoad(S.user.ban,function(){if(S.step===3||S.step===4||S.step===7)render();});}
 })();
 </script>
 </body>
