@@ -516,7 +516,11 @@ function v3(){
 function late(){return S.scene!=null&&S.scene>=10;}
 function v4(){
   var x=sc();if(!x)return v1();
-  return '<div class="stack"><div class="card stack"><div class="head"><h2>6. 루빈의 말투</h2><span class="meta">7분</span></div>'+
+  var cfgOk=!!(CFG.cfg&&Object.keys(CFG.cfg).some(function(k2){return String(CFG.cfg[k2]||"").trim();}));
+  return '<div class="stack">'+
+   '<div class="notice"><b>🎨 2차시 시작: 우리 반 인물 설정표 정하기</b><p style="margin:6px 0 0">선생님과 함께 교실 화면을 보며 할머니와 루빈의 생김새, 장소, 그림 약속을 정한 뒤 시작해요. 우리 반이 정한 모습대로 그려야 한 권의 그림책이 돼요.</p>'+
+   '<div class="btns" style="margin-top:8px;align-items:center">'+(cfgOk?'<span class="okbox" style="padding:6px 12px">✔ 우리 반 설정표가 저장되어 있어요.</span>':'<span class="meta">아직 설정표가 저장되지 않았어요. 선생님이 저장하면 눌러요.</span>')+'<button class="btn sm" data-act="cfgre">설정표 새로 읽기</button></div></div>'+
+   '<div class="card stack"><div class="head"><h2>6. 루빈의 말투</h2><span class="meta">7분</span></div>'+
    '<p class="lead">이 소설은 정서 지원 안드로이드 루빈이 \'나\'로서 이야기해요. 그림책 글도 <b>루빈이 말하듯</b> 써야 이 작품만의 맛이 살아요. "루빈은 ~했어요" 같은 동화 말투는 쓰지 않아요.</p>'+
    '<div class="tone">'+TONE.map(function(t){return '<div><b>'+esc(t[0])+'</b><i>'+esc(t[1])+'</i></div>';}).join("")+'</div>'+
    (isCover()?'<div class="tip">표지팀은 뒤표지 문장을 쓸 때 루빈의 말투를 살려 보아요.</div>':
@@ -739,7 +743,7 @@ document.addEventListener("click",function(e){
   var b=e.target.closest("[data-act]");if(!b)return;var a=b.getAttribute("data-act");
   if(a==="go"){var i=+b.getAttribute("data-i");if(!canGo(i)){toast(S.user?"먼저 장면을 골라요.":"먼저 짝 등록을 해요.");return;}S.step=i;touch();render();window.scrollTo(0,0);
     if(i===2&&S.user){relLoad(function(){if(S.step===2)render();});pkLoad(S.user.ban,function(){if(S.step===2)render();});}
-    if((i===3||i===4||i===7)&&S.user)cfgLoad(S.user.ban,function(){if(S.step===i)render();});return;}
+    if((i===3||i===4||i===6||i===7)&&S.user)cfgLoad(S.user.ban,function(){if(S.step===i)render();});return;}
   if(a==="ordin"){var pi=+b.getAttribute("data-p"),O=S.ord;if(O.ok[pi]||O.a[pi].length>=5)return;O.a[pi].push(+b.getAttribute("data-n"));O.chk[pi]=null;touch();render();return;}
   if(a==="ordout"){var pi2=+b.getAttribute("data-p");if(S.ord.ok[pi2])return;S.ord.a[pi2].splice(+b.getAttribute("data-k"),1);S.ord.chk[pi2]=null;touch();render();return;}
   if(a==="ordclr"){var pi3=+b.getAttribute("data-p");S.ord.a[pi3]=[];S.ord.chk[pi3]=null;touch();render();return;}
@@ -807,7 +811,7 @@ setInterval(function(){if(T&&TV&&TV.tab===3)tPoll();},10000);
 window.addEventListener("pagehide",function(){lsSet();});
 
 render();
-if(S.user){if(S.step===2)relLoad(function(){if(S.step===2)render();});pkLoad(S.user.ban,function(){if(S.step===2)render();});cfgLoad(S.user.ban,function(){if(S.step===3||S.step===4||S.step===7)render();});}
+if(S.user){if(S.step===2)relLoad(function(){if(S.step===2)render();});pkLoad(S.user.ban,function(){if(S.step===2)render();});cfgLoad(S.user.ban,function(){if(S.step===3||S.step===4||S.step===6||S.step===7)render();});}
 })();
 </script>
 </body>
