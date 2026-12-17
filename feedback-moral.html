@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>도덕 수업 마무리 피드백</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#faf7f2;--card:#fff;--ink:#2b2a28;--muted:#6f6a62;--line:#e3ddd2;--accent:#3f7d6b;--accent-bg:#e6f1ed;--warn:#b5532f;--warn-bg:#fbebe4}
+@media (prefers-color-scheme:dark){:root{--bg:#1d1c1a;--card:#292724;--ink:#ece8e1;--muted:#a49e93;--line:#3d3a35;--accent:#7cc4ad;--accent-bg:#26382f;--warn:#f0a07e;--warn-bg:#3a2a22}}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;line-height:1.6}
+main{max-width:760px;margin:0 auto;padding:24px 16px 64px}
+h1{font-size:1.5rem;margin:0 0 6px}
+.sub{color:var(--muted);margin:0 0 16px}
+.info{background:var(--accent-bg);border-radius:12px;padding:12px 16px;margin-bottom:20px;font-size:.95rem}
+.who{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+.who label{flex:1 1 120px;font-size:.85rem;color:var(--muted)}
+input[type=text],select{width:100%;box-sizing:border-box;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);font:inherit;min-height:40px}
+.q{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:16px}
+.q.ok{border-color:var(--accent)}
+.q h2{font-size:1.05rem;margin:0 0 4px}
+.q h2 span{display:inline-block;background:var(--accent);color:var(--bg);border-radius:50%;width:1.6em;height:1.6em;text-align:center;line-height:1.6em;margin-right:8px;font-size:.85rem}
+.q.ok h2 span::after{content:""}
+.time{font-size:.8rem;color:var(--muted);float:right}
+.hint{color:var(--muted);font-size:.9rem;margin:2px 0 10px}
+.sub2{font-weight:600;font-size:.92rem;margin:14px 0 4px}
+textarea{width:100%;box-sizing:border-box;min-height:100px;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:inherit;resize:vertical}
+.cnt{font-size:.8rem;color:var(--muted);text-align:right;margin-top:2px}
+.cnt.bad{color:var(--warn)}
+.row{display:grid;grid-template-columns:1fr 90px;gap:8px;margin-bottom:8px;align-items:start}
+.row textarea{min-height:56px}
+.tw{overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:480px;font-size:.9rem}
+th,td{border:1px solid var(--line);padding:6px;text-align:center}
+th{background:var(--accent-bg)}
+td:first-child{text-align:left}
+.rk{display:grid;grid-template-columns:1fr 110px;gap:8px;align-items:center;margin-bottom:6px;font-size:.92rem}
+.warn{background:var(--warn-bg);color:var(--warn);border-radius:8px;padding:6px 10px;font-size:.88rem;margin-top:6px}
+.end{text-align:center;color:var(--muted);margin-top:24px}
+.btn{min-height:44px;padding:0 20px;border-radius:999px;border:1px solid var(--accent);background:var(--accent);color:var(--bg);font:inherit;font-weight:700;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btns{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.check{list-style:none;padding:0;margin:0 0 12px;display:grid;gap:4px}
+.check li{padding:6px 10px;border-radius:8px;background:var(--bg);font-size:.92rem}
+.check li.miss{background:var(--warn-bg);color:var(--warn);font-weight:600}
+.status{font-size:.82rem;color:var(--muted);margin:0 0 16px}
+.status i{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--accent);margin-right:5px}
+.status i.off{background:var(--warn)}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;opacity:0;pointer-events:none;transition:opacity .2s;max-width:90vw;z-index:9}
+#toast.show{opacity:1}
+.sheet{position:absolute;left:-10000px;top:0;width:760px;background:#fff;color:#111;padding:36px 40px;font:14px/1.65 "Noto Sans KR",sans-serif}
+.sheet h1{font-size:22px;margin:0 0 4px}.sheet .wl{color:#555;border-bottom:2px solid #3f7d6b;padding-bottom:8px;margin-bottom:12px}
+.sheet h2{font-size:15px;color:#2f6656;margin:14px 0 4px}.sheet .a{white-space:pre-wrap;border:1px solid #e5e5e5;border-radius:6px;padding:6px 9px;min-height:22px}
+.sheet table{min-width:0;font-size:13px}.sheet th,.sheet td{border:1px solid #ddd}
+/* 교사용 */
+.tbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:14px}
+.tbar select,.tbar input{width:auto}
+.bar{display:grid;grid-template-columns:150px 1fr 54px;gap:8px;align-items:center;font-size:.9rem;margin:4px 0}
+.bar b{display:block;height:14px;border-radius:7px;background:var(--accent)}
+.bar .bg{background:var(--bg);border-radius:7px}
+.cards{display:grid;gap:8px}
+.cards div{background:var(--bg);border-radius:8px;padding:8px 10px;white-space:pre-wrap;font-size:.92rem}
+.cards small{color:var(--muted)}
+@media print{body{background:#fff;color:#000}.q{break-inside:avoid;border-color:#999}}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<div id="toast" role="status"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>
+(function(){
+"use strict";
+var LIVE_URL="https://script.google.com/macros/s/AKfycbwi9Jq0jfukvVHQRlmq-dv4V4OXc3MVrep1PaUgR9tH-KanZxQOk2Z7UztlPHlitVs/exec";
+var ACT="FBM", ACT_TITLE="도덕 수업 마무리 피드백", MARK="%FBM1DATA:", LS="fbm-v1";
+var BANS=["1","2","3","4","5","6","7","8","9","10","11","12"];
+var AREAS=["도덕적 판단 (옳고 그름을 근거로 따지기)","공감·배려 (다른 사람의 처지 헤아리기)","토론·소통 (경청하고 근거 있게 말하기)","생활 속 실천 (배운 가치를 행동으로 옮기기)"];
+var WAYS=["선생님의 설명 듣기","모둠 토의·토론","딜레마 사례 탐구","성찰 글쓰기","영상·자료 보고 생각 나누기"];
+var ATT=["수업 시간에 집중해서 들었다.","내 생각을 근거를 들어 말하려고 했다.","나와 다른 의견도 존중하며 들었다.","모둠 활동에서 내 역할을 책임 있게 했다.","배운 가치를 생활에서 실천하려고 했다."];
+var S,framed=false,liveOk=null,liveLast="",T=false,TV={key:"",ban:"all",rows:[],err:""};
+try{framed=window.self!==window.top;}catch(e){framed=true;}
+function fresh(){return {v:1,ban:"",num:"",name:"",a:{},lock:{}};}
+try{S=JSON.parse(localStorage.getItem(LS)||"null");}catch(e){S=null;}
+if(!S||S.v!==1)S=fresh();
+var A=S.a;
+function $(s){return document.querySelector(s);}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+function toast(m){var t=$("#toast");t.textContent=m;t.classList.add("show");clearTimeout(t._h);t._h=setTimeout(function(){t.classList.remove("show");},3000);}
+function v(k){return A[k]==null?"":String(A[k]);}
+function ns(s){return String(s||"").replace(/\s/g,"").length;}
+function sents(s){s=String(s||"").trim();if(!s)return 0;var m=s.split(/[.?!。]+|\n+|(?:다|요|죠|까|네)\s+(?=\S)/).filter(function(x){return x.replace(/\s/g,"").length>=3;});return m.length;}
+function score(k){var n=+v(k);return n>=1&&n<=5;}
+
+/* 문항 정의: [키, 최소 문장 수] */
+var LONG=[["m1",0],["m2",0],["m3",0],["memo",3],["grow",3],["d1",2],["d2",1],["d3",1],["why1",2],["idea",3],["vow",2],["letter",5]];
+function sec(){
+  return [
+    ["1","한 학기 활동 돌아보기",[1,2,3].every(function(i){return ns(v("m"+i))>=5&&score("ms"+i);})&&sents(v("memo"))>=3],
+    ["2","나의 성장 점검",AREAS.every(function(_,i){return score("g0_"+i)&&score("g1_"+i);})&&sents(v("grow"))>=3],
+    ["3","어려웠던 점과 해결 방법",sents(v("d1"))>=2&&ns(v("d2"))>=5&&ns(v("d3"))>=5],
+    ["4","수업 방식과 새로운 아이디어",rankOk()&&sents(v("why1"))>=2&&sents(v("idea"))>=3],
+    ["5","나의 수업 태도 점검",ATT.every(function(_,i){return score("t"+i);})&&sents(v("vow"))>=2],
+    ["6","선생님께 쓰는 편지",sents(v("letter"))>=5&&ns(v("tip"))>=3]
+  ];
+}
+function rankOk(){var r=WAYS.map(function(_,i){return v("r"+i);});return r.every(Boolean)&&new Set(r).size===r.length;}
+function regOk(){return !!(S.ban&&String(S.num).trim());}
+function allOk(){return regOk()&&sec().every(function(x){return x[2];});}
+
+/* 저장 */
+function lsSet(){try{localStorage.setItem(LS,JSON.stringify(S));}catch(e){}}
+function liveSend(){
+  if(!LIVE_URL||framed||!regOk()||T)return;
+  var nm=String(S.name||"").trim()||"이름없음",d=sec().map(function(x){return x[2]?"1":"0";}).join(""),p;
+  try{p=JSON.stringify({action:"save",key:ACT+":"+S.ban+"-"+S.num+"-"+nm,ban:S.ban,num:S.num,name:nm,step:sec().filter(function(x){return x[2];}).length,done:d,chars:ns(v("letter")),mats:0,noSrc:0,data:JSON.stringify(S)});}catch(e){return;}
+  if(p===liveLast)return;liveLast=p;
+  fetch(LIVE_URL,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body:p})
+   .then(function(){if(liveOk!==true){liveOk=true;status();}})
+   .catch(function(){liveLast="";if(liveOk!==false){liveOk=false;status();}});
+}
+var saveT=null;
+function touch(){lsSet();clearTimeout(saveT);saveT=setTimeout(liveSend,1500);}
+
+/* 화면 */
+function ta(k,h,ph,min){return '<textarea data-k="'+k+'"'+(h?' style="min-height:'+h+'px"':'')+(ph?' placeholder="'+esc(ph)+'"':'')+'>'+esc(v(k))+'</textarea>'+(min?'<div class="cnt" data-c="'+k+'" data-min="'+min+'"></div>':'');}
+function sc(k){return '<select data-k="'+k+'" aria-label="점수"><option value="">점수</option>'+[1,2,3,4,5].map(function(n){return '<option'+(v(k)===String(n)?' selected':'')+'>'+n+'</option>';}).join("")+'</select>';}
+function status(){var el=$("#st");if(!el)return;el.innerHTML=regOk()?'<i class="'+(liveOk===false?'off':'')+'"></i>'+(liveOk===false?'이 크롬북에 저장 중 (선생님 화면 연결 안 됨)':'자동 저장 중'):'반과 번호를 쓰면 자동 저장이 시작돼요.';}
+function render(){
+  if(T){$("#app").innerHTML=teacher();return;}
+  var h='<h1>도덕 수업 마무리 피드백</h1><p class="sub">한 학기 동안 수고했어요. 솔직하고 구체적인 생각이 다음 수업을 더 좋게 만듭니다.</p>'+
+  '<div class="info">⏱ 총 40분 · 서술형은 <b>최소 3문장 이상</b>, "재미있었다/별로였다"로 끝내지 말고 <b>이유와 장면</b>을 함께 써 주세요. 성적에는 반영되지 않아요. 붙여 넣기는 되지 않아요.</div>'+
+  '<div class="who"><label>반<select data-r="ban"><option value="">반</option>'+BANS.map(function(b){return '<option value="'+b+'"'+(S.ban===b?' selected':'')+'>'+b+'반</option>';}).join("")+'</select></label>'+
+  '<label>번호<input type="text" inputmode="numeric" data-r="num" value="'+esc(S.num)+'"></label>'+
+  '<label>이름 (비워도 돼요)<input type="text" data-r="name" value="'+esc(S.name)+'"></label></div><p class="status" id="st"></p>'+
+
+  '<section class="q" data-s="0"><span class="time">약 8분</span><h2><span>1</span>한 학기 활동 돌아보기</h2>'+
+  '<p class="hint">이번 학기에 했던 도덕 활동(단원, 토론, 딜레마 토의, 성찰 글쓰기, 모둠 활동, 캠페인 등) 중 기억나는 것 <b>3가지</b>를 쓰고, 각각 얼마나 도움이 됐는지 점수(1~5)와 이유를 써 주세요.</p>'+
+  [1,2,3].map(function(i){return '<div class="row">'+ta("m"+i,0,"활동 "+["①","②","③"][i-1]+" 과 그 이유")+sc("ms"+i)+'</div>';}).join("")+
+  '<p class="sub2">그중 가장 오래 기억에 남을 활동 하나를 골라, 그때 상황과 내 기분을 자세히 써 보세요.</p>'+ta("memo",0,"",3)+'</section>'+
+
+  '<section class="q" data-s="1"><span class="time">약 8분</span><h2><span>2</span>나의 성장 점검</h2>'+
+  '<p class="hint">학기 초의 나와 지금의 나를 비교해 1~5점으로 표시해 보세요. (1 = 매우 부족, 5 = 매우 잘함)</p>'+
+  '<div class="tw"><table><tr><th>영역</th><th>학기 초</th><th>지금</th></tr>'+AREAS.map(function(a,i){return '<tr><td>'+a+'</td><td>'+sc("g0_"+i)+'</td><td>'+sc("g1_"+i)+'</td></tr>';}).join("")+'</table></div>'+
+  '<p class="sub2">가장 많이 달라진 영역은 무엇인가요? 어떤 활동이나 경험 덕분인지, 학교나 집에서 달라진 내 모습을 구체적인 장면으로 써 주세요.</p>'+ta("grow",0,"",3)+'</section>'+
+
+  '<section class="q" data-s="2"><span class="time">약 7분</span><h2><span>3</span>어려웠던 점과 해결 방법</h2>'+
+  '<p class="hint">이해하기 어려웠던 개념, 내 생각을 말하기 힘들었던 토론, 아쉬웠던 점 등을 써 주세요.</p>'+
+  '<p class="sub2">① 어려웠던 점은 무엇이고, 왜 어려웠다고 생각하나요?</p>'+ta("d1",80,"",2)+
+  '<p class="sub2">② 그 어려움을 이기려고 내가 해 본 노력이 있나요?</p>'+ta("d2",70)+
+  '<p class="sub2">③ 선생님이나 친구가 어떻게 도와주면 좋았을까요?</p>'+ta("d3",70)+'</section>'+
+
+  '<section class="q" data-s="3"><span class="time">약 7분</span><h2><span>4</span>수업 방식과 새로운 아이디어</h2>'+
+  '<p class="hint">나에게 도움이 된 순서대로 1~5위를 정해 보세요. (같은 순위 없이)</p>'+
+  WAYS.map(function(w,i){return '<div class="rk"><span>'+w+'</span><select data-k="r'+i+'"><option value="">순위</option>'+[1,2,3,4,5].map(function(n){return '<option value="'+n+'"'+(v("r"+i)===String(n)?' selected':'')+'>'+n+'위</option>';}).join("")+'</select></div>';}).join("")+
+  '<div id="rkwarn"></div>'+
+  '<p class="sub2">1위로 고른 방식이 왜 나에게 가장 잘 맞았는지 써 주세요.</p>'+ta("why1",70,"",2)+
+  '<p class="sub2">내가 도덕 선생님이라면 다음 학기에 꼭 해 보고 싶은 수업 활동을 하나 제안하고, 어떻게 진행할지 간단히 설계해 보세요.</p>'+ta("idea",0,"",3)+'</section>'+
+
+  '<section class="q" data-s="4"><span class="time">약 5분</span><h2><span>5</span>나의 수업 태도 점검</h2>'+
+  '<p class="hint">각 문장이 나에게 얼마나 맞는지 1~5점으로 써 보세요. (1 = 전혀 아니다, 5 = 매우 그렇다)</p>'+
+  '<div class="tw"><table><tr><th>문장</th><th style="width:110px">점수</th></tr>'+ATT.map(function(a,i){return '<tr><td>'+a+'</td><td>'+sc("t"+i)+'</td></tr>';}).join("")+'</table></div>'+
+  '<p class="sub2">가장 점수가 낮은 문장을 골라, 앞으로 어떻게 바꾸고 싶은지 다짐을 써 주세요.</p>'+ta("vow",80,"",2)+'</section>'+
+
+  '<section class="q" data-s="5"><span class="time">약 5분</span><h2><span>6</span>선생님께 쓰는 편지</h2>'+
+  '<p class="hint">도덕 선생님께 전하고 싶은 말을 <b>편지 형식으로 5문장 이상</b> 써 주세요. 고마웠던 점, 서운했던 점, 바라는 점 중 무엇이든 좋아요.</p>'+
+  ta("letter",140,"선생님께,",5)+
+  '<p class="sub2">내년에 도덕을 배울 후배에게 해 주고 싶은 조언 한 줄</p><input type="text" data-k="tip" value="'+esc(v("tip"))+'"></section>'+
+
+  '<section class="q"><h2>제출하기</h2><ul class="check" id="chk"></ul>'+
+  '<div class="btns"><button class="btn" data-act="pdf">PDF로 저장하기</button></div>'+
+  '<p class="hint" style="margin-top:8px">저장한 PDF를 클래스룸 과제에 첨부해서 제출해요. 파일 이름: 도덕수업피드백_2학년○반○번.pdf</p></section>'+
+  '<section class="q"><h2 style="font-size:.95rem">다른 친구가 이 크롬북을 쓸 때</h2><p class="hint">제출을 마친 뒤에만 눌러요. 이 크롬북에 저장된 내용이 지워져요.</p>'+
+  '<div class="btns"><button class="btn ghost" data-act="reset">내 작성 내용 지우기</button><span id="rsk" hidden>정말 지울까요? <button class="btn" data-act="resetY">지우기</button> <button class="btn ghost" data-act="resetN">취소</button></span></div></section>'+
+  '<p class="end">끝까지 작성해 줘서 고마워요. 🌿</p>'+
+  '<p style="text-align:right"><button class="btn ghost" data-act="teacher" style="min-height:34px;font-size:.82rem">교사용</button></p>';
+  $("#app").innerHTML=h;refresh();
+}
+function refresh(){
+  status();
+  document.querySelectorAll("[data-c]").forEach(function(el){var k=el.getAttribute("data-c"),m=+el.getAttribute("data-min"),n=sents(v(k));el.textContent=n+"문장 / "+m+"문장 이상";el.classList.toggle("bad",n<m);});
+  var r=WAYS.map(function(_,i){return v("r"+i);}).filter(Boolean),dup=r.length!==new Set(r).size;var w=$("#rkwarn");if(w)w.innerHTML=dup?'<div class="warn">같은 순위가 두 번 들어갔어요. 1~5위를 하나씩만 골라요.</div>':'';
+  var s=sec();document.querySelectorAll("[data-s]").forEach(function(el){el.classList.toggle("ok",!!s[+el.getAttribute("data-s")][2]);});
+  var c=$("#chk");if(c)c.innerHTML='<li class="'+(regOk()?'':'miss')+'">'+(regOk()?'✓':'○')+' 반·번호'+(regOk()?'':' — 아직 안 썼어요')+'</li>'+s.map(function(x){return '<li class="'+(x[2]?'':'miss')+'">'+(x[2]?'✓':'○')+' '+x[0]+'. '+x[1]+(x[2]?'':' — 아직 덜 썼어요')+'</li>';}).join("");
+  var b=$('[data-act=pdf]');if(b)b.disabled=!regOk();
+}
+
+/* PDF */
+function rank(){return WAYS.map(function(w,i){return [w,+v("r"+i)||9];}).sort(function(a,b){return a[1]-b[1];});}
+function recordHTML(){
+  var a=function(k){return '<div class="a">'+esc(v(k))+'</div>';};
+  return '<h1>도덕 수업 마무리 피드백</h1><div class="wl">2학년 '+esc(S.ban)+'반 '+esc(S.num)+'번 '+esc(S.name||"")+' · '+new Date().toLocaleDateString("ko-KR")+'</div>'+
+  '<h2>1. 한 학기 활동 돌아보기</h2><table><tr><th>활동과 이유</th><th style="width:60px">점수</th></tr>'+[1,2,3].map(function(i){return '<tr><td style="text-align:left;white-space:pre-wrap">'+esc(v("m"+i))+'</td><td>'+esc(v("ms"+i))+'</td></tr>';}).join("")+'</table>'+
+  '<div style="margin-top:6px"><b>가장 오래 기억에 남을 활동</b></div>'+a("memo")+
+  '<h2>2. 나의 성장 점검</h2><table><tr><th>영역</th><th>학기 초</th><th>지금</th></tr>'+AREAS.map(function(x,i){return '<tr><td style="text-align:left">'+x+'</td><td>'+esc(v("g0_"+i))+'</td><td>'+esc(v("g1_"+i))+'</td></tr>';}).join("")+'</table>'+a("grow")+
+  '<h2>3. 어려웠던 점과 해결 방법</h2><b>① 어려웠던 점</b>'+a("d1")+'<b>② 내가 해 본 노력</b>'+a("d2")+'<b>③ 바라는 도움</b>'+a("d3")+
+  '<h2>4. 수업 방식과 새로운 아이디어</h2><div class="a">'+rank().map(function(x){return (x[1]<9?x[1]+'위 ':'- ')+x[0];}).join("\n")+'</div><b>1위인 까닭</b>'+a("why1")+'<b>다음 학기에 해 보고 싶은 수업</b>'+a("idea")+
+  '<h2>5. 나의 수업 태도 점검</h2><table><tr><th>문장</th><th style="width:60px">점수</th></tr>'+ATT.map(function(x,i){return '<tr><td style="text-align:left">'+x+'</td><td>'+esc(v("t"+i))+'</td></tr>';}).join("")+'</table><b>나의 다짐</b>'+a("vow")+
+  '<h2>6. 선생님께 쓰는 편지</h2>'+a("letter")+'<b>후배에게 한 줄</b>'+a("tip");
+}
+function htmlText(html){var t=String(html).replace(/<br\s*\/?>/gi,"\n").replace(/<\/t[dh]>/gi," | ").replace(/<\/tr>/gi,"\n").replace(/<h2[^>]*>/gi,"\n■ ").replace(/<\/(h1|h2|p|div)>/gi,"\n").replace(/<[^>]+>/g,"");var x=document.createElement("textarea");x.innerHTML=t;return x.value.replace(/\n{3,}/g,"\n\n").trim();}
+function packState(){var o=JSON.parse(JSON.stringify(S));try{o.__text=htmlText(recordHTML());o.__meta={act:ACT,title:ACT_TITLE,done:sec().filter(function(x){return x[2];}).length+"/6",first:"",miss:""};}catch(e){}
+  var b=new TextEncoder().encode(JSON.stringify(o)),s="";for(var i=0;i<b.length;i+=8192)s+=String.fromCharCode.apply(null,b.subarray(i,i+8192));return btoa(s);}
+function saveFile(name,blob){try{var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(a.href);},4000);toast("내려받기를 시작했어요: "+name);return true;}catch(e){toast("이 화면에서는 파일 저장이 되지 않아요.");return false;}}
+function makePDF(){
+  if(!regOk()){toast("반과 번호를 먼저 써요.");window.scrollTo(0,0);return;}
+  if(!allOk()&&!confirm("아직 덜 쓴 곳이 있어요. 그래도 저장할까요?"))return;
+  if(typeof html2canvas!=="function"||!window.jspdf){toast("PDF 기능을 불러오지 못했어요. 새로 고침 해 주세요.");return;}
+  var name="도덕수업피드백_2학년"+S.ban+"반"+String(S.num).trim()+"번"+(String(S.name||"").trim()?"_"+String(S.name).trim():"")+".pdf";
+  var rec=document.createElement("div");rec.className="sheet";rec.innerHTML=recordHTML();document.body.appendChild(rec);
+  toast("PDF를 만드는 중이에요.");
+  (document.fonts&&document.fonts.ready?document.fonts.ready:Promise.resolve()).then(function(){return html2canvas(rec,{scale:2,backgroundColor:"#ffffff"});}).then(function(c){
+    var pdf=new window.jspdf.jsPDF({unit:"mm",format:"a4"}),pageH=Math.floor(c.width*277/190),y=0,first=true;
+    while(y<c.height){var h=Math.min(pageH,c.height-y),pc=document.createElement("canvas");pc.width=c.width;pc.height=h;var g=pc.getContext("2d");g.fillStyle="#fff";g.fillRect(0,0,pc.width,h);g.drawImage(c,0,y,c.width,h,0,0,c.width,h);
+      if(!first)pdf.addPage();first=false;pdf.addImage(pc.toDataURL("image/jpeg",0.9),"JPEG",10,10,190,h*190/c.width);y+=h;}
+    rec.remove();
+    if(saveFile(name,new Blob([pdf.output("blob"),"\n"+MARK+packState()+"\n"],{type:"application/pdf"}))){S.lock.pdf=true;touch();}
+  }).catch(function(){rec.remove();toast("PDF를 만들지 못했어요. 다시 눌러 보고, 계속 안 되면 선생님께 알려요.");});
+}
+
+/* 교사용: 응답 모아 보기 */
+function avg(a){a=a.filter(function(x){return x>=1&&x<=5;});return a.length?a.reduce(function(s,x){return s+x;},0)/a.length:null;}
+function teacher(){
+  var top='<h1>교사용 · 피드백 모아 보기</h1>';
+  if(!TV.key)return top+'<div class="q">'+(TV.err?'<div class="warn">'+esc(TV.err)+'</div>':'')+'<p class="hint">교사 비밀번호(다른 활동지와 같음)를 넣어요.</p><div class="btns"><input type="password" id="tk" style="width:160px;min-height:40px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)"><button class="btn" data-act="tstart">보기</button><button class="btn ghost" data-act="tback">학생 화면으로</button></div></div>';
+  var rows=TV.rows.filter(function(r){return TV.ban==="all"||String(r.ban)===TV.ban;});
+  var D=rows.map(function(r){return {r:r,a:(r.state&&r.state.a)||{}};});
+  var n=D.length,done=rows.filter(function(r){return String(r.done||"")==="111111";}).length;
+  var g=function(k){return D.map(function(d){return +d.a[k];});};
+  var bar=function(label,val,max,txt){var w=val==null?0:Math.max(2,val/max*100);return '<div class="bar"><span>'+esc(label)+'</span><span class="bg"><b style="width:'+w+'%"></b></span><span>'+(val==null?'-':txt)+'</span></div>';};
+  var wayAvg=WAYS.map(function(w,i){var a=avg(g("r"+i));return [w,a];}).sort(function(x,y){return (x[1]||9)-(y[1]||9);});
+  var list=function(k,title){var items=D.filter(function(d){return String(d.a[k]||"").trim();});return '<div class="q"><h2>'+title+' <small style="color:var(--muted);font-weight:400">'+items.length+'개</small></h2><div class="cards">'+(items.map(function(d){return '<div>'+esc(d.a[k])+'<br><small>'+esc(d.r.ban)+'반 '+esc(d.r.num)+'번'+(d.r.name&&d.r.name!=="이름없음"?' '+esc(d.r.name):'')+'</small></div>';}).join("")||'<span class="hint">아직 없어요.</span>')+'</div></div>';};
+  return top+'<div class="tbar"><select id="tban"><option value="all">전체 반</option>'+BANS.map(function(b){return '<option value="'+b+'"'+(TV.ban===b?' selected':'')+'>'+b+'반</option>';}).join("")+'</select>'+
+   '<span class="hint" style="margin:0">응답 '+n+'명 · 모두 작성 '+done+'명 · 15초마다 새로 읽음</span><button class="btn ghost" data-act="tback" style="margin-left:auto">학생 화면으로</button></div>'+(TV.err?'<div class="warn">'+esc(TV.err)+'</div>':'')+
+   '<div class="q"><h2>수업 방식 평균 순위 <small style="color:var(--muted);font-weight:400">(숫자가 작을수록 도움이 됨)</small></h2>'+wayAvg.map(function(x){return bar(x[0],x[1]==null?null:6-x[1],5,x[1]==null?'-':x[1].toFixed(1)+'위');}).join("")+'</div>'+
+   '<div class="q"><h2>성장 점검 평균 (학기 초 → 지금)</h2>'+AREAS.map(function(a,i){var x=avg(g("g0_"+i)),y=avg(g("g1_"+i));return bar(a.split(" ")[0],y,5,(x==null?'-':x.toFixed(1))+'→'+(y==null?'-':y.toFixed(1)));}).join("")+'</div>'+
+   '<div class="q"><h2>수업 태도 평균</h2>'+ATT.map(function(a,i){var x=avg(g("t"+i));return bar(a.replace(/\.$/,""),x,5,x==null?'-':x.toFixed(1));}).join("")+'</div>'+
+   list("memo","가장 오래 기억에 남을 활동")+list("d1","어려웠던 점")+list("d3","바라는 도움")+list("idea","다음 학기에 해 보고 싶은 수업")+list("letter","선생님께 쓰는 편지")+list("tip","후배에게 한 줄");
+}
+function tLoad(){
+  if(!TV.key)return;
+  Promise.all([
+    fetch(LIVE_URL+"?action=list&act="+ACT+"&key="+encodeURIComponent(TV.key)+"&t="+Date.now()).then(function(r){return r.json();}),
+    fetch(LIVE_URL+"?action=all&act="+ACT+"&key="+encodeURIComponent(TV.key)+"&t="+Date.now()).then(function(r){return r.json();})
+  ]).then(function(res){
+    var L=res[0],Al=res[1];
+    if(!L||!L.ok){if(L&&L.error==="key"){TV.key="";TV.err="비밀번호가 다릅니다.";}else TV.err="목록을 읽지 못했어요.";render();return;}
+    var st={};(Al&&Al.rows||[]).forEach(function(r){try{st[r.ban+"-"+r.num]=JSON.parse(r.data);}catch(e){}});
+    TV.rows=L.rows.map(function(r){r.state=st[r.ban+"-"+r.num]||null;return r;});TV.err="";if(T)render();
+  }).catch(function(){TV.err="연결하지 못했어요.";if(T)render();});
+}
+
+/* 이벤트 */
+document.addEventListener("input",function(e){
+  var t=e.target,k=t.getAttribute&&t.getAttribute("data-k"),r=t.getAttribute&&t.getAttribute("data-r");
+  if(r){S[r]=t.value;touch();refresh();return;}
+  if(!k)return;A[k]=t.value;touch();refresh();
+});
+document.addEventListener("change",function(e){
+  if(e.target.id==="tban"){TV.ban=e.target.value;render();return;}
+  var t=e.target,k=t.getAttribute&&t.getAttribute("data-k"),r=t.getAttribute&&t.getAttribute("data-r");
+  if(r){S[r]=t.value;touch();refresh();liveSend();return;}
+  if(k){A[k]=t.value;touch();refresh();}
+});
+["paste","drop"].forEach(function(ev){document.addEventListener(ev,function(e){if(!T&&e.target.closest&&e.target.closest("textarea,input[data-k]")){e.preventDefault();toast("붙여 넣기는 할 수 없어요. 내 생각을 직접 써요.");}},true);});
+document.addEventListener("click",function(e){
+  var b=e.target.closest&&e.target.closest("[data-act]");if(!b)return;var a=b.getAttribute("data-act");
+  if(a==="pdf"){makePDF();return;}
+  if(a==="reset"){$("#rsk").hidden=false;return;}
+  if(a==="resetN"){$("#rsk").hidden=true;return;}
+  if(a==="resetY"){try{localStorage.removeItem(LS);}catch(x){}S=fresh();A=S.a;liveLast="";render();window.scrollTo(0,0);toast("작성 내용을 지웠어요.");return;}
+  if(a==="teacher"){T=true;render();window.scrollTo(0,0);return;}
+  if(a==="tback"){T=false;render();return;}
+  if(a==="tstart"){TV.key=($("#tk").value||"").trim();if(!TV.key)return;TV.err="";render();tLoad();return;}
+});
+document.addEventListener("keydown",function(e){if(e.key==="Enter"&&e.target.id==="tk"){var b=$('[data-act=tstart]');if(b)b.click();}});
+setInterval(function(){if(T&&TV.key)tLoad();},15000);
+window.addEventListener("pagehide",function(){lsSet();liveSend();});
+render();
+})();
+</script>
+</body>
+</html>
