@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>하빛순 10화 갈등 조정 활동지</title>
+<meta name="claude:search" content="중학교 2학년 국어 웹 활동지. EBS 드라마 「하트가 빛나는 순간」 10화를 보며 소문에서 생긴 갈등을 분석하고, 화해 대화를 예측해 쓰고, 실제 대화·사과 장면과 비교한 뒤 성찰을 써서 PDF로 저장한다. 단계별 탭, 자동 저장, 붙여 넣기 차단이 있는 분홍색 메신저 느낌의 학습지.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=Gothic+A1:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 친근하지만 차분한 교실 학습지, 학생에게 말 거는 말투
+   IDEA: 드라마 속 휴대폰 메신저 — 단톡방 말풍선이 질문을 건넨다
+   PICTURE: 첫 화면에 소문이 퍼지는 단톡방 휴대폰 그림
+   COLOUR and TYPE: 흰 바탕, 짙은 잉크, 하트 로즈 #e0457b 강조, 연분홍 띠 / Do Hyeon 제목 + Gothic A1 본문
+   LAYOUT: 상단 단계 탭, 한 번에 한 단계, 넓은 화면은 2단 표 */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#16111a);--ink:light-dark(#1d1820,#f3eef5);--mute:light-dark(#6b6270,#b2a8b8);--rose:#e0457b;--rose2:light-dark(#fde8ef,#3a1d2a);--line:light-dark(#ecdfe5,#3a2f3e);--card:light-dark(#fff,#1f1824);--field:light-dark(#fbf7f9,#261d2b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Gothic A1",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Do Hyeon","Gothic A1",sans-serif;font-weight:400;line-height:1.15;text-wrap:balance;margin:0}
+.wrap{max-width:980px;margin:0 auto;padding:0 max(4vw,16px)}
+button,input,select,textarea{font:inherit;color:inherit}
+textarea,input[type=text],select{width:100%;font-size:16px;border:1.5px solid var(--line);background:var(--field);border-radius:12px;padding:10px 12px}
+textarea{min-height:84px;resize:vertical}
+:focus-visible{outline:3px solid var(--rose);outline-offset:2px}
+.btn{min-height:44px;padding:0 20px;border-radius:999px;border:0;background:var(--rose);color:#fff;font-weight:800;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.hero{background:var(--rose2);padding:28px 0 0}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:24px;align-items:end}
+.hero h1{font-size:clamp(32px,5vw,48px)}
+.hero p{color:var(--mute);margin:10px 0 18px;max-width:34em}
+.tag{display:inline-block;background:var(--rose);color:#fff;border-radius:999px;padding:2px 12px;font-size:14px;font-weight:600;margin-bottom:12px}
+.phone{justify-self:center;width:min(260px,100%);aspect-ratio:9/11}
+@media(max-width:600px){.hero .wrap{grid-template-columns:1fr}.phone{width:200px}}
+.bub{opacity:0;transform-box:fill-box;transform-origin:left bottom;animation:pop .45s ease-out var(--d) forwards}
+@keyframes pop{from{opacity:0;transform:translateY(8px) scale(.92)}to{opacity:1;transform:none}}
+.beat{transform-box:fill-box;transform-origin:center;animation:beat 1.2s ease-in-out 4.3s 2}
+@keyframes beat{0%,100%{transform:scale(1)}30%{transform:scale(1.18)}60%{transform:scale(.96)}}
+</style>
+<header class="hero">
+ <div class="wrap">
+  <div>
+   <span class="tag">학년말 국어 · 갈등을 조정하는 대화</span>
+   <h1>소문이 만든 오해,<br>대화로 풀 수 있을까?</h1>
+   <p>「하트가 빛나는 순간」 10화를 보며 갈등이 생기고 풀리는 과정을 살펴봐요.</p>
+  </div>
+  <svg class="phone" viewBox="0 0 260 318" role="img" aria-label="소문이 퍼지는 단톡방 화면이 켜진 휴대폰">
+   <rect x="30" y="8" width="200" height="330" rx="30" fill="#1d1820"/>
+   <rect x="42" y="22" width="176" height="300" rx="20" fill="#fff"/>
+   <rect x="42" y="22" width="176" height="34" rx="20" fill="#f6dbe5"/><rect x="42" y="40" width="176" height="16" fill="#f6dbe5"/>
+   <text x="130" y="45" text-anchor="middle" font-size="12" fill="#1d1820" font-family="Gothic A1">딩동고 1학년 단톡방</text>
+   <g font-family="Gothic A1" font-size="11">
+    <g class="bub" style="--d:.3s"><rect x="54" y="68" width="118" height="26" rx="13" fill="#eee"/><text x="64" y="85" fill="#333">그 글 봤어?</text></g>
+    <g class="bub" style="--d:1.1s"><rect x="54" y="102" width="138" height="26" rx="13" fill="#eee"/><text x="64" y="119" fill="#333">진짜 그런 애였대</text></g>
+    <g class="bub" style="--d:1.9s"><rect x="54" y="136" width="128" height="26" rx="13" fill="#eee"/><text x="64" y="153" fill="#333">완전 실망이다</text></g>
+    <g class="bub" style="--d:2.6s"><rect x="54" y="170" width="96" height="26" rx="13" fill="#eee"/><text x="64" y="187" fill="#333">ㄷㄷ</text></g>
+    <g class="bub" style="--d:3.6s"><rect x="96" y="204" width="110" height="26" rx="13" fill="#e0457b"/><text x="106" y="221" fill="#fff">확실한 거야?</text></g>
+   </g>
+   <path class="beat" d="M130 290c-14-12-26-20-26-32a12 12 0 0 1 26-6a12 12 0 0 1 26 6c0 12-12 20-26 32z" fill="#e0457b"/>
+  </svg>
+ </div>
+</header>
+
+<style>
+.steps{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.steps .wrap{display:flex;gap:6px;overflow-x:auto;padding-top:10px;padding-bottom:10px}
+.steps button{flex:none;min-height:44px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);padding:0 16px;cursor:pointer;font-weight:600}
+.steps button[aria-current=step]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.steps button.done::after{content:" ✓";color:var(--rose)}
+.steps button.lk{opacity:.55}.steps button.lk::before{content:"🔒 "}
+.lockmsg{display:none;background:var(--rose2);border-radius:14px;padding:12px 16px;margin-bottom:16px;font-weight:600}
+.isLocked .lockmsg{display:block}
+.isLocked #tOpen{display:none}
+#tOpen{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:flex-end;font-size:14px;color:var(--mute);margin:-4px 0 12px}
+#tOpen button{min-height:36px;padding:0 14px;font-size:14px}
+#modal{position:fixed;inset:0;z-index:20;background:rgba(20,10,20,.45);display:grid;place-items:center;padding:16px}
+#modal[hidden],#tmodal[hidden]{display:none!important}
+#modal .box{background:var(--card);border-radius:20px;padding:24px;max-width:420px;width:100%;animation:enter .25s ease-out}
+#modal h3{font-size:24px;margin-bottom:8px}#modal .row{display:flex;gap:10px;justify-content:flex-end;margin-top:18px;flex-wrap:wrap}
+.bar{height:4px;background:var(--line)}.bar i{display:block;height:100%;width:0;background:var(--rose);transition:width .6s ease}
+.steps .wrap{align-items:center}
+.hp{flex:none;margin-left:auto;display:flex;align-items:center;gap:6px;font-weight:800;font-size:14px;color:var(--rose);padding-left:8px}
+.hp svg{width:30px;height:28px}.hp #fill{transition:y .6s ease,height .6s ease}
+.hp.pulse svg{animation:beat .7s ease-in-out}
+</style>
+<nav class="steps" aria-label="활동 단계"><div class="wrap"><div id="tabs" style="display:contents"></div>
+ <span class="hp" aria-label="진행률"><svg viewBox="0 0 30 28" aria-hidden="true"><defs><clipPath id="hc"><path d="M15 26C6 19 1 14 1 8.5A6.5 6.5 0 0 1 15 5a6.5 6.5 0 0 1 14 3.5C29 14 24 19 15 26z"/></clipPath></defs>
+ <path d="M15 26C6 19 1 14 1 8.5A6.5 6.5 0 0 1 15 5a6.5 6.5 0 0 1 14 3.5C29 14 24 19 15 26z" fill="none" stroke="#e0457b" stroke-width="2"/>
+ <rect id="fill" x="0" y="28" width="30" height="0" fill="#e0457b" clip-path="url(#hc)"/></svg><span id="pct">0%</span></span>
+</div><div class="bar"><i id="prog"></i></div></nav>
+
+<style>
+main{padding:28px 0 60px}
+.step{display:none}.step.on{display:block;animation:enter .3s ease-out}
+@keyframes enter{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.burst{position:fixed;z-index:10;pointer-events:none;color:var(--rose);font-size:22px;animation:fly 1.3s ease-out forwards}
+@keyframes fly{from{opacity:1;transform:translate(0,0) scale(.6)}to{opacity:0;transform:translate(var(--x),var(--y)) scale(1.1)}}
+.step h2{font-size:clamp(28px,4vw,38px);margin-bottom:6px}
+.lead{color:var(--mute);margin:0 0 20px}
+.cue{display:flex;gap:10px;align-items:center;background:var(--rose2);border-radius:14px;padding:12px 16px;margin-bottom:20px;font-weight:600}
+.cue b{background:var(--rose);color:#fff;border-radius:8px;padding:2px 10px;white-space:nowrap}
+.q{background:var(--card);border:1.5px solid var(--line);border-radius:18px;padding:18px;margin-bottom:16px}
+.q h3{font-size:22px;margin-bottom:4px}
+.q .hint{color:var(--mute);font-size:14px;margin:0 0 12px}
+.grid3{display:grid;grid-template-columns:5.5em repeat(2,minmax(0,1fr));gap:8px;align-items:start}
+.grid3 .h{font-weight:800;text-align:center;padding:6px;border-radius:10px;background:var(--rose2)}
+.grid3 .r{font-weight:800;padding-top:10px}
+.grid3 textarea{min-height:70px}
+@media(max-width:600px){.grid3{grid-template-columns:1fr}.grid3 .h{display:none}.grid3 textarea::placeholder{color:var(--rose)}}
+.dl{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:8px;margin-bottom:8px}
+@media(max-width:600px){.dl{grid-template-columns:1fr}}
+.chk{display:grid;grid-template-columns:minmax(0,1fr) 5em 5em;gap:4px 8px;align-items:center}
+.chk .h{font-weight:800;font-size:14px;text-align:center}
+.chk label{display:flex;justify-content:center;min-height:44px;align-items:center}
+.chk input,.pick input{width:22px;height:22px;accent-color:var(--rose)}
+.pick{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:10px}
+.pick label{display:flex;gap:8px;align-items:center;min-height:44px;padding:0 16px;border:1.5px solid var(--line);border-radius:999px;cursor:pointer}
+.nav{display:flex;justify-content:space-between;gap:10px;margin-top:20px}
+.note{font-size:14px;color:var(--mute)}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:12px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .2s;max-width:90vw;z-index:9}
+#toast.show{opacity:1}
+</style>
+<main class="wrap">
+
+<section class="step" id="s0">
+ <h2>시작하기</h2>
+ <p class="lead">학번과 이름을 적고 시작해요. 쓴 내용은 이 크롬북에 자동으로 저장돼요.</p>
+ <div class="q">
+  <div class="dl"><b>학번</b><input type="text" data-k="sid" inputmode="numeric" placeholder="예: 20301" autocomplete="off"></div>
+  <div class="dl"><b>이름</b><input type="text" data-k="name" placeholder="이름" autocomplete="off"></div>
+ </div>
+ <div class="q">
+  <h3>활동 약속</h3>
+  <p class="hint">• 이 활동지는 <b>붙여 넣기가 되지 않아요.</b> AI나 다른 사람의 글이 아닌, 내 생각을 직접 써요.<br>• 다 쓰면 마지막 단계에서 PDF로 저장해 클래스룸에 제출해요.</p>
+ </div>
+ <div class="nav"><span></span><button class="btn" data-go="1">시작하기</button></div>
+</section>
+
+<section class="step" id="s1">
+ <h2>① 소문이 만든 갈등</h2>
+ <div class="q">
+  <h3>1. 두 인물의 마음 들여다보기</h3>
+  <p class="hint">수행평가 계획표처럼 생각·감정·욕구로 나눠 써요. 욕구는 "정말 바라는 것"이에요.</p>
+  <div class="grid3">
+   <span></span><span class="h">준영</span><span class="h">나라</span>
+   <span class="r">생각</span><textarea data-k="t_j" placeholder="준영의 생각"></textarea><textarea data-k="t_n" placeholder="나라의 생각"></textarea>
+   <span class="r">감정</span><textarea data-k="f_j" placeholder="준영의 감정"></textarea><textarea data-k="f_n" placeholder="나라의 감정"></textarea>
+   <span class="r">욕구</span><textarea data-k="w_j" placeholder="준영의 욕구"></textarea><textarea data-k="w_n" placeholder="나라의 욕구"></textarea>
+  </div>
+ </div>
+ <div class="q">
+  <h3>2. 갈등을 키운 말</h3>
+  <p class="hint">준영이 나라에게 한 말이나 단톡방·SNS 반응 중에서, 갈등을 더 키운 말을 하나 고르고 왜 그런지 써요.</p>
+  <textarea data-k="bad" placeholder="고른 말:&#10;갈등을 키운 까닭:"></textarea>
+ </div>
+ <div class="nav"><button class="btn ghost" data-go="0">이전</button><button class="btn" data-go="2">다음</button></div>
+</section>
+
+<style>
+.chat{display:grid;gap:8px}
+.line{display:grid;grid-template-columns:6.5em minmax(0,1fr);gap:8px;align-items:center}
+.line select{padding:10px 8px}
+.line.n input{border-color:#f2b6cb}
+</style>
+<section class="step" id="s2">
+ <h2>② 예측 대본 쓰기</h2>
+ <p class="lead">대본을 6줄 이상 쓰고 확정해야 ③단계가 열려요.</p>
+ <div class="lockmsg">예측 대본을 확정했어요. 이제는 고칠 수 없어요.</div>
+ <p id="tOpen">대본을 다 쓰지 못했는데 다음 단계로 가야 하면 선생님께 말해요. <button type="button" class="btn ghost" id="tBtn">선생님이 열기</button></p>
+ <div class="q">
+  <h3>3. 나라는 준영에게 뭐라고 말해야 할까?</h3>
+  <p class="hint">나라가 준영을 다시 만났어요. 갈등이 풀리도록 두 사람의 대화를 6줄 이상 써요. 말하는 사람을 고르고 대사를 적어요.</p>
+  <div class="chat" id="chat"></div>
+ </div>
+ <div class="q">
+  <h3>4. 내 대본의 갈등 조정 방법</h3>
+  <p class="hint">내 대본에서 갈등을 풀기 위해 쓴 방법을 한 문장으로 정리해요.</p>
+  <input type="text" data-k="mym" placeholder="예: 나라가 먼저 준영의 말을 끝까지 들어 주게 했다.">
+ </div>
+ <div class="nav"><button class="btn ghost" data-go="1">이전</button><button class="btn" data-go="3">다음</button></div>
+</section>
+
+<section class="step" id="s3">
+ <h2>③ 실제 대화와 사과 살펴보기</h2>
+ <div class="q">
+  <h3>5. 나라의 대화와 내 대본 견주기</h3>
+  <p class="hint">나라가 실제로 쓴 방법과 내 대본에 쓴 방법에 각각 표시해요.</p>
+  <div class="chk" id="strat"><span></span><span class="h">실제 대화</span><span class="h">내 대본</span></div>
+  <p class="hint" style="margin-top:12px">갈등을 푸는 데 가장 도움이 된 나라의 말 하나와 그 까닭을 써요.</p>
+  <textarea data-k="best" placeholder="나라의 말:&#10;도움이 된 까닭:"></textarea>
+ </div>
+ <div class="q">
+  <h3>6. 승호의 사과는 진짜 사과일까?</h3>
+  <p class="hint">진정한 사과에 필요한 요소예요. 승호의 사과에 들어 있었던 것에 표시해요.</p>
+  <div class="pick" id="apo"></div>
+  <textarea data-k="apo_t" placeholder="승호가 &quot;내가 했다는 건 비밀로 해 줄래?&quot;라고 부탁한 것을 보고, 이 사과가 어떻게 느껴졌는지 써요."></textarea>
+ </div>
+ <div class="q">
+  <h3>7. 생각해 보기: 석진의 방법</h3>
+  <p class="hint">석진은 친구를 속여 휴대폰 비밀번호를 알아낸 뒤 단톡방을 몰래 보고 범인을 찾았어요. 이 방법으로 갈등이 해결되었을까요, 아니면 새로운 갈등이 생길 수도 있을까요?</p>
+  <div class="pick">
+   <label><input type="radio" name="sj" data-k="sj" value="괜찮다"> 괜찮다</label>
+   <label><input type="radio" name="sj" data-k="sj" value="문제가 있다"> 문제가 있다</label>
+  </div>
+  <textarea data-k="sj_t" placeholder="그렇게 생각한 까닭을 한두 문장으로 써요."></textarea>
+ </div>
+ <div class="nav"><button class="btn ghost" data-go="2">이전</button><button class="btn" data-go="4">다음</button></div>
+</section>
+
+<section class="step" id="s4">
+ <h2>④ 나를 돌아보기</h2>
+ <div class="q">
+  <h3>8. 친구에 대한 소문을 들었을 때 나는?</h3>
+  <p class="hint">오늘 영상과 활동을 떠올리며, 앞으로 친구에 대한 소문을 들으면 어떻게 할지 3문장 이상 써요.</p>
+  <textarea data-k="ref1" style="min-height:120px"></textarea>
+ </div>
+ <div class="q">
+  <h3>9. 오늘 배운 갈등 조정 방법 한 가지</h3>
+  <p class="hint">실제 내 생활에서 써 보고 싶은 방법과, 언제 쓰고 싶은지 써요.</p>
+  <textarea data-k="ref2"></textarea>
+ </div>
+ <div class="nav"><button class="btn ghost" data-go="3">이전</button><button class="btn" data-go="5">완성하기</button></div>
+</section>
+
+<style>
+.check{list-style:none;padding:0;margin:0 0 16px;display:grid;gap:6px}
+.check li{padding:8px 12px;border-radius:10px;background:var(--field)}
+.check li.miss{background:var(--rose2);font-weight:600}
+.done-box{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+#sheet{position:fixed;left:-10000px;top:0;width:794px;background:#fff;color:#111;padding:48px 52px;font:14px/1.65 "Gothic A1",sans-serif}
+#sheet h1{font-size:26px;margin-bottom:4px}#sheet .who{color:#555;margin-bottom:18px;border-bottom:2px solid #e0457b;padding-bottom:10px}
+#sheet h4{font-size:15px;margin:16px 0 4px;color:#b3265a}#sheet .a{white-space:pre-wrap;border:1px solid #eee;border-radius:8px;padding:8px 10px;min-height:28px}
+#sheet table{width:100%;border-collapse:collapse}#sheet td,#sheet th{border:1px solid #ddd;padding:6px 8px;vertical-align:top;white-space:pre-wrap;text-align:left}
+#sheet th{background:#fde8ef}
+#spare{margin-top:16px;border-top:1.5px dashed var(--line);padding-top:14px}
+#spareOut img{display:block;width:100%;max-width:640px;border:1px solid var(--line);border-radius:8px;margin:10px 0 4px;background:#fff}
+#spareOut .cap{font-size:14px;color:var(--mute);margin-bottom:12px}
+@media print{body *{visibility:hidden!important}#spareOut,#spareOut img{visibility:visible!important}#spareOut{position:absolute;left:0;top:0;width:100%}#spareOut img{max-width:none;width:100%;border:0;margin:0;break-after:page}#spareOut .np{display:none}}
+</style>
+<section class="step" id="s5">
+ <h2>⑤ 완성하고 제출하기</h2>
+ <p class="lead">빠진 곳이 없는지 확인한 뒤 PDF로 저장해 클래스룸에 제출해요.</p>
+ <div class="q">
+  <h3>작성 확인</h3>
+  <ul class="check" id="chk"></ul>
+  <div class="done-box">
+   <button class="btn" id="pdf">PDF로 저장하기</button>
+   <button class="btn ghost" data-go="0">처음으로</button>
+  </div>
+  <p class="note" id="pdfmsg">저장한 PDF 파일을 클래스룸 과제에 첨부해서 제출해요.</p>
+  <div id="spare">
+   <p class="note"><b>PDF 저장이 안 될 때만</b> 써요. 내 활동지를 그림으로 만들어 보여 줘요.</p>
+   <button class="btn ghost" id="spareBtn">예비 저장 (그림·인쇄)</button>
+   <div id="spareOut"></div>
+  </div>
+ </div>
+ <div class="q">
+  <h3>다른 친구가 이 크롬북을 쓸 때</h3>
+  <p class="hint">제출을 마친 뒤에만 눌러요. 이 크롬북에 저장된 내용이 모두 지워져요.</p>
+  <button class="btn ghost" id="reset">내 작성 내용 지우기</button>
+  <span id="resetAsk" hidden> 정말 지울까요? <button class="btn" id="resetYes">지우기</button> <button class="btn ghost" id="resetNo">취소</button></span>
+ </div>
+</section>
+</main>
+<div id="sheet" aria-hidden="true"></div>
+<div id="toast" role="status"></div>
+<div id="tmodal" hidden role="dialog" aria-modal="true" aria-labelledby="tmt" style="position:fixed;inset:0;z-index:21;background:rgba(20,10,20,.45);display:grid;place-items:center;padding:16px"><div class="box" style="background:var(--card);border-radius:20px;padding:24px;max-width:380px;width:100%">
+ <h3 id="tmt" style="font-size:24px;margin-bottom:8px">선생님이 열기</h3>
+ <p>선생님 번호를 넣으면 지금까지 쓴 대본이 확정되고 ③~⑤단계가 열려요.</p>
+ <input type="password" id="tCode" inputmode="numeric" autocomplete="off" placeholder="선생님 번호">
+ <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:16px;flex-wrap:wrap"><button class="btn ghost" id="tNo">취소</button><button class="btn" id="tYes">열기</button></div>
+</div></div>
+<div id="modal" hidden role="dialog" aria-modal="true" aria-labelledby="mt"><div class="box">
+ <h3 id="mt">예측 대본을 확정할까요?</h3>
+ <p>확정하면 ②단계의 대본과 조정 방법은 <b>더 이상 고칠 수 없어요.</b> 다 썼는지 한 번 더 확인해요.</p>
+ <div class="row"><button class="btn ghost" id="mNo">더 고칠래요</button><button class="btn" id="mYes">확정하고 넘어가기</button></div>
+</div></div>
+
+<script>
+{
+const KEY='hb10-v1';
+const TABS=['시작','① 갈등','② 예측 대본','③ 비교·사과','④ 돌아보기','⑤ 제출'];
+const STRAT=['상대에게 질문하기','"믿는다"고 마음 표현하기','상대의 이야기를 끝까지 들어 주기','상대의 아픔에 공감하기','상대의 사과를 웃으며 받아 주기','상대를 탓하며 따지기'];
+const APO=['잘못을 인정함','책임을 짐','피해를 되돌리려 함','다시 안 하겠다고 약속함'];
+const LINES=8;
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+$('#tabs').innerHTML=TABS.map((t,i)=>`<button type="button" data-go="${i}">${t}</button>`).join('');
+$('#chat').innerHTML=Array.from({length:LINES},(_,i)=>`<div class="line"><select data-k="ds${i}" aria-label="${i+1}번째 줄 말하는 사람"><option value="">누구?</option><option>나라</option><option>준영</option></select><input type="text" data-k="dt${i}" placeholder="${i<6?'대사를 써요':'(더 쓰고 싶으면)'}" aria-label="${i+1}번째 대사"></div>`).join('');
+$('#strat').insertAdjacentHTML('beforeend',STRAT.map((s,i)=>`<span>${s}</span><label><input type="checkbox" data-k="sa${i}" aria-label="${s} 실제 대화"></label><label><input type="checkbox" data-k="sm${i}" aria-label="${s} 내 대본"></label>`).join(''));
+$('#apo').innerHTML=APO.map((s,i)=>`<label><input type="checkbox" data-k="ap${i}"> ${s}</label>`).join('');
+
+const els=()=>[...document.querySelectorAll('[data-k]')];
+let st={};
+try{st=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){st={}}
+for(const el of els()){const v=st[el.dataset.k];if(v==null)continue;
+ if(el.type==='checkbox')el.checked=!!v;else if(el.type==='radio')el.checked=(v===el.value);else el.value=v;}
+function collect(){const o={};for(const el of els()){const k=el.dataset.k;
+ if(el.type==='checkbox')o[k]=el.checked;else if(el.type==='radio'){if(el.checked)o[k]=el.value;else if(!(k in o))o[k]='';}else o[k]=el.value;}return o}
+function save(){st=collect();try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}progress()}
+document.addEventListener('input',e=>{if(e.target.dataset?.k!=null)save()});
+document.addEventListener('change',e=>{if(e.target.dataset?.k!=null)save()});
+
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),2600)}
+for(const ev of ['paste','drop'])document.addEventListener(ev,e=>{if(e.target.closest('textarea,input')){e.preventDefault();toast('붙여 넣기는 할 수 없어요. 내 생각을 직접 써요.')}},true);
+
+const has=k=>String(st[k]||'').trim().length>0;
+const lines=()=>Array.from({length:LINES},(_,i)=>({s:st['ds'+i]||'',t:(st['dt'+i]||'').trim()})).filter(l=>l.t);
+const ITEMS=[
+ ['학번·이름',()=>has('sid')&&has('name'),0],
+ ['1. 두 인물의 마음',()=>['t_j','t_n','f_j','f_n','w_j','w_n'].every(has),1],
+ ['2. 갈등을 키운 말',()=>has('bad'),1],
+ ['3. 예측 대본 (6줄 이상)',()=>lines().length>=6,2],
+ ['4. 내 대본의 갈등 조정 방법',()=>has('mym'),2],
+ ['5. 실제 대화와 견주기',()=>STRAT.some((_,i)=>st['sa'+i])&&has('best'),3],
+ ['6. 승호의 사과',()=>has('apo_t'),3],
+ ['7. 석진의 방법',()=>has('sj')&&has('sj_t'),3],
+ ['8·9. 나를 돌아보기',()=>has('ref1')&&has('ref2'),4]];
+function stepDone(i){const it=ITEMS.filter(x=>x[2]===i);return it.length&&it.every(x=>x[1]())}
+let lastOk=-1;
+function progress(){const ok=ITEMS.filter(x=>x[1]()).length,p=ok/ITEMS.length;$('#prog').style.width=(p*100)+'%';
+ const f=$('#fill');f.setAttribute('y',28-28*p);f.setAttribute('height',28*p);$('#pct').textContent=Math.round(p*100)+'%';
+ if(lastOk>=0&&ok>lastOk){const h=$('.hp');h.classList.remove('pulse');void h.offsetWidth;h.classList.add('pulse')}
+ lastOk=ok;
+ document.querySelectorAll('#tabs button').forEach((b,i)=>{b.classList.toggle('done',!!stepDone(i));b.classList.toggle('lk',!locked&&i>=3)});
+ $('#chk').innerHTML=ITEMS.map(x=>`<li class="${x[1]()?'':'miss'}">${x[1]()?'✓':'○'} ${x[0]}${x[1]()?'':' — 아직 덜 썼어요'}</li>`).join('')}
+
+let cur=0,locked=false,pending=null;
+try{locked=localStorage.getItem(KEY+'-lock')==='1'}catch(e){}
+const LOCKK=k=>/^(ds|dt)\d+$/.test(k)||k==='mym';
+function applyLock(){for(const el of els())if(LOCKK(el.dataset.k))el.disabled=locked;
+ $('#s2').classList.toggle('isLocked',locked);
+ document.querySelectorAll('#tabs button').forEach((b,j)=>b.classList.toggle('lk',!locked&&j>=3))}
+function go(i,quiet){i=+i;
+ if(i>=3&&!locked){
+  if(quiet){i=Math.min(i,2)}
+  else if(lines().length<6){toast('예측 대본을 6줄 이상 써야 다음 단계가 열려요. 못 쓰겠으면 선생님께 말해요.');i=2}
+  else{pending=i;$('#modal').hidden=false;$('#mYes').focus();return}
+ }
+ cur=i;document.querySelectorAll('.step').forEach((s,j)=>s.classList.toggle('on',j===cur));
+ document.querySelectorAll('#tabs button').forEach((b,j)=>b.setAttribute('aria-current',j===cur?'step':'false'));
+ progress();try{localStorage.setItem(KEY+'-step',cur)}catch(e){}
+ $('.steps').scrollIntoView({block:'start'})}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)go(b.dataset.go)});
+applyLock();
+$('#mNo').onclick=()=>{$('#modal').hidden=true;pending=null;go(2)};
+$('#mYes').onclick=()=>{locked=true;try{localStorage.setItem(KEY+'-lock','1')}catch(e){}
+ $('#modal').hidden=true;applyLock();const t=pending;pending=null;go(t)};
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#modal').hidden)$('#mNo').click();if(e.key==='Escape'&&!$('#tmodal').hidden)$('#tNo').click();if(e.key==='Enter'&&e.target.id==='tCode')$('#tYes').click()});
+$('#tBtn').onclick=()=>{$('#tCode').value='';$('#tmodal').hidden=false;$('#tCode').focus()};
+$('#tNo').onclick=()=>{$('#tmodal').hidden=true};
+$('#tYes').onclick=()=>{if($('#tCode').value.trim()!=='2580'){toast('번호가 맞지 않아요.');$('#tCode').value='';$('#tCode').focus();return}
+ locked=true;try{localStorage.setItem(KEY+'-lock','1');localStorage.setItem(KEY+'-topen','1')}catch(e){}
+ $('#tmodal').hidden=true;applyLock();toast('선생님이 ③~⑤단계를 열었어요.');go(3)};
+let first=0;try{first=+(localStorage.getItem(KEY+'-step')||0)}catch(e){}
+go(first||0,true);window.scrollTo(0,0);
+
+function buildSheet(){const d=new Date();const day=`${d.getFullYear()}. ${d.getMonth()+1}. ${d.getDate()}.`;
+ const a=k=>`<div class="a">${esc(st[k])}</div>`;
+ const dl=lines().map(l=>`<tr><th style="width:70px">${esc(l.s||'?')}</th><td>${esc(l.t)}</td></tr>`).join('')||'<tr><td>(작성하지 않음)</td></tr>';
+ $('#sheet').innerHTML=`<h1>소문이 만든 오해, 대화로 풀 수 있을까?</h1>
+ <div class="who">「하트가 빛나는 순간」 10화 · 갈등을 조정하는 대화 &nbsp;|&nbsp; 학번 ${esc(st.sid)} &nbsp; 이름 ${esc(st.name)} &nbsp;|&nbsp; ${day}</div>
+ <h4>1. 두 인물의 마음</h4><table><tr><th></th><th>준영</th><th>나라</th></tr>
+ ${[['생각','t'],['감정','f'],['욕구','w']].map(([n,p])=>`<tr><th>${n}</th><td>${esc(st[p+'_j'])}</td><td>${esc(st[p+'_n'])}</td></tr>`).join('')}</table>
+ <h4>2. 갈등을 키운 말</h4>${a('bad')}
+ <h4>3. 예측 대본${locked?(localStorage.getItem(KEY+'-topen')==='1'?' (선생님이 열어 줌)':' (확정)'):''}</h4><table>${dl}</table>
+ <h4>4. 내 대본의 갈등 조정 방법</h4>${a('mym')}
+ <h4>5. 나라의 대화와 내 대본 견주기</h4><table><tr><th>방법</th><th style="width:80px">실제 대화</th><th style="width:80px">내 대본</th></tr>
+ ${STRAT.map((s,i)=>`<tr><td>${s}</td><td>${st['sa'+i]?'✓':''}</td><td>${st['sm'+i]?'✓':''}</td></tr>`).join('')}</table>${a('best')}
+ <h4>6. 승호의 사과</h4><div class="a">들어 있던 요소: ${APO.filter((_,i)=>st['ap'+i]).join(', ')||'없음'}</div>${a('apo_t')}
+ <h4>7. 석진의 방법</h4><div class="a">${esc(st.sj||'(고르지 않음)')}</div>${a('sj_t')}
+ <h4>8. 친구에 대한 소문을 들었을 때 나는?</h4>${a('ref1')}
+ <h4>9. 오늘 배운 갈등 조정 방법</h4>${a('ref2')}`}
+
+function burst(el){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+ const r=el.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top;
+ for(let i=0;i<12;i++){const s=document.createElement('span');s.className='burst';s.textContent='♥';
+  const a=Math.PI*2*i/12,d=70+Math.random()*50;
+  s.style.left=cx+'px';s.style.top=cy+'px';s.style.setProperty('--x',Math.cos(a)*d+'px');s.style.setProperty('--y',Math.sin(a)*d-30+'px');
+  document.body.appendChild(s);setTimeout(()=>s.remove(),1400)}}
+function loadJs(src){return new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=no;document.head.appendChild(s)})}
+function saveFile(name,blob){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
+$('#pdf').addEventListener('click',async()=>{
+ const msg=$('#pdfmsg');save();
+ if(!has('sid')||!has('name')){msg.textContent='학번과 이름을 먼저 써요.';go(0);return}
+ msg.textContent='PDF를 만드는 중이에요… 잠시만 기다려요.';
+ try{
+  if(!window.html2canvas)await loadJs('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js');
+  if(!window.jspdf)await loadJs('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js');
+  buildSheet();await document.fonts.ready;
+  const cv=await html2canvas($('#sheet'),{scale:2,backgroundColor:'#fff'});
+  const pdf=new jspdf.jsPDF({unit:'pt',format:'a4'});const W=pdf.internal.pageSize.getWidth(),H=pdf.internal.pageSize.getHeight();
+  const pageH=Math.floor(cv.width*H/W);let y=0,n=0;
+  while(y<cv.height){const h=Math.min(pageH,cv.height-y);const c=document.createElement('canvas');c.width=cv.width;c.height=h;
+   c.getContext('2d').drawImage(cv,0,y,cv.width,h,0,0,cv.width,h);
+   if(n++)pdf.addPage();pdf.addImage(c.toDataURL('image/jpeg',0.92),'JPEG',0,0,W,h*W/cv.width);y+=h}
+  const blob=pdf.output('blob');
+  const name=`하빛순10화_갈등조정_${String(st.sid).trim()}_${String(st.name).trim()}.pdf`.replace(/[^\p{L}\p{N} ._-]/gu,'');
+  saveFile(name,blob);
+  msg.textContent='저장했어요! 파일 앱의 \'다운로드\'에서 '+name+' 파일을 클래스룸 과제에 첨부해서 제출해요.';
+  burst($('#pdf'));
+ }catch(e){msg.textContent='PDF를 만들지 못했어요. 새로 고침 후 다시 눌러 보고, 계속 안 되면 아래 예비 저장을 써요.'}
+});
+
+$('#spareBtn').addEventListener('click',async()=>{
+ const out=$('#spareOut');save();
+ if(!has('sid')||!has('name')){out.innerHTML='<p class="note">학번과 이름을 먼저 써요.</p>';go(0);return}
+ out.innerHTML='<p class="note">그림을 만드는 중이에요…</p>';
+ try{
+  if(!window.html2canvas)await loadJs('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js');
+  buildSheet();await document.fonts.ready;
+  const cv=await html2canvas($('#sheet'),{scale:1.6,backgroundColor:'#fff'});
+  const pageH=Math.floor(cv.width*297/210);let y=0,n=0,imgs='';
+  while(y<cv.height){const h=Math.min(pageH,cv.height-y);const c=document.createElement('canvas');c.width=cv.width;c.height=h;
+   const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,h);g.drawImage(cv,0,y,cv.width,h,0,0,cv.width,h);
+   n++;imgs+=`<img src="${c.toDataURL('image/png')}" alt="내 활동지 ${n}쪽"><div class="cap np">${n}쪽</div>`;y+=h}
+  out.innerHTML=`<div class="np" style="background:var(--rose2);border-radius:12px;padding:12px 14px;margin:12px 0;font-size:15px"><b>두 가지 방법 중 하나로 제출해요.</b><br>① <b>[인쇄 창 열기]</b> → 대상을 <b>'PDF로 저장'</b>으로 바꾸고 저장 → 클래스룸에 첨부<br>② 아래 그림을 <b>두 손가락으로 탭</b>(또는 오른쪽 클릭) → <b>'이미지를 다른 이름으로 저장'</b> → 쪽마다 저장해 클래스룸에 첨부<div style="margin-top:10px"><button class="btn" id="sparePrint">인쇄 창 열기</button></div></div>`+imgs;
+  $('#sparePrint').onclick=()=>{try{window.print()}catch(e){toast('인쇄 창을 열 수 없어요. ② 방법으로 저장해요.')}};
+ }catch(e){out.innerHTML='<p class="note">그림을 만들지 못했어요. 새로 고침 후 다시 눌러 보고, 안 되면 화면을 캡처해서 올려요.</p>'}
+});
+$('#reset').onclick=()=>{$('#resetAsk').hidden=false};
+$('#resetNo').onclick=()=>{$('#resetAsk').hidden=true};
+$('#resetYes').onclick=()=>{try{localStorage.removeItem(KEY);localStorage.removeItem(KEY+'-step');localStorage.removeItem(KEY+'-lock');localStorage.removeItem(KEY+'-topen')}catch(e){}
+ locked=false;
+ for(const el of els()){if(el.type==='checkbox'||el.type==='radio')el.checked=false;else el.value=''}
+ st={};applyLock();$('#resetAsk').hidden=true;go(0);toast('작성 내용을 지웠어요.')};
+}
+</script>
+</body>
+</html>
