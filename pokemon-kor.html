@@ -4192,17 +4192,17 @@ const G2X = (() => {
     return null;
   }
 
-  // ===== 캐릭터 (16x24, 방향마다 걷기 3장: 서기·왼발·오른발) =====
-  const HEAD = {"down": ["....kkkkkkkk....", "...khhhhhhhhk...", "..khHHhhhhhhhk..", ".khHHhhhhhhhhhk.", ".khHhhhhhhhhhhk.", ".kkddddddddddkk.", ".kaaddddddddaak.", ".kaassssssssaak.", ".kasewssssewsak.", ".kaseesssseesak.", "..ksSssssssSsk..", "...kSssSSssSk...", "....kkssssk....."], "up": ["....kkkkkkkk....", "...khhhhhhhhk...", "..khHHhhhhhhhk..", ".khHHhhhhhhhhhk.", ".khHhhhhhhhhhhk.", ".khhhhhhhhhhhhk.", ".kaaaaaaaaaaaak.", ".kaaaaaaaaaaaak.", ".kaaaaaaaaaaaak.", ".kaaaaaaaaaaaak.", "..kaaaaaaaaaak..", "...kaaaaaaaak...", "....kkkkkkkk...."], "side": ["....kkkkkkkk....", "...khhhhhhhhk...", "..khHHhhhhhhhk..", ".khHHhhhhhhhhhk.", ".khHhhhhhhhhhhk.", ".kkhddddddddddkk", ".kaaaadddddddddk", ".kaaaasssssssk..", ".kaaasssssewsk..", ".kaaasssssseesk.", "..kaaSssssssssk.", "...kaSSsssSSk...", "....kkssssk....."]};
-  const BODY = {"down": [["...kkcCccccDkk..", "..kcCcccccccDck.", ".kscCcccccccDcsk", ".kSkcCccccccDkSk", "..kkcccccccccDk.", "...kppppppppqk..", "...kppppkppqqk..", "...kpppk.kpqqk..", "...kbBbk.kbBbk..", "....kkk...kkk..."], ["...kkcCccccDkk..", "..kcCcccccccDck.", ".kscCcccccccDcsk", ".kSkcCccccccDkSk", "..kkcccccccccDk.", "...kppppppppqk..", "...kppppkppqqk..", "...kpppk.kbBbk..", "...kbBbk..kkk...", "....kkk........."], ["...kkcCccccDkk..", "..kcCcccccccDck.", ".kscCcccccccDcsk", ".kSkcCccccccDkSk", "..kkcccccccccDk.", "...kppppppppqk..", "...kppppkppqqk..", "...kbBbk.kpqqk..", "....kkk..kbBbk..", "..........kkk..."]], "side": [["....kkcCcDk.....", "...kcCccccDk....", "...kcCcccsDk....", "...kcCcccSDk....", "...kkcccccDk....", "....kppppqk.....", "....kppppqk.....", "....kppkpqk.....", "....kbBbbBk.....", ".....kkkkk......"], ["....kkcCcDk.....", "...kcCccccDk....", "...kcCccsscDk...", "...kcCccSScDk...", "...kkcccccDk....", "....kppppqk.....", "...kppqkkpqk....", "..kbBbk..kpqk...", "..kkkk...kbBbk..", "..........kkk..."], ["....kkcCcDk.....", "...kcCccccDk....", "..kscCccccDk....", "..kSkcccccDk....", "...kkcccccDk....", "....kppppqk.....", "...kpqk.kpqk....", "..kpqk...kbBbk..", "..kbBbk...kkk...", "...kkk.........."]]};
+  // ===== 캐릭터 (16x16, 방향마다 걷기 3장: 서기·왼발·오른발) =====
+  const HEAD = {"down": [".....kkkkkk.....", "...kkhhhhhhkk...", "..khHHhhhhhhhk..", "..khHhhhhhhhhk..", ".kkddddddddddkk.", "..kasssssssssak.", "..kasessssesak..", "..kassssssssSak.", "...kSsssssssSk.."], "up": [".....kkkkkk.....", "...kkhhhhhhkk...", "..khHHhhhhhhhk..", "..khHhhhhhhhhk..", ".kkhhhhhhhhhhkk.", "..kaaaaaaaaaaak.", "..kaaaaaaaaaaak.", "..kaaaaaaaaaaak.", "...kaaaaaaaaak.."], "side": [".....kkkkkk.....", "...kkhhhhhhkk...", "..khHHhhhhhhhk..", "..khHhhhhhhhhk..", "..kkdddddddddddk", "..kaaassssssk...", "..kaaassssesk...", "..kaaasssssssk..", "...kaaSssssk...."]};
+  const BODY = {"down": [["..kkcCcccccDckk.", ".ksCccccccccDsk.", ".kSkcccccccDkSk.", "..kkppppppqqkk..", "...kppqkkpqqk...", "...kbbbk.kbbbk..", "....kkk...kkk..."], ["..kkcCcccccDckk.", ".ksCccccccccDsk.", ".kSkcccccccDkSk.", "..kkppppppqqkk..", "...kppqk.kbbbk..", "...kbbbk..kkk...", "....kkk........."], ["..kkcCcccccDckk.", ".ksCccccccccDsk.", ".kSkcccccccDkSk.", "..kkppppppqqkk..", "...kbbbk.kpqqk..", "....kkk..kbbbk..", "..........kkk..."]], "side": [["...kkcCcccDk....", "...kcCccsscDk...", "...kcCccSScDk...", "...kkpppppqk....", "....kppqqk......", "....kbbbbbk.....", ".....kkkkk......"], ["...kkcCcccDk....", "...kcCccsscDk...", "...kcCccSScDk...", "...kkpppppqk....", "...kppqk.kqqk...", "..kbbbk..kbbbk..", "...kkk....kkk..."], ["...kkcCcccDk....", "...kcCccsscDk...", "...kcCccSScDk...", "...kkpppppqk....", "...kpqk.kpqk....", "..kbbbk.kbbbk...", "...kkk...kkk...."]]};
   function sprite(palName, dir, fr = 0) {
     const key = 'ch' + palName + dir + fr; if (cache[key]) return cache[key];
-    const p = PALS[palName] || PALS.t3, d = dir === 'left' || dir === 'right' ? 'side' : dir;
-    const rows = HEAD[d].concat(BODY[d === 'up' ? 'down' : d][fr] || BODY[d === 'up' ? 'down' : d][0]);
-    const pal = { k: '#1c1c26', h: p.h, H: shade(p.h, .32), d: shade(p.h, -.32), a: p.a, s: '#f8c8a0', S: '#d89a78', e: '#1c1c26', w: '#ffffff', c: p.c, C: shade(p.c, .25), D: shade(p.c, -.28), p: p.p, q: shade(p.p, -.3), b: '#3a2a2a', B: '#6e5450' };
-    const cv = document.createElement('canvas'); cv.width = 16; cv.height = 24; const c = cv.getContext('2d');
-    draw(c, rows, pal, 0, 1);
-    if (dir === 'left') { const m = document.createElement('canvas'); m.width = 16; m.height = 24; const mc = m.getContext('2d'); mc.translate(16, 0); mc.scale(-1, 1); mc.drawImage(cv, 0, 0); return cache[key] = m; }
+    const p = PALS[palName] || PALS.t3, d = dir === 'left' || dir === 'right' ? 'side' : dir, bd = BODY[d === 'up' ? 'down' : d];
+    const rows = HEAD[d].concat(bd[fr] || bd[0]);
+    const pal = { k: '#1c1c26', h: p.h, H: shade(p.h, .32), d: shade(p.h, -.32), a: p.a, s: '#f8c8a0', S: '#d89a78', e: '#1c1c26', c: p.c, C: shade(p.c, .25), D: shade(p.c, -.28), p: p.p, q: shade(p.p, -.3), b: '#3a2a2a' };
+    const cv = document.createElement('canvas'); cv.width = cv.height = 16; const c = cv.getContext('2d');
+    draw(c, rows, pal);
+    if (dir === 'left') { const m = document.createElement('canvas'); m.width = m.height = 16; const mc = m.getContext('2d'); mc.translate(16, 0); mc.scale(-1, 1); mc.drawImage(cv, 0, 0); return cache[key] = m; }
     return cache[key] = cv;
   }
 
@@ -4508,8 +4508,8 @@ function drawWorld(now) {
       else { ctx.fillStyle = '#0003'; ctx.fillRect(sx + 3, Math.round(py - camY) + 13, 10, 2); }
       const onBike = S.bike && !onWater; if (onBike) drawBike(sx, sy, P.dir, false);
       const fr = P.moving && !S.bike && !P.slide && !P.jump && P.prog > .12 && P.prog < .88 ? (P.step % 2 ? 1 : 2) : 0;
-      const sp = chSprite('player', P.dir, fr), hh = onWater ? 17 : 24;
-      ctx.drawImage(sp, 0, 0, 16, hh, sx, sy - 8, 16, hh);
+      const sp = chSprite('player', P.dir, fr), hh = onWater ? 12 : 16;
+      ctx.drawImage(sp, 0, 0, 16, hh, sx, sy, 16, hh);
       if (onBike) drawBike(sx, sy, P.dir, true);
       if (!P.moving && tileAt(P.x, P.y) === ',') ctx.drawImage(tileFor(',', P.x, P.y, 0), 0, 10, 16, 6, sx, Math.round(py - camY) + 10, 16, 6);
       continue;
@@ -4520,8 +4520,8 @@ function drawWorld(now) {
     const bigSp = { faketree: 'tree', legend: e.sp, friday: 'turtle', redfish: 'fishr', beasts: e.sp || 'beastO', sick: 'sheep2' }[e.kind];
     if (bigSp) { const k = e.kind === 'faketree' ? 22 : 30; drawMon(bigSp, 'front', sx + 8 - k / 2, sy + 14 - k + (e.kind === 'faketree' ? Math.round(Math.sin(now / 150)) : Math.sin(now / 400) * 2), k); continue; }
     ctx.fillStyle = '#0003'; ctx.fillRect(sx + 3, sy + 13, 10, 2);
-    { const nf = e.mv && e.mv.p > .12 && e.mv.p < .88 ? ((e.x + e.y) % 2 ? 1 : 2) : 0; ctx.drawImage(chSprite(e.pal || 't3', e.dir || 'down', nf), sx, sy - 11); }
-    if (e.alert) { ctx.fillStyle = '#fff'; ctx.fillRect(sx + 4, sy - 23, 8, 10); ctx.fillStyle = '#202028'; ctx.fillRect(sx + 4, sy - 23, 8, 1); ctx.fillRect(sx + 4, sy - 14, 8, 1); ctx.fillStyle = '#d02a2a'; ctx.fillRect(sx + 7, sy - 21, 2, 4); ctx.fillRect(sx + 7, sy - 16, 2, 1); }
+    { const nf = e.mv && e.mv.p > .12 && e.mv.p < .88 ? ((e.x + e.y) % 2 ? 1 : 2) : 0; ctx.drawImage(chSprite(e.pal || 't3', e.dir || 'down', nf), sx, sy - 3); }
+    if (e.alert) { ctx.fillStyle = '#fff'; ctx.fillRect(sx + 4, sy - 15, 8, 10); ctx.fillStyle = '#202028'; ctx.fillRect(sx + 4, sy - 15, 8, 1); ctx.fillRect(sx + 4, sy - 6, 8, 1); ctx.fillStyle = '#d02a2a'; ctx.fillRect(sx + 7, sy - 13, 2, 4); ctx.fillRect(sx + 7, sy - 8, 2, 1); }
   }
   if (CUR.dark && !S.keys.lamp) {
     const cx = Math.round(px - camX) + 8, cy = Math.round(py - camY) + 6;
