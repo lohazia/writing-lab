@@ -4036,8 +4036,213 @@ H.master = async () => {
 };
 
 // ---------- 그리기: 필드 ----------
+// ---------- 필드 그래픽 2.0 (자체 제작 도트) ----------
+const F2 = (() => {
+  const cache = {};
+  const PATH_LIKE = t => t === '=' || t === undefined || (t !== undefined && /\d/.test(t) && !(CUR.warps[t] || {}).door && !(CUR.warps[t] || {}).stairs && !(CUR.warps[t] || {}).mat && !CUR.indoor && !CUR.cave);
+  const isRoof = t => !!ROOF[t] || t === 'G';
+  const P = (c, x, y, col, w = 1, h = 1) => { c.fillStyle = col; c.fillRect(x, y, w, h); };
+  const draw = (c, rows, pal, ox = 0, oy = 0) => rows.forEach((r, y) => { for (let x = 0; x < r.length; x++) { const col = pal[r[x]]; if (col) P(c, ox + x, oy + y, col); } });
+  const mk = (key, fn) => { if (cache[key]) return cache[key]; const cv = document.createElement('canvas'); cv.width = cv.height = 16; fn(cv.getContext('2d')); return cache[key] = cv; };
+  const nb = (x, y, test) => ({ u: test(tileAt(x, y - 1)), d: test(tileAt(x, y + 1)), l: test(tileAt(x - 1, y)), r: test(tileAt(x + 1, y)) });
+  const mkey = m => (m.u ? 'U' : '') + (m.d ? 'D' : '') + (m.l ? 'L' : '') + (m.r ? 'R' : '');
+
+  // 땅: 4가지 변형으로 반복 무늬를 줄임
+  const TUFT = ['.k.k.', 'kmkmk'];
+  function ground(c, t, v) {
+    P(c, 0, 0, t.g, 16, 16);
+    const d = t.g2, l = shade(t.g, .14);
+    const dots = [[[2, 2], [9, 5], [13, 1], [5, 10], [12, 13], [1, 14]], [[4, 1], [11, 3], [7, 8], [14, 9], [2, 12], [9, 14]], [[1, 5], [6, 2], [12, 7], [3, 13], [10, 11], [14, 15]], [[3, 3], [8, 1], [13, 11], [6, 13], [1, 8], [10, 7]]][v];
+    dots.forEach(([x, y], i) => P(c, x, y, i % 2 ? d : l));
+    const tufts = [[[3, 6], [10, 11]], [[11, 5]], [[5, 4], [12, 12]], [[8, 9]]][v];
+    tufts.forEach(([x, y]) => draw(c, TUFT, { k: d, m: shade(t.g, -.06) }, x, y));
+  }
+  function groundTile(th, v) { return mk('g' + th + v, c => ground(c, TH[th], v)); }
+
+  function pathTile(th, m) {
+    return mk('p' + th + mkey(m), c => {
+      const t = TH[th], e = shade(t.path, -.2), s = t.path2, hl = shade(t.path, .18);
+      ground(c, t, 0);
+      P(c, 0, 0, t.path, 16, 16);
+      [[3, 3], [10, 2], [6, 9], [13, 12], [2, 13], [11, 7]].forEach(([x, y]) => { P(c, x, y, s); P(c, x + 1, y, hl); });
+      // 가장자리: 풀과 맞닿는 면에 테두리 + 풀 가장자리
+      const g = t.g, gd = t.g2;
+      if (!m.u) { P(c, 0, 0, g, 16, 1); P(c, 0, 1, e, 16, 1); }
+      if (!m.d) { P(c, 0, 15, g, 16, 1); P(c, 0, 14, e, 16, 1); }
+      if (!m.l) { P(c, 0, 0, g, 1, 16); P(c, 1, 0, e, 1, 16); }
+      if (!m.r) { P(c, 15, 0, g, 1, 16); P(c, 14, 0, e, 1, 16); }
+      // 둥근 모서리
+      const corner = (x, y, dx, dy) => { P(c, x, y, g, 2, 1); P(c, x, y, g, 1, 2); P(c, x + dx, y + dy, e); };
+      if (!m.u && !m.l) corner(0, 0, 2, 2), P(c, 2, 1, e), P(c, 1, 2, e);
+      if (!m.u && !m.r) { P(c, 14, 0, g, 2, 1); P(c, 15, 0, g, 1, 2); P(c, 13, 1, e); P(c, 14, 2, e); }
+      if (!m.d && !m.l) { P(c, 0, 15, g, 2, 1); P(c, 0, 14, g, 1, 2); P(c, 2, 14, e); P(c, 1, 13, e); }
+      if (!m.d && !m.r) { P(c, 14, 15, g, 2, 1); P(c, 15, 14, g, 1, 2); P(c, 13, 14, e); P(c, 14, 13, e); }
+      void gd;
+    });
+  }
+
+  const BLADE = ['...k....', '..klk..k', '.klmlkkl', 'klmmmlkm', 'kmmdmmkm', 'kmdddmmk', 'kddddddk', '.kkkkkk.'];
+  function grassTile(th, frame) {
+    return mk('tg' + th + frame, c => {
+      const t = TH[th], k = shade(t.tgd, -.3), l = t.tgl, m = t.tg, d = t.tgd;
+      P(c, 0, 0, shade(t.tg, -.12), 16, 16);
+      const pal = { k, l, m, d };
+      [[0, 0], [8, 0], [0, 8], [8, 8]].forEach(([x, y], i) => draw(c, BLADE, pal, x + (frame && i % 2 ? 1 : 0), y));
+      P(c, 3, 2, shade(l, .25)); P(c, 11, 10, shade(l, .25));
+    });
+  }
+
+  function waterTile(m, frame) {
+    return mk('w' + mkey(m) + frame, c => {
+      const base = '#4890e0', deep = '#3a7cd0', lite = '#9cd4f8', foam = '#eaf8ff', sand = '#e8d8a0';
+      P(c, 0, 0, base, 16, 16);
+      [[0, 5], [8, 12]].forEach(([x, y]) => P(c, x, y, deep, 8, 2));
+      const waves = frame ? [[1, 3], [9, 8], [4, 13]] : [[4, 2], [11, 7], [0, 11]];
+      waves.forEach(([x, y]) => { P(c, x, y + 1, lite, 5, 1); P(c, x + 1, y, lite, 3, 1); P(c, x + 1, y + 2, deep, 3, 1); });
+      if (!m.u) { P(c, 0, 0, sand, 16, 1); P(c, 0, 1, foam, 16, 1); P(c, 0, 2, lite, 16, 1); }
+      if (!m.d) { P(c, 0, 15, sand, 16, 1); P(c, 0, 14, foam, 16, 1); }
+      if (!m.l) { P(c, 0, 0, sand, 1, 16); P(c, 1, 0, foam, 1, 16); }
+      if (!m.r) { P(c, 15, 0, sand, 1, 16); P(c, 14, 0, foam, 1, 16); }
+    });
+  }
+
+  function ledgeTile(th) {
+    return mk('lg' + th, c => {
+      const t = TH[th]; ground(c, t, 3);
+      const hl = shade(t.g, .2), face = shade(t.g, -.32), dk = shade(t.g, -.5);
+      P(c, 0, 6, hl, 16, 1); P(c, 0, 7, face, 16, 5); P(c, 0, 12, dk, 16, 1); P(c, 0, 13, 'rgba(0,0,0,.15)', 16, 1);
+      for (let x = 1; x < 16; x += 4) P(c, x, 8, shade(t.g, -.2), 2, 3);
+    });
+  }
+
+  const TREE = [
+    '....kkkkkkkk....',
+    '..kkllllmmmmkk..',
+    '.kllhhllmmmmmmk.',
+    '.klhhllmmmmmmdk.',
+    'kllhllmmmmmmmddk',
+    'klllmmmmmlmmmddk',
+    'kmlmmmmmllmmdddk',
+    'kmmmmmmmmmmmdddk',
+    'kmmmlmmmmmmddddk',
+    '.kdmmmmmmmddddk.',
+    '.kddmmmmdddddkk.',
+    '..kkddddddddkk..',
+    '....kkttwtkk....',
+    '.....kttwtk.....',
+    '...sskttwtkss...',
+    '.....ssssss.....'];
+  function treeTile(th) {
+    return mk('t' + th, c => {
+      const t = TH[th];
+      ground(c, t, 1);
+      draw(c, TREE, { k: t.t1, h: shade(t.t3, .3), l: t.t3, m: t.t2, d: shade(t.t2, -.28), t: '#8a5a30', w: '#5c3a1c', s: 'rgba(0,0,0,.18)' });
+    });
+  }
+
+  const FLOWER = ['.p.', 'pyp', '.p.'];
+  function flowerTile(th, frame) {
+    return mk('f' + th + frame, c => {
+      const t = TH[th]; ground(c, t, 2);
+      [[2, 3, '#f0506a'], [10, 9, '#ffffff'], [11, 2, '#f8c838'], [3, 10, '#ffffff']].forEach(([x, y, col], i) => {
+        const o = frame && i % 2 ? 1 : 0;
+        P(c, x + 1, y + 3, shade(t.g, -.3), 1, 2);
+        draw(c, FLOWER, { p: col, y: '#e89a20' }, x + o, y);
+      });
+    });
+  }
+
+  function fenceTile(th) {
+    return mk('fe' + th, c => {
+      const t = TH[th]; ground(c, t, 3);
+      const w = '#f6f6f0', s = '#b8b8c4', k = '#5a5a6a';
+      P(c, 0, 13, 'rgba(0,0,0,.15)', 16, 2);
+      P(c, 0, 6, k, 16, 1); P(c, 0, 7, w, 16, 2); P(c, 0, 9, s, 16, 1);
+      [2, 10].forEach(x => { P(c, x + 1, 1, k, 2, 1); P(c, x, 2, k, 1, 11); P(c, x + 3, 2, k, 1, 11); P(c, x + 1, 2, w, 2, 10); P(c, x + 2, 3, s, 1, 9); P(c, x, 12, k, 4, 1); });
+    });
+  }
+
+  function signTile(th) {
+    return mk('s' + th, c => {
+      const t = TH[th]; ground(c, t, 0);
+      P(c, 2, 14, 'rgba(0,0,0,.18)', 12, 2);
+      P(c, 7, 10, '#3a2410', 2, 5); P(c, 7, 10, '#6a4422', 1, 5);
+      P(c, 1, 2, '#3a2410', 14, 9); P(c, 2, 3, '#d8a868', 12, 7); P(c, 2, 3, '#ecc488', 12, 1); P(c, 2, 9, '#a87440', 12, 1);
+      P(c, 4, 5, '#6a4422', 8, 1); P(c, 4, 7, '#6a4422', 6, 1);
+      P(c, 2, 3, '#3a2410'); P(c, 13, 3, '#3a2410');
+    });
+  }
+
+  function roofTile(col, m) {
+    return mk('r' + col + mkey(m), c => {
+      const dk = shade(col, -.3), lt = shade(col, .22), md = shade(col, -.12), k = shade(col, -.55);
+      P(c, 0, 0, col, 16, 16);
+      for (let y = 0; y < 16; y += 4) {
+        P(c, 0, y + 3, md, 16, 1);
+        for (let x = (y / 4 % 2) * 4; x < 16; x += 8) { P(c, x, y, dk, 1, 3); P(c, x + 1, y, lt, 3, 1); }
+      }
+      if (!m.u) { P(c, 0, 0, k, 16, 1); P(c, 0, 1, lt, 16, 2); P(c, 0, 3, dk, 16, 1); }
+      if (!m.d) { P(c, 0, 12, dk, 16, 2); P(c, 0, 14, k, 16, 1); P(c, 0, 15, 'rgba(0,0,0,.35)', 16, 1); }
+      if (!m.l) { P(c, 0, 0, k, 1, 16); P(c, 1, 0, lt, 1, 16); }
+      if (!m.r) { P(c, 15, 0, k, 1, 16); P(c, 14, 0, dk, 1, 16); }
+    });
+  }
+
+  function wallTile(win, m) {
+    return mk('wl' + win + mkey(m), c => {
+      const base = '#f4ecd4', line = '#e2d6b4', k = '#7a6a50';
+      P(c, 0, 0, base, 16, 16);
+      for (let y = 3; y < 16; y += 4) P(c, 0, y, line, 16, 1);
+      if (!m.d) { P(c, 0, 13, '#a89878', 16, 3); P(c, 0, 13, '#c8b898', 16, 1); }
+      if (!m.l) P(c, 0, 0, k, 1, 16);
+      if (!m.r) P(c, 15, 0, k, 1, 16);
+      if (win) {
+        P(c, 3, 3, '#5a4030', 10, 9); P(c, 4, 4, '#7cc0f0', 8, 7);
+        P(c, 4, 4, '#b8e2fc', 3, 2); P(c, 7, 4, '#5a4030', 1, 7); P(c, 4, 7, '#5a4030', 8, 1);
+        P(c, 2, 12, '#8a6a48', 12, 1); P(c, 2, 11, '#c89a68', 12, 1);
+      }
+    });
+  }
+
+  function doorTile(m) {
+    return mk('dr' + mkey(m), c => {
+      P(c, 0, 0, '#f4ecd4', 16, 16);
+      if (!m.l) P(c, 0, 0, '#7a6a50', 1, 16);
+      if (!m.r) P(c, 15, 0, '#7a6a50', 1, 16);
+      P(c, 3, 1, '#3a2614', 10, 15); P(c, 4, 2, '#8a5a32', 8, 14);
+      P(c, 5, 3, '#a8703e', 6, 4); P(c, 5, 9, '#a8703e', 6, 5); P(c, 5, 3, '#c08850', 6, 1); P(c, 5, 9, '#c08850', 6, 1);
+      P(c, 10, 8, '#f0c838', 1, 2);
+      P(c, 2, 15, '#8a8a90', 12, 1);
+    });
+  }
+
+  function tile(t, x, y, wf) {
+    const th = CUR.theme, T = TH[th];
+    const v = ((x * 7 + y * 13) % 4 + 4) % 4;
+    if (CUR.indoor) return null;
+    if (t === '.' ) return groundTile(th, v);
+    if (t === '=' || (/\d/.test(t) && PATH_LIKE(t))) return pathTile(th, nb(x, y, PATH_LIKE));
+    if (t === ',') return grassTile(th, 0);
+    if (t === '~') return waterTile(nb(x, y, n => n === '~' || n === undefined), wf);
+    if (t === 'T' && T.blk === 'tree') return treeTile(th);
+    if (t === '*') return flowerTile(th, wf);
+    if (t === 'L') return ledgeTile(th);
+    if (t === 'F') return fenceTile(th);
+    if (t === 'S') return signTile(th);
+    const gymCol = () => { const d = Object.values(CUR.warps).find(w => /^gym\d$/.test(w.to)); return GYM_COL[d ? +d.to.slice(3) : 0]; };
+    const roofCol = n => ROOF[n] || (n === 'G' ? gymCol() : null);
+    if (ROOF[t] || t === 'G') { const col = roofCol(t); return roofTile(col, nb(x, y, n => roofCol(n) === col)); }
+    const wallish = n => n === 'W' || (n !== undefined && /\d/.test(n) && (CUR.warps[n] || {}).door);
+    if (t === 'W') return wallTile(x % 2 === 0 ? 1 : 0, nb(x, y, wallish));
+    if (/\d/.test(t) && (CUR.warps[t] || {}).door) return doorTile(nb(x, y, wallish));
+    return null;
+  }
+  return { tile };
+})();
+
 function tileFor(t, x, y, wf) {
   const th = CUR.theme;
+  { const f = F2.tile(t, x, y, wf); if (f) return f; }
   if (CUR.id === 'pitaShop' && x === 1 && y === 6 && S.flags.lakeDone) return tileCv('st', th);
   if (/\d/.test(t)) {
     const w = CUR.warps[t] || {};
