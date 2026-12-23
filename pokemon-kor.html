@@ -4616,7 +4616,7 @@ function drawBattle(now) {
 const LINK_URL = 'https://script.google.com/macros/s/AKfycbyguiR9QTMz-GbUScZQCcb1ivm3jFpp9I_xzkiMFL1pb7Qb8QfJWXGiBb_smO3zeGXR/exec';
 const LINK_POLL = 1300, LINK_MENU_MS = 30000, LINK_QUIZ_MS = 10000, LINK_OPP_WAIT = 65000, LINK_DROP = 100000;
 let L = null;
-function linkId() { try { let v = localStorage.getItem('pk-link-id'); if (!v) { v = 'u' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36); localStorage.setItem('pk-link-id', v); } return v; } catch (e) { return 'u' + Math.random().toString(36).slice(2); } }
+function linkId() { try { let v = sessionStorage.getItem('pk-link-id'); if (!v) { v = 'u' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36); sessionStorage.setItem('pk-link-id', v); } return v; } catch (e) { return 'u' + Math.random().toString(36).slice(2); } }
 async function linkApi(o) {
   for (let i = 0; i < 3; i++) {
     try { const r = await fetch(LINK_URL, { method: 'POST', body: JSON.stringify(o) }); const j = await r.json(); if (j) return j; } catch (e) { }
