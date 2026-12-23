@@ -232,6 +232,21 @@ button:focus-visible{outline:3px solid #6ab0ff;outline-offset:2px}
 .quiz .qrow{display:flex;gap:2cqw;align-items:flex-start}.quiz .qrow .qq{flex:1}
 .qfig{flex:0 0 40%;width:40%;height:auto;background:#fff;border:.3cqw solid #e0dac0;border-radius:1cqw}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.ltimer{position:absolute;top:2%;left:50%;transform:translateX(-50%);z-index:9;background:#fff;border:.4cqw solid #1c1c26;border-radius:1cqw;padding:.6cqw 2cqw 1.1cqw;font-size:2.4cqw;min-width:28cqw;text-align:center;overflow:hidden}
+.ltimer b{color:#3a5ad0;margin-right:1cqw}
+.ltimer i{position:absolute;left:0;bottom:0;height:.6cqw;background:#3fbf5a}
+.ltimer.hurry{animation:lpulse .5s infinite alternate}.ltimer.hurry i{background:#e04848}.ltimer.hurry b{color:#e04848}
+@keyframes lpulse{to{transform:translateX(-50%) scale(1.06)}}
+.lkp,.lwait{inset:8% 22%!important;align-items:center}
+.lkd{display:flex;gap:1.6cqw;margin:1cqw 0 2cqw}.lkd b{width:7cqw;height:9cqw;border:.4cqw solid #1c1c26;border-radius:1cqw;display:flex;align-items:center;justify-content:center;font-size:6cqw;background:#fffbe8}
+.lkg{display:grid;grid-template-columns:repeat(3,1fr);gap:1cqw;width:100%}
+#ui .lkg .mi{display:flex;align-items:center;justify-content:center;font:700 3.2cqw var(--f-ui);color:var(--ink);padding:.7cqw 0;border:.35cqw solid #1c1c26;border-radius:1cqw;background:#f6f6fb;cursor:pointer;box-shadow:0 .4cqw 0 #c8c8d8}#ui .lkg .mi:active{transform:translateY(.3cqw);box-shadow:none}
+#ui .lkg .mi.ok{background:#3fbf5a;color:#fff;border-color:#1e6a30;box-shadow:0 .4cqw 0 #1e6a30}#ui .lkg .mi.cx{grid-column:1/4;background:#eee;font-size:2.8cqw}
+.lcode{display:flex;gap:1.6cqw;margin:3cqw 0}.lcode b{width:9cqw;height:12cqw;border:.5cqw solid #1c1c26;border-radius:1.2cqw;display:flex;align-items:center;justify-content:center;font-size:8cqw;background:#fff4c8;color:#c83a48}
+.lmsg{font-size:2.8cqw;margin-bottom:2.5cqw}.ldots::after{content:'';animation:ldot 1.2s steps(4) infinite}
+@keyframes ldot{0%{content:''}25%{content:'.'}50%{content:'..'}75%{content:'...'}}
+#ui .lwait .mi.cx{font:700 3cqw var(--f-ui);color:var(--ink);padding:1cqw 5cqw;border:.35cqw solid #1c1c26;border-radius:1cqw;background:#eee;cursor:pointer}
+.lkp h3,.lwait h3{flex-direction:column;align-items:center;gap:.6cqw;text-align:center}.lkp,.lwait{inset:4% 24%!important}.lkp .lkd b{width:6.5cqw;height:8cqw;font-size:5.4cqw}.lkp .lkd{margin:.6cqw 0 1.4cqw}
 </style>
 
 <div id="app">
@@ -2400,6 +2415,7 @@ function gateGuard(a, x, y, ox, oy, cond, closed, opened, pal = 'guard', id) {
   c.ent({ id: 'nurse', kind: 'nurse', x: 5, y: 2, dir: 'down', pal: 'nurse' });
   c.ent({ id: 'cenaide', kind: 'eggaide', x: 9, y: 6, dir: 'left', pal: 'prof' });
   c.ent({ id: 'tutor', kind: 'tutor', x: 2, y: 7, dir: 'right', pal: 'elder' });
+  c.ent({ id: 'linkaide', kind: 'linkaide', x: 10, y: 4, dir: 'left', pal: 't2' });
   const m = room('mart', 10, 8, { name: '상점', floor: '#e2ecf4' });
   m.rect(2, 3, 2, 5, 'c').rect(5, 3, 8, 3, 'b').rect(5, 5, 8, 5, 'b'); m.warp(4, 7, '@ret', 0, 0, { mat: true }); m.warp(5, 7, '@ret', 0, 0, { mat: true });
   m.ent({ id: 'clerk', kind: 'clerk', x: 1, y: 4, dir: 'right', pal: 'vendor', stock: 'basic' });
@@ -4596,6 +4612,417 @@ function drawBattle(now) {
   if (a.flash > 0) { ctx.fillStyle = `rgba(255,255,255,${a.flash})`; ctx.fillRect(0, 0, 240, 160); }
   ctx.restore();
 }
+// ---------- 통신 대전 (방 번호 · 실시간 · 방장이 턴 계산) ----------
+const LINK_URL = '';
+const LINK_POLL = 1300, LINK_MENU_MS = 30000, LINK_QUIZ_MS = 10000, LINK_OPP_WAIT = 65000, LINK_DROP = 100000;
+let L = null;
+function linkId() { try { let v = localStorage.getItem('pk-link-id'); if (!v) { v = 'u' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36); localStorage.setItem('pk-link-id', v); } return v; } catch (e) { return 'u' + Math.random().toString(36).slice(2); } }
+async function linkApi(o) {
+  for (let i = 0; i < 3; i++) {
+    try { const r = await fetch(LINK_URL, { method: 'POST', body: JSON.stringify(o) }); const j = await r.json(); if (j) return j; } catch (e) { }
+    await sleep(700);
+  }
+  return null;
+}
+const linkReady = () => /^https:\/\//.test(LINK_URL);
+function linkTeam() {
+  return S.party.map(m => { movesOf(m); const c = JSON.parse(JSON.stringify(m)); fullHeal(c); return { sp: c.sp, lvl: c.lvl, nick: c.nick, maxhp: c.maxhp, hp: c.maxhp, atk: c.atk, def: c.def, moves: c.moves.slice(0, 4), held: c.held, xp: c.xp || 0, owned: true }; });
+}
+
+// ----- 시간 제한이 있는 메뉴 -----
+function linkTimer(ms, label) {
+  document.querySelectorAll('.ltimer').forEach(x => x.remove());
+  const el = document.createElement('div'); el.className = 'ltimer'; ui.appendChild(el);
+  const t0 = performance.now(); let alive = true;
+  const tick = () => { if (!alive) return; const left = Math.max(0, ms - (performance.now() - t0)); el.innerHTML = `<b>${label}</b> ${Math.ceil(left / 1000)}초<i style="width:${left / ms * 100}%"></i>`; el.classList.toggle('hurry', left < 6000); if (left > 0) requestAnimationFrame(tick); };
+  tick();
+  return { left: () => Math.max(0, ms - (performance.now() - t0)), stop: () => { alive = false; el.remove(); } };
+}
+function chooseT(items, ms, { cls = '', cols = 1, cancel = true, start = 0 } = {}) {
+  return new Promise(res => {
+    const el = document.createElement('div'); el.className = 'menu box ' + cls; el.style.gridTemplateColumns = `repeat(${cols}, 1fr)`;
+    let idx = start, over = false; const n = items.length;
+    const btns = items.map((t, i) => { const b = document.createElement('button'); b.className = 'mi'; b.innerHTML = t; b.onclick = () => { idx = i; render(); done(i); }; el.appendChild(b); return b; });
+    ui.appendChild(el);
+    const tm = setTimeout(() => done(-2), Math.max(0, ms));
+    function render() { btns.forEach((b, i) => b.classList.toggle('on', i === idx)); }
+    function done(v) { if (over) return; over = true; clearTimeout(tm); off(); el.remove(); if (v >= 0) SFX.sel(); res(v); }
+    const off = pushHandler(a => {
+      const o = idx;
+      if (a === 'up') idx = cols === 1 ? (idx - 1 + n) % n : (idx - cols >= 0 ? idx - cols : idx);
+      else if (a === 'down') idx = cols === 1 ? (idx + 1) % n : (idx + cols < n ? idx + cols : idx);
+      else if (a === 'left' && cols > 1 && idx % cols > 0) idx--;
+      else if (a === 'right' && cols > 1 && idx % cols < cols - 1 && idx + 1 < n) idx++;
+      else if (a === 'a') return done(idx);
+      else if (a === 'b' && cancel) return done(-1);
+      if (o !== idx) { SFX.mv(); render(); }
+    });
+    render();
+  });
+}
+function chooseListT({ title, sub = '', rows, ms, cancel = true, start = 0 }) {
+  return new Promise(res => {
+    const el = document.createElement('div'); el.className = 'panel box';
+    el.innerHTML = `<h3><span>${title}</span><small>${sub}</small></h3><div class="list"></div>`;
+    const list = el.querySelector('.list'); let idx = clamp(start, 0, Math.max(0, rows.length - 1)), over = false;
+    const items = rows.map((html, i) => { const d = document.createElement('button'); d.className = 'row'; d.style.width = '100%'; d.innerHTML = html; d.onclick = () => { idx = i; upd(); fin(i); }; list.appendChild(d); return d; });
+    ui.appendChild(el);
+    const tm = setTimeout(() => fin(-2), Math.max(0, ms));
+    function upd() { items.forEach((d, i) => d.classList.toggle('on', i === idx)); items[idx] && items[idx].scrollIntoView({ block: 'nearest' }); }
+    function fin(v) { if (over) return; over = true; clearTimeout(tm); off(); el.remove(); if (v >= 0) SFX.sel(); res(v); }
+    const off = pushHandler(a => {
+      if (a === 'up' && rows.length) { idx = (idx - 1 + rows.length) % rows.length; upd(); SFX.mv(); }
+      else if (a === 'down' && rows.length) { idx = (idx + 1) % rows.length; upd(); SFX.mv(); }
+      else if (a === 'a') fin(idx);
+      else if (a === 'b' && cancel) fin(-1);
+    });
+    upd();
+  });
+}
+
+// ----- 10초 국어 문제 -----
+function linkQuiz(mv) {
+  const q = genQ(0), opts = shuffle(q.opts.slice()); window._linkQ = { q, opts };
+  return new Promise(res => {
+    const el = document.createElement('div'); el.className = 'quiz box';
+    el.innerHTML = `<div class="qh"><span class="qu">${q.label}</span><span class="qt">${mv.name}! 10초 안에 맞혀야 기술이 나간다</span></div><div class="tbar"><i></i><span>10초</span></div><div class="qrow"><div class="qq m">${M(q.q)}</div>${q.fig || ''}</div><div class="qo"></div><div class="qf" hidden></div>`;
+    const qo = el.querySelector('.qo');
+    let idx = 0, answered = false, ready = false, result;
+    const btns = opts.map((o, i) => { const b = document.createElement('button'); b.className = 'opt'; b.innerHTML = `<b>${'①②③④'[i]}</b><span class="m">${M(o)}</span>`; b.onclick = () => { if (!answered) { idx = i; render(); answer(i); } else if (ready) close(); }; qo.appendChild(b); return b; });
+    ui.appendChild(el);
+    const t0 = performance.now();
+    const bar = el.querySelector('.tbar i'), lab = el.querySelector('.tbar span');
+    const tick = () => { if (!el.isConnected || answered) return; const left = Math.max(0, LINK_QUIZ_MS - (performance.now() - t0)); bar.style.width = (left / LINK_QUIZ_MS * 100) + '%'; lab.textContent = `${Math.ceil(left / 1000)}초`; if (left <= 0) answer(-1); else requestAnimationFrame(tick); };
+    requestAnimationFrame(tick);
+    function render() { btns.forEach((b, i) => b.classList.toggle('on', i === idx && !answered)); }
+    function answer(i) {
+      if (answered) return; answered = true;
+      const late = i < 0 || performance.now() - t0 > LINK_QUIZ_MS, ok = !late && opts[i] === q.a;
+      const ci = opts.indexOf(q.a); btns[ci].classList.add('ok'); if (i >= 0 && !ok) btns[i].classList.add('ng');
+      el.classList.add('done'); const tb2 = el.querySelector('.tbar'); if (tb2) tb2.remove();
+      const st = S.stats[q.u]; if (st) { st[0]++; if (ok) st[1]++; }
+      if (!ok) { S.notes.unshift({ u: q.u, label: q.label, q: q.q, a: q.a, mine: i >= 0 ? opts[i] : '(시간 초과)', ex: q.ex }); if (S.notes.length > 80) S.notes.length = 80; }
+      const f = el.querySelector('.qf'); f.hidden = false;
+      f.innerHTML = ok ? `<span class="good">정답!</span> <b>기술 발동!</b><span class="go">▶ 계속</span><div class="ex">${M(q.ex)}</div>`
+        : `<span class="bad">${late ? '시간 초과!' : '오답!'}</span> 정답은 <span class="ans">${M(q.a)}</span><span class="go">▶ 계속</span><div class="ex">${M(q.ex)}</div>`;
+      el.querySelector('.qq').style.fontSize = '3cqw';
+      ok ? SFX.ok() : SFX.no();
+      result = { ok, why: ok ? '' : late ? 'time' : 'wrong' };
+      setTimeout(() => { ready = true; }, 350);
+      setTimeout(() => { if (el.isConnected) close(); }, 2600);
+    }
+    function close() { if (!el.isConnected) return; off(); el.remove(); res(result); }
+    el.addEventListener('click', e => { if (answered && ready && !e.target.closest('.opt')) close(); });
+    const off = pushHandler(a => {
+      if (answered) { if (ready && (a === 'a' || a === 'b')) close(); return; }
+      const o = idx;
+      if (a === 'up' && idx >= 2) idx -= 2; else if (a === 'down' && idx + 2 < btns.length) idx += 2;
+      else if (a === 'left' && idx % 2 === 1) idx--; else if (a === 'right' && idx % 2 === 0 && idx + 1 < btns.length) idx++;
+      else if (a === 'a') return answer(idx);
+      else if (['1', '2', '3', '4'].includes(a) && +a <= btns.length) { idx = +a - 1; render(); return answer(idx); }
+      if (o !== idx) { SFX.mv(); render(); }
+    });
+    render();
+  });
+}
+
+// ----- 턴 계산 (방장만 실행, 결과를 두 화면이 똑같이 재생) -----
+function linkCompute(st0, acts) {
+  const st = JSON.parse(JSON.stringify(st0)), ev = [], oth = s => s === 'h' ? 'g' : 'h', act = s => st[s].team[st[s].act];
+  for (const s of ['h', 'g']) if (acts[s].t === 'ff') { ev.push({ k: 'ff', s }, { k: 'end', win: oth(s) }); return { ev, st }; }
+  for (const s of ['h', 'g']) if (acts[s].t === 'sw' && st[s].team[acts[s].i] && st[s].team[acts[s].i].hp > 0) { clearVolatile(act(s)); st[s].act = acts[s].i; ev.push({ k: 'sw', s, to: acts[s].i }); }
+  const movers = ['h', 'g'].filter(s => acts[s].t === 'mv');
+  if (movers.length === 2) { const a = act('h'), b = act('g'); if (b.lvl > a.lvl || (b.lvl === a.lvl && Math.random() < .5)) movers.reverse(); }
+  for (const s of movers) {
+    const u = act(s), t = act(oth(s)), ts = oth(s);
+    if (u.hp <= 0 || t.hp <= 0) continue;
+    // 행동 전 상태 확인
+    if (u.status === 'slp') { if (u.slp > 0) { u.slp--; ev.push({ k: 'sleep', s, slp: u.slp }); continue; } delete u.status; ev.push({ k: 'wake', s }); }
+    if (u.status === 'par' && Math.random() < .25) { ev.push({ k: 'par', s }); continue; }
+    if (u.conf) {
+      u.conf--; if (u.conf <= 0) { u.conf = 0; ev.push({ k: 'confend', s }); }
+      else { ev.push({ k: 'conf', s, conf: u.conf }); if (Math.random() < .33) { u.hp = Math.max(0, u.hp - dmgCalc(u, u, 30, .8)); ev.push({ k: 'confhit', s, hp: u.hp }); if (u.hp <= 0) ev.push({ k: 'faint', s }); continue; } }
+    }
+    const mv = MOVES[u.moves[acts[s].i]] || MOVES[u.moves[0]];
+    ev.push({ k: 'use', s, mv: mv.name });
+    if (!acts[s].ok) { ev.push({ k: 'fail', s, why: acts[s].why || 'wrong' }); continue; }
+    if (mv.eff) {
+      const e = mv.eff; ev.push({ k: 'effx', s, mv: mv.name });
+      if (e === 'heal') { if (u.hp >= u.maxhp) ev.push({ k: 'heal', s, full: 1 }); else { u.hp = Math.min(u.maxhp, u.hp + Math.ceil(u.maxhp / 2)); ev.push({ k: 'heal', s, hp: u.hp }); } continue; }
+      const stg = (m, side, key, d) => { m.stg = m.stg || { atk: 0, def: 0 }; if ((d > 0 && m.stg[key] >= 4) || (d < 0 && m.stg[key] <= -4)) ev.push({ k: 'stage', s: side, key, d, cap: 1 }); else { m.stg[key] = clamp(m.stg[key] + d, -4, 4); ev.push({ k: 'stage', s: side, key, d, stg: { ...m.stg } }); } };
+      if (e === 'atkup') stg(u, s, 'atk', 1); else if (e === 'defup') stg(u, s, 'def', 1); else if (e === 'bulk') { stg(u, s, 'atk', 1); stg(u, s, 'def', 1); }
+      else if (e === 'atkdn') stg(t, ts, 'atk', -1); else if (e === 'defdn') stg(t, ts, 'def', -1);
+      else if (e === 'accdn') { t.accDown = Math.min(4, (t.accDown || 0) + 1); ev.push({ k: 'accdn', s: ts, v: t.accDown }); }
+      else linkInflict(t, ts, e, ev);
+      continue;
+    }
+    const aim = (mv.accuracy == null ? 100 : mv.accuracy) * Math.max(.35, 1 - (u.accDown || 0) * .15);
+    if (!mv.neverMiss && Math.random() * 100 >= aim) { ev.push({ k: 'miss', s, mv: mv.name }); continue; }
+    const eff = effect(mv.type, spTypes(t.sp));
+    const dmg = dmgCalc(u, t, mv.power, PDMG * eff * stab(u.sp, mv.type));
+    t.hp = Math.max(0, t.hp - dmg);
+    ev.push({ k: 'hit', s, mv: mv.name, hp: t.hp, eff });
+    if (mv.sec && t.hp > 0 && Math.random() < mv.sec[1]) linkInflict(t, ts, mv.sec[0], ev);
+    if (t.hp <= 0) ev.push({ k: 'faint', s: ts });
+  }
+  // 턴 끝: 독·화상
+  if (movers.length) for (const s of ['h', 'g']) { const m = act(s); if (m.hp > 0 && (m.status === 'brn' || m.status === 'psn')) { const p = m.status === 'psn'; m.hp = Math.max(0, m.hp - Math.max(1, Math.floor(m.maxhp / (p ? 8 : 16)))); ev.push({ k: 'dot', s, psn: p ? 1 : 0, hp: m.hp }); if (m.hp <= 0) ev.push({ k: 'faint', s }); } }
+  const out = s => st[s].team.every(m => m.hp <= 0);
+  if (out('h') && out('g')) ev.push({ k: 'end', win: 'draw' }); else if (out('h')) ev.push({ k: 'end', win: 'g' }); else if (out('g')) ev.push({ k: 'end', win: 'h' });
+  return { ev, st };
+}
+function linkInflict(t, ts, e, ev) {
+  if (e === 'conf') { if (t.conf) ev.push({ k: 'status', s: ts, st: 'conf', already: 1 }); else { t.conf = R(2, 4); ev.push({ k: 'status', s: ts, st: 'conf', conf: t.conf }); } return; }
+  const key = { sleep: 'slp', par: 'par', burn: 'brn', poison: 'psn' }[e]; if (!key) return;
+  if (t.status) { ev.push({ k: 'status', s: ts, st: key, already: 1, cur: t.status }); return; }
+  t.status = key; if (key === 'slp') t.slp = R(1, 3); ev.push({ k: 'status', s: ts, st: key, fx: e, slp: t.slp });
+}
+
+// ----- 결과 재생 -----
+const linkSide = s => s === L.who ? 'p' : 'e';
+const linkMon = s => L.st[s].team[L.st[s].act];
+async function linkHit(sd, mv, target, hp, eff) {
+  const tside = sd === 'p' ? 'e' : 'p';
+  if (sd === 'p') await tween(160, k => B.a.pX = Math.sin(k * Math.PI) * 14); else await tween(160, k => B.a.eX = -Math.sin(k * Math.PI) * 14);
+  const sp = fxSpec(mv);
+  if (sp.style === 'dive' || sp.style === 'dash') { const k2 = sd === 'p' ? 1 : -1; await tween(220, k => { if (sd === 'p') { B.a.pX = k * 60 * k2; B.a.pY = sp.style === 'dive' ? -k * 30 : 0; } else { B.a.eX = k * 60 * k2; B.a.eY = sp.style === 'dive' ? -k * 20 : 0; } }); B.a.pX = B.a.pY = B.a.eX = B.a.eY = 0; }
+  if (sp.tier === 2) { SFX.crit(); B.a.banner = { text: mv.name, sub: '', type: mv.type, t0: performance.now(), dur: 900 }; await sleep(900); B.a.banner = null; }
+  const dur = sp.tier === 2 ? 1250 : sp.tier === 1 ? 900 : 760;
+  if (sp.tier) setTimeout(() => { if (B) { B.a.shake = sp.tier === 2 ? 5 : 2; setTimeout(() => { if (B) B.a.shake = 0; }, sp.tier === 2 ? 450 : 220); } }, dur * .55);
+  await playFx(sp.style || mv.type, sd, tside, dur, sp, mv);
+  SFX.hit();
+  if (tside === 'e') { B.a.eBlink = true; await tween(380, k => B.a.eX = Math.sin(k * Math.PI * 4) * 4); B.a.eBlink = false; B.a.eX = 0; }
+  else { B.a.pBlink = true; await tween(380, k => B.a.pX = Math.sin(k * Math.PI * 4) * 4); B.a.pBlink = false; B.a.pX = 0; }
+  await setHP(target, hp);
+  await effMsg(eff);
+}
+async function linkPlay(ev) {
+  for (const x of ev) {
+    if (x.k === 'end') continue;
+    const sd = x.s ? linkSide(x.s) : null, m = x.s ? linkMon(x.s) : null, nm = m ? nameOf(m, sd) : '';
+    switch (x.k) {
+      case 'sw': {
+        const T = L.st[x.s];
+        if (sd === 'p') { if (B.a.pVis) { await say(`돌아와, ${monName(B.p)}!`, { wait: false }); await tween(250, k => B.a.pScale = 1 - k); B.a.pVis = false; } T.act = x.to; B.p = T.team[x.to]; hud(); say(`가랏! ${monName(B.p)}!`, { wait: false }); await popMon('p'); }
+        else { if (B.a.eVis) { await tween(250, k => B.a.eScale = 1 - k); B.a.eVis = false; } T.act = x.to; B.e = T.team[x.to]; hud(); say(`${jo(L.oppName, '은는')} ${jo(monName(B.e), '을를')} 내보냈다!`, { wait: false }); await popMon('e'); }
+        hud(); await sleep(350); break;
+      }
+      case 'use': await say(`${nm}의 ${x.mv}!`, { wait: false }); await sleep(350); break;
+      case 'fail': SFX.no(); await say(x.why === 'time' ? '하지만 10초 안에 문제를 풀지 못해서\n기술이 나가지 않았다!' : '하지만 문제를 틀려서\n기술이 나가지 않았다!'); break;
+      case 'sleep': m.slp = x.slp; await playFx('sleep', sd, sd, 600); await say(`${jo(nm, '은는')} 쿨쿨 잠들어 있다…`); break;
+      case 'wake': delete m.status; hud(); await say(`${jo(nm, '은는')} 잠에서 깼다!`); break;
+      case 'par': await playFx('par', sd, sd, 500); await say(`${jo(nm, '은는')} 몸이 저려서 움직일 수 없다!`); break;
+      case 'confend': m.conf = 0; hud(); await say(`${nm}의 혼란이 풀렸다!`); break;
+      case 'conf': m.conf = x.conf; await playFx('conf', sd, sd, 600); await say(`${jo(nm, '은는')} 혼란에 빠져 있다!`, { wait: false }); await sleep(300); break;
+      case 'confhit': await say('영문도 모른 채 자신을 공격했다!', { wait: false }); await setHP(m, x.hp); break;
+      case 'effx': { const mv = MOVES[x.mv], sp0 = fxSpec(mv); await playFx(sp0.style || 'none', sd, ['glare', 'hypno', 'wisp', 'powder', 'web', 'sound'].includes(sp0.style) ? (sd === 'p' ? 'e' : 'p') : sd, 650, sp0, mv); break; }
+      case 'heal': if (x.full) { await say('하지만 HP가 이미 가득하다!'); break; } { await playFx('heal', sd, sd, 700); const b0 = m.hp; await setHP(m, x.hp); await say(`${nm}의 HP가 ${m.hp - b0} 회복되었다!`); } break;
+      case 'stage': { const lbl = x.key === 'atk' ? '공격' : '방어';
+        if (x.cap) { await say(`${nm}의 ${jo(lbl, '은는')} 더 이상 ${x.d > 0 ? '오르지' : '떨어지지'} 않는다!`); break; }
+        m.stg = x.stg; await playFx(x.d > 0 ? (x.key === 'atk' ? 'atkup' : 'defup') : (x.key === 'atk' ? 'atkdn' : 'defdn'), sd, sd, 600); await say(`${nm}의 ${jo(lbl, '이가')} ${x.d > 0 ? '올라갔다!' : '떨어졌다!'}`); break; }
+      case 'accdn': m.accDown = x.v; await say(`${nm}의 명중률이 떨어졌다!`); break;
+      case 'status':
+        if (x.st === 'conf') { if (x.already) { await say(`${jo(nm, '은는')} 이미 혼란에 빠져 있다!`); break; } m.conf = x.conf; hud(); await playFx('conf', sd, sd, 600); await say(`${jo(nm, '은는')} 혼란에 빠졌다!`); break; }
+        if (x.already) { await say(`하지만 ${jo(nm, '은는')} 이미 ${ST_NAME[x.cur]} 상태다!`); break; }
+        m.status = x.st; if (x.slp != null) m.slp = x.slp; hud(); await playFx(x.fx, sd, sd, 600);
+        await say(`${jo(nm, '은는')} ${{ slp: '잠들어 버렸다!', par: '마비되어 몸이 저리다!', brn: '화상을 입었다!', psn: '독에 걸렸다!' }[x.st]}`); break;
+      case 'miss': await say(`${nm}의 ${jo(x.mv, '은는')} 빗나갔다!`); break;
+      case 'hit': { const tgt = linkMon(x.s === 'h' ? 'g' : 'h'); await linkHit(sd, MOVES[x.mv], tgt, x.hp, x.eff); break; }
+      case 'dot': await playFx(x.psn ? 'poison' : 'burn', sd, sd, 500); await say(`${jo(nm, '은는')} ${x.psn ? '독의' : '화상 때문에'} 피해를 입었다!`, { wait: false }); await setHP(m, x.hp); break;
+      case 'faint':
+        if (sd === 'p') { SFX.no(); await tween(400, k => { B.a.pY = k * 30; B.a.pAlpha = 1 - k; }); B.a.pVis = false; B.a.pY = 0; B.a.pAlpha = 1; }
+        else { SFX.bump(); await tween(400, k => { B.a.eY = k * 30; B.a.eAlpha = 1 - k; }); B.a.eVis = false; B.a.eY = 0; B.a.eAlpha = 1; }
+        m.hp = 0; hud(); await say(`${jo(nm, '은는')} 쓰러졌다!`); break;
+      case 'ff': await say(sd === 'p' ? `${jo(S.name, '은는')} 기권했다…` : `${jo(L.oppName, '이가')} 기권했다!`); break;
+    }
+  }
+}
+
+// ----- 행동 고르기 -----
+async function linkPickSwitch(forced, ms) {
+  const T = L.st[L.who];
+  while (true) {
+    const i = await chooseListT({ title: '포켓몬', sub: forced ? '나갈 포켓몬을 골라요' : '교체할 포켓몬', rows: T.team.map((m, j) => monRow(m, j === T.act ? ' · 싸우는 중' : '')), ms, cancel: !forced, start: Math.max(0, T.team.findIndex((m, j) => m.hp > 0 && j !== T.act)) });
+    if (i === -2) return forced ? { t: 'sw', i: T.team.findIndex(m => m.hp > 0) } : -2;
+    if (i < 0) return null;
+    if (T.team[i].hp <= 0) { toast('기절해서 싸울 수 없어요!'); continue; }
+    if (i === T.act) { toast('이미 싸우고 있어요!'); continue; }
+    return { t: 'sw', i };
+  }
+}
+async function linkChoose() {
+  const timer = linkTimer(LINK_MENU_MS, '고르는 시간');
+  const timeout = { t: 'mv', i: 0, ok: false, why: 'time' };
+  try {
+    while (true) {
+      await say(`${jo(monName(B.p), '은는')}\n무엇을 할까?`, { wait: false, half: true });
+      const act = await chooseT(['싸우다', '포켓몬', '기권'], timer.left(), { cls: 'battle', cols: 2, cancel: false });
+      hideTb();
+      if (act === -2) { toast('시간 초과! 이번 턴은 기술이 실패해요'); return timeout; }
+      if (act === 0) {
+        const ms = movesOf(B.p);
+        const i = await chooseT(ms.map(m => `${m.name}<span class="sub"><b class="ty" style="background:${TYPE_COL[m.type]}">${m.type}</b> ${m.eff ? `<i class="efx">${EFF_INFO[m.eff][0]}</i>` : ''}</span>`), timer.left(), { cls: 'moves', cols: 2, cancel: true });
+        if (i === -2) { toast('시간 초과! 이번 턴은 기술이 실패해요'); return timeout; }
+        if (i < 0) continue;
+        timer.stop();
+        const r = await linkQuiz(ms[i]);
+        return { t: 'mv', i, ok: r.ok, why: r.why };
+      }
+      if (act === 1) { const r = await linkPickSwitch(false, timer.left()); if (r === -2) { toast('시간 초과! 이번 턴은 기술이 실패해요'); return timeout; } if (r) return r; continue; }
+      if (act === 2) { await say('정말 기권할까?', { wait: false }); const y = await yesno(); hideTb(); if (y) return { t: 'ff' }; }
+    }
+  } finally { timer.stop(); }
+}
+
+// ----- 행동 주고받기 -----
+async function linkExchange(act) {
+  const turn = L.turn, t0 = Date.now(); let r = null, sent = false;
+  while (true) {
+    if (!sent) { r = await linkApi({ a: 'act', code: L.code, who: L.who, turn, act }); if (r && r.room && (r.room.act[L.who] || (r.room.res && r.room.res.turn === turn))) sent = true; }
+    else r = await linkApi({ a: 'poll', code: L.code });
+    const room = r && r.room;
+    if (room) {
+      L.lastSeen = Date.now();
+      if (room.res && room.res.turn === turn) return room.res;
+      if (room.turn > turn) { const miss = (room.hist || []).filter(x => x.turn >= turn); if (miss.length && miss[0].turn === turn) return { turn: miss[miss.length - 1].turn, ev: [].concat(...miss.map(x => x.ev)), st: miss[miss.length - 1].st }; }
+      if (room.left && room.left[L.other]) return { turn, ev: [{ k: 'ff', s: L.other }, { k: 'end', win: L.who }], st: L.st, left: 1 };
+      if (L.who === 'h' && room.act.h && (room.act.g || Date.now() - t0 > LINK_OPP_WAIT)) {
+        const o = L.st[L.other], om = o.team[o.act];
+        const aG = room.act.g || (om.hp <= 0 ? { t: 'sw', i: o.team.findIndex(m => m.hp > 0) } : { t: 'mv', i: 0, ok: false, why: 'time' });
+        const out = linkCompute(L.st, { h: room.act.h, g: aG });
+        const rr = await linkApi({ a: 'result', code: L.code, turn, ev: out.ev, st: out.st, end: out.ev.some(x => x.k === 'end') });
+        if (rr && rr.room && rr.room.res && rr.room.res.turn === turn) return rr.room.res;
+      }
+    }
+    if (Date.now() - (L.lastSeen || t0) > LINK_DROP || (L.who === 'g' && Date.now() - t0 > LINK_DROP)) return null;
+    await sleep(LINK_POLL);
+  }
+}
+
+// ----- 대전 본체 -----
+async function linkBattle(who, room) {
+  const other = who === 'h' ? 'g' : 'h';
+  L = { who, other, code: room.code, turn: room.turn, oppName: cleanName(room[other].name) || '친구', st: { h: { team: room.h.team, act: 0 }, g: { team: room.g.team, act: 0 } } };
+  const me = L.st[who], op = L.st[other];
+  me.act = Math.max(0, me.team.findIndex(m => m.hp > 0)); op.act = Math.max(0, op.team.findIndex(m => m.hp > 0));
+  const o = { kind: 'link', team: op.team, trainer: { title: '통신 상대', name: L.oppName, pal: 't3', lose: '' } };
+  B = { o, idx: 0, e: op.team[op.act], p: me.team[me.act], part: new Set(), theme: 'hall', a: { eX: 0, eY: 0, pX: 0, pY: 0, eVis: false, pVis: false, eAlpha: 1, pAlpha: 1, eScale: 1, pScale: 1, flash: 0, eTr: true, pTr: true, eTrX: -170, pTrX: 160 } };
+  const a = B.a;
+  await flashTrans(); scene = 'battle';
+  await tween(650, k => { a.eTrX = (1 - k) * -170; a.pTrX = (1 - k) * 160; });
+  hud();
+  await say(`통신 상대 ${jo(L.oppName, '이가')}\n승부를 걸어왔다!`);
+  await say('통신 대전 규칙: 기술마다 국어 문제!\n10초 안에 맞혀야 기술이 나간다!');
+  await tween(300, k => a.eTrX = k * 120); a.eTr = false; hud();
+  say(`${jo(L.oppName, '은는')} ${jo(monName(B.e), '을를')} 내보냈다!`, { wait: false }); await popMon('e'); hud(); await sleep(450);
+  await tween(300, k => a.pTrX = -k * 120); a.pTr = false;
+  say(`가랏! ${monName(B.p)}!`, { wait: false }); await popMon('p'); hud(); await sleep(450);
+  let result = 'drop';
+  while (true) {
+    const mine = linkMon(who), theirs = linkMon(other);
+    let act;
+    if (mine.hp <= 0) { await say('다음 포켓몬을 골라 주세요!', { wait: false }); act = await linkPickSwitch(true, LINK_MENU_MS); hideTb(); }
+    else if (theirs.hp <= 0) act = { t: 'wait' };
+    else act = await linkChoose();
+    say(`${jo(L.oppName, '이가')} 고르기를 기다리는 중…`, { wait: false });
+    const res = await linkExchange(act);
+    hideTb();
+    if (!res) { await say('통신이 끊어졌어요…\n대전을 끝냅니다.'); result = 'drop'; break; }
+    await linkPlay(res.ev);
+    L.st = JSON.parse(JSON.stringify(res.st)); L.turn = res.turn + 1;
+    B.p = linkMon(who); B.e = linkMon(other); B.o.team = L.st[other].team; hud();
+    const end = res.ev.find(x => x.k === 'end');
+    if (end) { result = end.win === 'draw' ? 'draw' : end.win === who ? 'win' : 'lose'; break; }
+  }
+  if (result === 'win') { SFX.lvl(); await say(`통신 상대 ${jo(L.oppName, '과와')}의\n승부에서 이겼다!`); }
+  else if (result === 'lose') await say(`통신 상대 ${jo(L.oppName, '과와')}의\n승부에서 졌다…`);
+  else if (result === 'draw') await say('양쪽 포켓몬이 모두 쓰러졌다!\n무승부!');
+  S.link = S.link || { w: 0, l: 0, d: 0 }; if (result === 'win') S.link.w++; else if (result === 'lose') S.link.l++; else if (result === 'draw') S.link.d++;
+  linkApi({ a: 'leave', code: L.code, who });
+  hideTb(); killHud(); document.querySelectorAll('.ltimer').forEach(x => x.remove());
+  fx = { kind: 'black', k: 0 }; await tween(300, k => fx.k = k);
+  scene = 'world'; held.length = 0;
+  await tween(250, k => fx.k = 1 - k); fx = null;
+  B = null; L = null; save();
+  return result;
+}
+
+// ----- 방 번호 입력판 · 대기실 -----
+function linkKeypad() {
+  return new Promise(res => {
+    const el = document.createElement('div'); el.className = 'panel box lkp';
+    el.innerHTML = `<h3><span>방 번호 입력</span><small>친구에게 받은 네 자리 숫자</small></h3><div class="lkd"></div><div class="lkg"></div>`;
+    const disp = el.querySelector('.lkd'), grid = el.querySelector('.lkg'); let v = '', over = false;
+    const keys = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '지움', '0', '확인', '취소'];
+    const upd = () => { disp.innerHTML = [0, 1, 2, 3].map(i => `<b>${v[i] || ''}</b>`).join(''); };
+    const press = k => { if (over) return; if (/^\d$/.test(k)) { if (v.length < 4) { v += k; SFX.mv(); } } else if (k === '지움') v = v.slice(0, -1); else if (k === '확인') { if (v.length === 4) return fin(v); toast('네 자리를 모두 입력해 주세요'); } else if (k === '취소') return fin(null); upd(); };
+    keys.forEach(k => { const b = document.createElement('button'); b.className = 'mi' + (k === '확인' ? ' ok' : k === '취소' ? ' cx' : ''); b.textContent = k; b.onclick = () => press(k); grid.appendChild(b); });
+    const kd = e => { if (/^\d$/.test(e.key)) { press(e.key); e.preventDefault(); e.stopPropagation(); } else if (e.key === 'Backspace') { press('지움'); e.preventDefault(); e.stopPropagation(); } else if (e.key === 'Enter') { press('확인'); e.preventDefault(); e.stopPropagation(); } };
+    document.addEventListener('keydown', kd, true);
+    const off = pushHandler(a => { if (a === 'b') fin(null); });
+    function fin(x) { if (over) return; over = true; document.removeEventListener('keydown', kd, true); off(); el.remove(); SFX.sel(); res(x); }
+    ui.appendChild(el); upd();
+  });
+}
+function linkWaitRoom(code) {
+  return new Promise(res => {
+    const el = document.createElement('div'); el.className = 'panel box lwait';
+    el.innerHTML = `<h3><span>방을 만들었어요!</span><small>이 번호를 친구에게 알려 주세요</small></h3><div class="lcode">${code.split('').map(c => `<b>${c}</b>`).join('')}</div><div class="lmsg">친구가 들어오기를 기다리는 중<span class="ldots"></span></div><button class="mi cx">방 닫기</button>`;
+    let over = false; const t0 = Date.now();
+    el.querySelector('button').onclick = () => fin(null);
+    const off = pushHandler(a => { if (a === 'b') fin(null); });
+    ui.appendChild(el);
+    (async () => { while (!over) { await sleep(LINK_POLL); if (over) break; const r = await linkApi({ a: 'poll', code }); if (over) break; if (r && r.room && r.room.g) return fin(r.room); if (r && r.ok === false && r.err === 'none') return fin('gone'); if (Date.now() - t0 > 600000) return fin('timeout'); } })();
+    function fin(x) { if (over) return; over = true; off(); el.remove(); res(x); }
+  });
+}
+
+// ----- 통신 대전 안내원 -----
+const LINK_RULES = [
+  '통신 대전 안내원: 어서 와! 여기는 친구와 실시간으로 겨루는\n통신 대전 센터야.',
+  '대전하는 방법을 알려 줄게.\n한 명이 [방 만들기]를 누르면 네 자리 방 번호가 나와.',
+  '그 번호를 친구에게 알려 주고, 친구는 [방 들어가기]에서\n번호를 입력하면 바로 대전이 시작돼!',
+  '그리고 통신 대전은 규칙이 조금 달라.\n기술을 쓸 때마다 국어 문제가 나오는데,',
+  '10초 안에 정답을 골라야만 기술이 나가!\n틀리거나 10초가 지나면 그 턴의 기술은 실패야.',
+  '대신 빨리 풀었을 때 터지던 급소(치명타)는 없어.\n오직 정확하고 빠른 국어 실력이 승부를 가르지!',
+  '행동을 고르는 데도 30초 제한이 있어.\n시간이 지나면 그 턴은 기술이 실패한 것으로 처리돼.',
+  '포켓몬은 네가 키운 레벨 그대로 나가.\n열심히 키운 만큼 강하다는 거지!',
+  '대전이 끝나면 포켓몬 체력은 원래대로 돌아와.\n경험치는 없지만, 실력 자랑은 확실하지!',
+];
+H.linkaide = async () => {
+  if (!S.flags.linkRules) { await sayAll(LINK_RULES); S.flags.linkRules = 1; }
+  else await say('통신 대전 안내원: 통신 대전 센터에 온 걸 환영해!\n오늘은 누구랑 겨뤄 볼까?');
+  while (true) {
+    await say('무엇을 할까?', { wait: false });
+    const c = await choose(['방 만들기', '방 들어가기', '규칙 다시 듣기', '그만두기'], { cancel: true }); hideTb();
+    if (c === 2) { await sayAll(LINK_RULES.slice(1)); continue; }
+    if (c < 0 || c === 3) return say('통신 대전 안내원: 또 와! 친구랑 겨루고 싶을 때 언제든!');
+    if (!S.party.length) return say('통신 대전 안내원: 함께 싸울 포켓몬이 없구나.\n포켓몬을 데려오면 다시 와 줘!');
+    if (!linkReady()) return say('통신 대전 안내원: 앗, 아직 통신 기계가 연결되지 않았어.\n선생님께 통신 대전 서버를 연결해 달라고 말씀드려 줘!');
+    const me = { id: linkId(), name: S.name, team: linkTeam() };
+    if (c === 0) {
+      say('방을 만드는 중…', { wait: false });
+      const r = await linkApi({ a: 'create', ...me }); hideTb();
+      if (!r || !r.ok) { await say('통신 대전 안내원: 통신이 원활하지 않아.\n잠시 후에 다시 해 볼래?'); continue; }
+      const room = await linkWaitRoom(r.code);
+      if (!room || typeof room === 'string') { linkApi({ a: 'leave', code: r.code, who: 'h' }); await say(room === 'timeout' ? '10분 동안 아무도 들어오지 않아서 방을 닫았어.' : '방을 닫았어.'); continue; }
+      await say(`${jo(cleanName(room.g.name) || '친구', '이가')} 방에 들어왔다!\n대전을 시작합니다!`);
+      await linkBattle('h', room);
+      return say('통신 대전 안내원: 멋진 승부였어! 또 겨루러 와!');
+    }
+    if (c === 1) {
+      const code = await linkKeypad(); if (!code) continue;
+      say('방을 찾는 중…', { wait: false });
+      const r = await linkApi({ a: 'join', code, ...me }); hideTb();
+      if (!r) { await say('통신 대전 안내원: 통신이 원활하지 않아.\n잠시 후에 다시 해 볼래?'); continue; }
+      if (!r.ok) { await say({ none: `${code}번 방이 없어. 번호를 다시 확인해 줘!`, full: '그 방은 이미 다른 친구가 들어가 있어!', self: '자기가 만든 방에는 들어갈 수 없어!', ended: '이미 끝난 대전이야.' }[r.err] || '방에 들어갈 수 없어.'); continue; }
+      await say(`${jo(cleanName(r.room.h.name) || '친구', '과와')} 연결되었다!\n대전을 시작합니다!`);
+      await linkBattle('g', r.room);
+      return say('통신 대전 안내원: 멋진 승부였어! 또 겨루러 와!');
+    }
+  }
+};
+
 // ---------- 기술 효과 연출 ----------
 const FXPOS = { e: [180, 40], p: [62, 84] };
 async function playFx(kind, from, to, dur = 600, spec, mv) { if (!B) return; B.a.fx = { kind, from, to, t0: performance.now(), dur, spec: spec && spec.glyph ? spec : null, type: mv && mv.type, name: mv && mv.name }; await sleep(dur); if (B) B.a.fx = null; }
