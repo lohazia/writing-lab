@@ -812,12 +812,12 @@ function figFor(t) {
   return '';
 }
 function genQ(unit) {
-  let key = unit || pick(UORDER);
+  let key = pick(UORDER); void unit;
   let u, idxs;
   if (SUBS[key]) { [u, idxs] = SUBS[key]; } else { u = +key; idxs = GEN[u].map((_, i) => i); }
   let i, tries = 0;
-  do { i = pick(idxs); tries++; } while (recentQ.includes(u + ':' + i) && tries < 12);
-  recentQ.push(u + ':' + i); if (recentQ.length > 8) recentQ.shift();
+  do { i = pick(idxs); tries++; } while (recentQ.includes(u + ':' + i) && tries < 20);
+  recentQ.push(u + ':' + i); if (recentQ.length > 30) recentQ.shift();
   const q = GEN[u][i]();
   q.u = u;
   q.label = SUBLABEL[key] || UNITS[u];
