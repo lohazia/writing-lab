@@ -221,9 +221,6 @@ button:focus-visible{outline:3px solid #6ab0ff;outline-offset:2px}
 }
 .worldmap{position:absolute;inset:2%;z-index:9;background:#141c2e;border:.8cqw solid #d79a18;border-radius:1cqw;display:flex;flex-direction:column;color:#f4f4f4;font-weight:700;animation:pop .18s}
 .wm-h{display:flex;justify-content:space-between;align-items:baseline;padding:1.2cqw 2.4cqw;font-size:2.8cqw;border-bottom:.5cqw solid #d79a18}.wm-h b{font:400 4cqw var(--f-title);color:#ffd84a}
-.wm-box{flex:1;overflow:hidden;position:relative}.wm-in{position:relative}.wm-in canvas{display:block;image-rendering:pixelated}
-.wm-me{position:absolute;width:6px;height:6px;margin:-2px 0 0 -2px;background:#ff3a3a;border:1px solid #fff;border-radius:50%;animation:blink .6s steps(2) infinite}
-.wm-lb{position:absolute;transform:translate(-50%,-50%);font-size:5px;line-height:1;color:#fff;text-shadow:0 0 2px #000,0 0 2px #000;white-space:nowrap;pointer-events:none}.wm-lb.town{font-size:6px;color:#ffe680}
 .wm-f{font-size:2.3cqw;padding:.8cqw 2.4cqw;color:#9aa4c8}
 .savecode{z-index:12}.savecode textarea{flex:1;min-height:0;width:100%;box-sizing:border-box;font:400 2.4cqw/1.3 monospace;border:.4cqw solid var(--line);border-radius:1cqw;padding:1cqw;resize:none;background:#fff;color:#26263a;word-break:break-all;-webkit-user-select:text;user-select:text}
 .sc-btns{display:flex;gap:1.5cqw;flex-wrap:wrap;margin-top:1.2cqw}.sc-btns button{background:var(--btn)!important;color:#fff!important;padding:.8cqw 2.4cqw!important;border-radius:1cqw!important;font-weight:700!important}
@@ -247,6 +244,21 @@ button:focus-visible{outline:3px solid #6ab0ff;outline-offset:2px}
 @keyframes ldot{0%{content:''}25%{content:'.'}50%{content:'..'}75%{content:'...'}}
 #ui .lwait .mi.cx{font:700 3cqw var(--f-ui);color:var(--ink);padding:1cqw 5cqw;border:.35cqw solid #1c1c26;border-radius:1cqw;background:#eee;cursor:pointer}
 .lkp h3,.lwait h3{flex-direction:column;align-items:center;gap:.6cqw;text-align:center}.lkp,.lwait{inset:4% 24%!important}.lkp .lkd b{width:6.5cqw;height:8cqw;font-size:5.4cqw}.lkp .lkd{margin:.6cqw 0 1.4cqw}
+.wm-box{flex:1;overflow:hidden;position:relative;touch-action:none;cursor:grab;background:#1d2a44}.wm-box.drag{cursor:grabbing}
+.wm-in{position:absolute;left:0;top:0}.wm-in canvas{display:block;image-rendering:pixelated}
+.wm-h em{font-style:normal;color:#ffe680}
+.wm-me{position:absolute;width:2.2cqw;height:2.2cqw;margin:-1.1cqw 0 0 -1.1cqw;background:#ff3a3a;border:.45cqw solid #fff;border-radius:50%;box-shadow:0 0 0 .5cqw rgba(255,58,58,.35);animation:wmpulse 1s ease-in-out infinite;z-index:3}
+.wm-me b{position:absolute;left:50%;top:130%;transform:translateX(-50%);font:700 1.9cqw var(--f-ui);color:#fff;background:#d02a2a;border-radius:.6cqw;padding:.1cqw .7cqw;white-space:nowrap}
+@keyframes wmpulse{50%{box-shadow:0 0 0 1.2cqw rgba(255,58,58,0)}}
+.wm-lb{position:absolute;transform:translate(-50%,-50%);font:700 1.7cqw/1.2 var(--f-ui);color:#eef2ff;background:rgba(16,24,44,.72);padding:.15cqw .7cqw;border-radius:.6cqw;white-space:nowrap;pointer-events:none;z-index:2}
+.wm-lb.town{font-size:2.3cqw;color:#ffe680;background:rgba(16,24,44,.85);border:.25cqw solid #d79a18}
+.wm-lb.here{color:#fff;background:#d02a2a;border-color:#fff}
+.wm-zoom{position:absolute;right:1.4cqw;bottom:1.4cqw;display:flex;flex-direction:column;gap:.8cqw;z-index:4}
+#ui .wm-zoom button{width:6cqw;height:6cqw;font:700 3.6cqw/1 var(--f-ui);color:#1c1c26;background:#fff;border:.4cqw solid #1c1c26;border-radius:1cqw;text-align:center;box-shadow:0 .4cqw 0 #0006}
+#ui .wm-zoom button.wide{font-size:2cqw}
+#ui .wm-zoom button:disabled{opacity:.4}
+.wm-lb.top{transform:translate(-50%,-115%)}
+.worldmap .wm-f{font-size:1.95cqw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 </style>
 
 <div id="app">
@@ -2975,7 +2987,7 @@ const WORLD = {}, WPATHS = [];
       else if (WORLD[b] && !WORLD[a]) { WORLD[a] = { x: WORLD[b].x + eb[0] - d[0] - ea[0] - o[0], y: WORLD[b].y + eb[1] - d[1] - ea[1] - o[1] }; changed = true; }
     } }
   const JOHTO_POS={town:[0,0],route1:[-2,0],bunsu:[-4,0],route2:[-5,-2],cycle:[-6,-4],route3:[-6,-2],cave1:[-5,-1],expo:[-4,1],forest:[-2,2],route4:[-1,3],ineq:[0,4],route5:[1,6],func:[0,8],route6:[-2,8],harbor:[-4,8],cape:[-5,7],sea:[-6,6],island:[-7,5],route7:[2,8],pita:[4,8],lake:[4,10],den:[5,11],ice1:[6,8],ice2:[7,8],prob:[8,8],route27:[2,-2],highland:[3,-4],vroad:[4,-6],plateau:[5,-7],silver:[7,-7],summit:[8,-7],meadow:[-1,-1],grove:[-5,-3],dunes:[-2,4]};
-  for(const [id,xy] of Object.entries(JOHTO_POS))if(WORLD[id]){WORLD[id].x=xy[0];WORLD[id].y=xy[1];}
+  for(const [id,xy] of Object.entries(JOHTO_POS))if(WORLD[id]){WORLD[id].x=xy[0]*34-Math.round(MAPS[id].w/2);WORLD[id].y=xy[1]*34-Math.round(MAPS[id].h/2);}
   for (const id in WORLD) { WORLD[id].w = MAPS[id].w; WORLD[id].h = MAPS[id].h; MAPS[id].world = true; }
   // 이어지는 길: 출구에서 그 방향으로 한 칸 나간 뒤, 꺾어서 상대 출구로 들어간다
   for (const [a, as, b, bs, cave] of links) {
@@ -6049,49 +6061,92 @@ function worldMap() {
   return new Promise(res => {
     const ids = Object.keys(WORLD);
     let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; for (const id of ids) { const W2 = WORLD[id]; x0 = Math.min(x0, W2.x); y0 = Math.min(y0, W2.y); x1 = Math.max(x1, W2.x + W2.w); y1 = Math.max(y1, W2.y + W2.h); }
-    const WW = x1 - x0 + 4, HH = y1 - y0 + 4, sc = 2;
+    const PAD = 6, WW = x1 - x0 + PAD * 2, HH = y1 - y0 + PAD * 2, sc = 2;
+    const TX = x => (x - x0 + PAD) * sc, TY = y => (y - y0 + PAD) * sc;
     const cv = document.createElement('canvas'); cv.width = WW * sc; cv.height = HH * sc; const g = cv.getContext('2d');
     g.fillStyle = '#1d2a44'; g.fillRect(0, 0, cv.width, cv.height);
-    // 격자무늬 바다 바탕
     g.fillStyle = '#22334f'; for (let y = 0; y < cv.height; y += 8) for (let x = (y / 8) % 2 * 4; x < cv.width; x += 8) g.fillRect(x, y, 2, 2);
     let seenTiles = 0, allTiles = 0;
-    const here = CUR.world ? { map: CUR.id, x: P.x, y: P.y } : S.lastOut;
-    for (const id of ids) {
-      const M = MAPS[id], W2 = WORLD[id], f = (S.fog || {})[id] || '', cw = Math.ceil(M.w / FOGC);
-      for (let y = 0; y < M.h; y++) for (let x = 0; x < M.w; x++) {
-        allTiles++; if (f[Math.floor(y / FOGC) * cw + Math.floor(x / FOGC)] !== '1') continue; seenTiles++;
-        g.fillStyle = tileCol(M, M.g[y][x]); g.fillRect((W2.x - x0 + 2 + x) * sc, (W2.y - y0 + 2 + y) * sc, sc, sc);
-      }
-    }
-    // 지역 사이를 잇는 길 (양쪽 출구 중 한 곳이라도 가 봤으면 표시)
-    const seenAt = (id, x, y) => { const f = (S.fog || {})[id] || '', cw = Math.ceil(MAPS[id].w / FOGC); return f[Math.floor(y / FOGC) * cw + Math.floor(x / FOGC)] === '1'; };
+    const fogOf = id => (S.fog || {})[id] || '';
+    const seenAt = (id, x, y) => { const f = fogOf(id), cw = Math.ceil(MAPS[id].w / FOGC); return f[Math.floor(y / FOGC) * cw + Math.floor(x / FOGC)] === '1'; };
+    const visited = id => /1/.test(fogOf(id));
+    // 길 먼저 (지역 그림이 길 끝을 덮도록)
     for (const P2 of WPATHS) {
       if (!seenAt(P2.a, ...P2.ea) && !seenAt(P2.b, ...P2.eb)) continue;
-      for (const [cx, cy] of P2.cells) { const px = (cx - x0 + 2) * sc, py = (cy - y0 + 2) * sc; g.fillStyle = P2.cave ? '#5a4632' : '#3a5a30'; g.fillRect(px - 1, py - 1, sc + 2, sc + 2); }
-      for (const [cx, cy] of P2.cells) { const px = (cx - x0 + 2) * sc, py = (cy - y0 + 2) * sc; g.fillStyle = P2.cave ? '#b89870' : '#e8d8a0'; g.fillRect(px, py, sc, sc); }
+      g.fillStyle = P2.cave ? '#5a4632' : '#2e4a28'; for (const [cx, cy] of P2.cells) g.fillRect(TX(cx) - 2, TY(cy) - 2, sc + 4, sc + 4);
+      g.fillStyle = P2.cave ? '#b89870' : '#e8d8a0'; for (const [cx, cy] of P2.cells) g.fillRect(TX(cx), TY(cy), sc, sc);
     }
-    // 가 본 지역의 테두리 (지역끼리 구분)
-    g.strokeStyle = 'rgba(10,20,40,.55)'; g.lineWidth = 1;
-    for (const id of ids) { if (!(S.fog || {})[id] || !/1/.test(S.fog[id])) continue; const W2 = WORLD[id]; g.strokeRect((W2.x - x0 + 2) * sc + .5, (W2.y - y0 + 2) * sc + .5, W2.w * sc - 1, W2.h * sc - 1); }
-    // 가 본 마을 이름
+    // 지역: 가 본 칸만 그리고, 가 본 지역은 테두리로 구분
+    for (const id of ids) {
+      const M = MAPS[id], W2 = WORLD[id], f = fogOf(id), cw = Math.ceil(M.w / FOGC);
+      if (visited(id)) { g.fillStyle = 'rgba(10,20,40,.7)'; g.fillRect(TX(W2.x) - 2, TY(W2.y) - 2, W2.w * sc + 4, W2.h * sc + 4); }
+      for (let y = 0; y < M.h; y++) for (let x = 0; x < M.w; x++) {
+        allTiles++; if (f[Math.floor(y / FOGC) * cw + Math.floor(x / FOGC)] !== '1') continue; seenTiles++;
+        g.fillStyle = tileCol(M, M.g[y][x]); g.fillRect(TX(W2.x + x), TY(W2.y + y), sc, sc);
+      }
+    }
+    const here = CUR.world ? { map: CUR.id, x: P.x, y: P.y } : S.lastOut;
     const labels = [];
-    for (const id of ids) { const M = MAPS[id], W2 = WORLD[id]; if (!(S.fog || {})[id] || !/1/.test(S.fog[id])) continue; labels.push({ id, name: M.name, x: (W2.x - x0 + 2 + M.w / 2) * sc, y: (W2.y - y0 + 2 + M.h / 2) * sc, town: !M.wild && !M.cave }); }
+    for (const id of ids) { if (!visited(id)) continue; const M = MAPS[id], W2 = WORLD[id]; const town = !M.wild && !M.cave; labels.push({ name: M.name, x: TX(W2.x + M.w / 2), y: town ? TY(W2.y) : TY(W2.y + M.h / 2), top: town, town, here: here && here.map === id }); }
+    for (const P2 of WPATHS) if (P2.cave && (seenAt(P2.a, ...P2.ea) || seenAt(P2.b, ...P2.eb))) { const c = P2.cells[Math.floor(P2.cells.length / 2)]; labels.push({ name: P2.name, x: TX(c[0]), y: TY(c[1]), town: false }); }
+
     const el = document.createElement('div'); el.className = 'worldmap';
-    el.innerHTML = `<div class="wm-h"><b>국어 지도</b><span>${here ? '현재 위치: ' + MAPS[here.map].name : ''} · 탐험 ${Math.round(seenTiles / allTiles * 100)}%</span></div><div class="wm-box"><div class="wm-in"></div></div><div class="wm-f">방향키: 지도 움직이기 · A/B: 닫기 · 어두운 곳은 아직 가 보지 않은 곳</div>`;
-    const box = el.querySelector('.wm-in'); box.appendChild(cv);
-    const marker = document.createElement('i'); marker.className = 'wm-me';
-    if (here) { const W2 = WORLD[here.map]; marker.style.left = ((W2.x - x0 + 2 + here.x) * sc) + 'px'; marker.style.top = ((W2.y - y0 + 2 + here.y) * sc) + 'px'; box.appendChild(marker); }
-    for (const P2 of WPATHS) if (P2.cave && (seenAt(P2.a, ...P2.ea) || seenAt(P2.b, ...P2.eb))) { const c = P2.cells[Math.floor(P2.cells.length / 2)]; labels.push({ id: P2.name, name: P2.name, x: (c[0] - x0 + 2) * sc, y: (c[1] - y0 + 2) * sc - 6, town: false }); }
-    for (const L2 of labels) { const t = document.createElement('span'); t.className = 'wm-lb' + (L2.town ? ' town' : ''); t.textContent = L2.name; t.style.left = L2.x + 'px'; t.style.top = L2.y + 'px'; box.appendChild(t); }
-    box.style.width = cv.width + 'px'; box.style.height = cv.height + 'px';
+    el.innerHTML = `<div class="wm-h"><b>국어 지도</b><span>${here ? '현재 위치: <em>' + MAPS[here.map].name + '</em> · ' : ''}탐험 ${Math.round(seenTiles / allTiles * 100)}%</span></div>
+      <div class="wm-box"><div class="wm-in"></div><div class="wm-zoom"><button data-z="in" title="확대">＋</button><button data-z="out" title="축소">－</button><button data-z="fit" class="wide">전체</button><button data-z="me" class="wide">나</button></div></div>
+      <div class="wm-f">방향키·끌기: 이동 · ＋/－·휠: 확대/축소 · A/B: 닫기 · 빈 곳은 아직 안 가 본 곳</div>`;
+    const outer = el.querySelector('.wm-box'), box = el.querySelector('.wm-in');
+    box.appendChild(cv);
+    const lbEls = labels.map(L2 => { const t = document.createElement('span'); t.className = 'wm-lb' + (L2.town ? ' town' : '') + (L2.here ? ' here' : '') + (L2.top ? ' top' : ''); t.textContent = L2.name; box.appendChild(t); return t; });
+    let marker = null; if (here) { marker = document.createElement('i'); marker.className = 'wm-me'; marker.innerHTML = '<b>나</b>'; box.appendChild(marker); }
     ui.appendChild(el);
-    const outer = el.querySelector('.wm-box');
-    // 처음엔 내 위치가 가운데 오도록
-    requestAnimationFrame(() => { const zoom = outer.clientWidth / 300; box.style.transform = `scale(${zoom})`; box.style.transformOrigin = '0 0'; const mx = here ? parseFloat(marker.style.left) * zoom : 0, my = here ? parseFloat(marker.style.top) * zoom : 0; outer.scrollLeft = mx - outer.clientWidth / 2; outer.scrollTop = my - outer.clientHeight / 2; });
+    const vw = () => outer.clientWidth, vh = () => outer.clientHeight;
+    const fitZ = () => Math.min(vw() / cv.width, vh() / cv.height);
+    const LEVELS = [1, 1.5, 2.2, 3.2, 4.6, 6.5];
+    let z = 2.2, cx = cv.width / 2, cy = cv.height / 2; // cx, cy: 화면 가운데에 오는 지도 좌표
+    if (here) { const W2 = WORLD[here.map]; cx = TX(W2.x + here.x); cy = TY(W2.y + here.y); }
+    function apply() {
+      const fz = fitZ(); z = clamp(z, fz, 7);
+      const w = cv.width * z, h = cv.height * z;
+      cx = w <= vw() ? cv.width / 2 : clamp(cx, vw() / 2 / z, cv.width - vw() / 2 / z);
+      cy = h <= vh() ? cv.height / 2 : clamp(cy, vh() / 2 / z, cv.height - vh() / 2 / z);
+      const ox = vw() / 2 - cx * z, oy = vh() / 2 - cy * z;
+      cv.style.width = w + 'px'; cv.style.height = h + 'px'; box.style.left = ox + 'px'; box.style.top = oy + 'px';
+      const routeVis = z >= 1.4;
+      labels.forEach((L2, i) => { const t = lbEls[i]; t.style.left = (L2.x * z) + 'px'; t.style.top = (L2.y * z) + 'px'; t.style.display = L2.town || L2.here || routeVis ? '' : 'none'; });
+      // 이름표가 겹치면 덜 중요한 것을 숨긴다 (현재 위치 > 마을 > 도로)
+      const order = labels.map((L2, i) => i).sort((a, b) => (labels[b].here ? 2 : labels[b].town ? 1 : 0) - (labels[a].here ? 2 : labels[a].town ? 1 : 0));
+      const placed = [];
+      for (const i of order) { const t = lbEls[i]; if (t.style.display === 'none') continue; const r = t.getBoundingClientRect(); if (placed.some(q => r.left < q.right + 2 && r.right > q.left - 2 && r.top < q.bottom + 1 && r.bottom > q.top - 1)) t.style.display = 'none'; else placed.push(r); }
+      if (marker) { const W2 = WORLD[here.map]; marker.style.left = (TX(W2.x + here.x + .5) * z) + 'px'; marker.style.top = (TY(W2.y + here.y + .5) * z) + 'px'; }
+      el.querySelector('[data-z="in"]').disabled = z >= 6.9; el.querySelector('[data-z="out"]').disabled = z <= fz + 1e-6;
+    }
+    const zoomBy = (dir, px, py) => {
+      const fz = fitZ(), lv = [fz, ...LEVELS.filter(v => v > fz * 1.05)];
+      let i = lv.findIndex(v => v >= z - 1e-6); if (i < 0) i = lv.length - 1;
+      const nz = lv[clamp(dir > 0 ? (lv[i] > z + 1e-6 ? i : i + 1) : i - 1, 0, lv.length - 1)];
+      if (px != null) { const mx = cx + (px - vw() / 2) / z, my = cy + (py - vh() / 2) / z; cx = mx - (px - vw() / 2) / nz; cy = my - (py - vh() / 2) / nz; }
+      z = nz; apply(); SFX.mv();
+    };
+    el.querySelectorAll('.wm-zoom button').forEach(b => b.onclick = e => {
+      e.stopPropagation(); const k = b.dataset.z;
+      if (k === 'in') zoomBy(1); else if (k === 'out') zoomBy(-1);
+      else if (k === 'fit') { z = fitZ(); apply(); SFX.mv(); }
+      else if (k === 'me' && here) { const W2 = WORLD[here.map]; cx = TX(W2.x + here.x); cy = TY(W2.y + here.y); if (z < 3.2) z = 3.2; apply(); SFX.mv(); }
+    });
+    outer.addEventListener('wheel', e => { e.preventDefault(); const r = outer.getBoundingClientRect(); zoomBy(e.deltaY < 0 ? 1 : -1, e.clientX - r.left, e.clientY - r.top); }, { passive: false });
+    let drag = null;
+    outer.addEventListener('pointerdown', e => { if (e.target.closest('.wm-zoom')) return; drag = { x: e.clientX, y: e.clientY, cx, cy }; outer.setPointerCapture(e.pointerId); outer.classList.add('drag'); });
+    outer.addEventListener('pointermove', e => { if (!drag) return; cx = drag.cx - (e.clientX - drag.x) / z; cy = drag.cy - (e.clientY - drag.y) / z; apply(); });
+    const endDrag = () => { drag = null; outer.classList.remove('drag'); };
+    outer.addEventListener('pointerup', endDrag); outer.addEventListener('pointercancel', endDrag);
+    const kd = e => { if (e.key === '+' || e.key === '=') { zoomBy(1); e.preventDefault(); e.stopPropagation(); } else if (e.key === '-' || e.key === '_') { zoomBy(-1); e.preventDefault(); e.stopPropagation(); } };
+    document.addEventListener('keydown', kd, true);
+    requestAnimationFrame(apply);
     const off = pushHandler(a => {
-      const st = 40;
-      if (a === 'up') outer.scrollTop -= st; else if (a === 'down') outer.scrollTop += st; else if (a === 'left') outer.scrollLeft -= st; else if (a === 'right') outer.scrollLeft += st;
-      else if (a === 'a' || a === 'b' || a === 'start') { off(); el.remove(); SFX.sel(); res(); }
+      const st = 60 / z;
+      if (a === 'up') cy -= st; else if (a === 'down') cy += st; else if (a === 'left') cx -= st; else if (a === 'right') cx += st;
+      else if (a === 'a' || a === 'b' || a === 'start') { off(); document.removeEventListener('keydown', kd, true); el.remove(); SFX.sel(); res(); return; }
+      apply();
     });
   });
 }
