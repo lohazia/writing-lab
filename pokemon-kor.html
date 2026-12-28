@@ -3057,11 +3057,21 @@ KEYS.kticket = { name: '승선권', desc: '담청시티 항구의 배를 타고 
 // ---------- 관동 체육관 ----------
 const kT = (name, pal, team, line, lose) => ({ title: '체육관 관원', name, pal, team: team.map(([id, lv]) => [g2sp(id), lv]), line, lose });
 const KGYMS = [
-  { label: '갈색시티', floor: '#dfe4ee', name: '전하', badge: '번쩍배지', unit: 0, team: [[101, 46], [82, 47], [125, 48], [26, 50]].map(([id, lv]) => [g2sp(id), lv]), reward: [['candy', 2], ['hball', 5]],
+  { label: '갈색시티', col: '#e0a020', floor: '#dfe4ee', name: '전하', badge: '번쩍배지', unit: 0, team: [[101, 46], [82, 47], [125, 48], [26, 50]].map(([id, lv]) => [g2sp(id), lv]), reward: [['candy', 2], ['hball', 5]],
     intro: ['어서 와! 갈색시티 체육관 관장 전하야. 임금님 부르는 그 전하 말고, 전기의 전하!', '글자는 같아도 뜻이 다른 말, 동음이의어지. 헷갈리면 앞뒤 문맥을 봐!', '차단기를 순서대로 올린 걸 보니 글쓰기 과정은 잘 아는구나.\n그럼 실전에서도 침착한지 볼까?'],
     win: '찌릿했어! 너, 급할 때도 문제를 끝까지 읽는구나.',
-    after: '북쪽과 동쪽 도로는 지금 정비하는 중이래. 길이 열리면 다음 체육관에 도전해 봐!',
+    after: '그 배지를 보여 주면 북쪽 6번 도로를 지날 수 있어. 다음은 노랑시티 체육관이야!',
     tr: [kT('건전', 't4', [[100, 44], [81, 44]], '차단기 순서? 글을 쓰기 전에 뭘 먼저 하는지 떠올려 봐!', '내 배터리가 다 됐다…'), kT('나사', 't2', [[180, 45], [25, 45]], '고쳐쓰기를 맨 처음에 하는 사람은 없겠지?', '나사가 하나 풀렸나 봐…'), kT('용접', 't3', [[101, 45], [81, 45]], '글감을 모았으면 짜임새 있게 늘어놓아야지!', '불꽃 튀는 승부였어!')] },
+  { label: '노랑시티', col: '#b04a9a', floor: '#eee4f2', name: '이심', badge: '공감배지', unit: 0, team: [[122, 50], [97, 51], [103, 51], [65, 53]].map(([id, lv]) => [g2sp(id), lv]), reward: [['candy', 2], ['hpotion', 5]],
+    intro: ['어서 오게. 노랑시티 체육관 관장, 이심이네.', '말하지 않아도 마음이 통하는 것을 이심전심이라 하지.\n하지만 대개는 귀 기울여 듣고 물어봐야 알 수 있다네.', '세 사람의 마음을 읽어 낸 자네라면, 내 포켓몬의 마음도 읽을 수 있겠나?'],
+    win: '자네 포켓몬들이 자네를 믿는 까닭을 알겠군. 잘 들어 주는 사람이야.',
+    after: '북쪽 5번 도로를 지나면 물의 도시, 블루시티라네. 그곳 관장은 소문에 쉽게 휩쓸리지 않는 사람이지.',
+    tr: [kT('끄덕', 't3', [[96, 48], [122, 48]], '고개를 끄덕이는 것도 훌륭한 대화야!', '끄덕끄덕… 인정!'), kT('맞장', 't2', [[103, 49]], '"그랬구나!" 맞장구 한 번이면 친구가 더 말하고 싶어지지!', '그랬구나, 내가 졌구나!'), kT('눈빛', 't4', [[124, 49], [64, 48]], '눈을 보고 말해. 승부도 대화니까!', '네 눈빛, 진심이었어.')] },
+  { label: '블루시티', col: '#2e8ac8', floor: '#dcecf4', name: '여울', badge: '물결배지', unit: 0, team: [[119, 52], [131, 53], [134, 53], [121, 55]].map(([id, lv]) => [g2sp(id), lv]), reward: [['candy', 2], ['revive', 3]],
+    intro: ['블루시티 체육관 관장 여울이야. 여울은 물살이 빠른 곳을 이르는 우리말이지!', '물이 맑은지 흐린지 들여다보듯, 글과 자료도 따져 보고 읽어야 해.', '수문 세 개를 다 열었다니 눈이 꽤 맑은걸? 그럼 물살은 어떨까!'],
+    win: '와, 빠른 물살에도 휩쓸리지 않네! 근거를 따지는 네 눈, 진짜야.',
+    after: '여기서 더 가는 길은 아직 물이 불어서 막혀 있어. 물이 빠지면 관동의 다른 마을로도 갈 수 있을 거야!',
+    tr: [kT('샘물', 't2', [[118, 50], [120, 50]], '출처부터 확인! 물도 어디서 솟았는지가 중요하거든.', '내 샘이 말랐어…'), kT('파랑', 't4', [[73, 51]], '파랑은 색깔 이름이기도 하고, 물결이라는 뜻이기도 해!', '파랑이 새파랗게 질렸다…'), kT('나루', 't1', [[99, 50], [195, 51]], '근거가 주장을 떠받치는지 봐. 배도 물이 떠받쳐야 뜨지!', '꼬르륵… 가라앉았다.')] },
 ];
 // 글쓰기 과정 차단기: 바른 순서로 올려야 관장 앞의 전기 울타리가 꺼진다
 const KG0_STEPS = ['계획하기', '내용 생성·선정하기', '내용 조직하기', '표현하기', '고쳐쓰기'];
@@ -3098,7 +3108,7 @@ wwwwwwwMMwwwwwww`;
     { id: 'kreporter', kind: 'npc', x: 2, y: 4, dir: 'right', pal: 't1', lines: ['기자: "배가 늦었다"와 "배가 늦었다고 한다"는 달라요.', '기자: 뒤의 문장은 남에게 들은 말을 옮긴 간접 인용이거든요.\n누가 한 말인지 꼭 확인하고 쓴답니다!'] }]);
   const inn = house('kvermInn', '갈색시티 여관', [
     { id: 'kinn', kind: 'npc', x: 6, y: 5, dir: 'left', pal: 'mom', lines: ['여관 주인: 바다 건너 성도에서 왔다고? 먼 길 왔구나!', '여관 주인: 돌아가고 싶으면 항구의 선원에게 말하렴. 배는 언제든 다시 탈 수 있단다.'] },
-    { id: 'kguest', kind: 'npc', x: 2, y: 5, dir: 'right', pal: 'elder', lines: ['손님: 관동에는 마을이 열 곳이나 있다네.', '손님: 지도를 펴 보게. 흐릿하게 그려진 마을은 길이 열리면 갈 수 있을 걸세.'] }]);
+    { id: 'kguest', kind: 'npc', x: 2, y: 5, dir: 'right', pal: 'elder', lines: ['손님: 관동에는 마을과 도시가 열 곳이나 있다네.', '손님: 지도를 펴 보게. 흐릿하게 그려진 마을은 길이 열리면 갈 수 있을 걸세.'] }]);
   const a = townGen('kverm', { name: '갈색시티', theme: 'lake', unit: 0, w: 26, h: 22, cx: 13, cy: 9, exits: [], pond: 0, deco: 6, blds: [
     { x: 3, y: 2, w: 6, roof: 'G', d: 3, to: 'gymK0', emblem: '전' }, { x: 16, y: 2, w: 4, roof: 'C', d: 2, to: 'center', ret: 1 },
     { x: 3, y: 11, w: 4, roof: 'M', d: 2, to: 'mart', ret: 1, arrive: [4, 6] }, { x: 8, y: 11, w: 4, roof: 'B', d: 1, to: 'kvermNews', emblem: '글' }, { x: 16, y: 11, w: 4, roof: 'H', d: 1, to: 'kvermInn' }] });
@@ -3106,8 +3116,8 @@ wwwwwwwMMwwwwwww`;
   a.rect(2, 16, 23, 16, '=').rect(2, 17, 23, 20, '~');
   a.sign(11, 8, '갈색시티\n노을빛 바다와 배가 드나드는 항구');
   a.sign(2, 7, '갈색시티 체육관\n관장: 전하\n"막히면 앞 단계로 돌아가라!"');
-  a.ent({ id: 'kvN', kind: 'npc', x: 13, y: 1, dir: 'down', pal: 'guard', lines: ['경비원: 북쪽 도로는 정비 중이라 아직 지나갈 수 없어.', '경비원: "길이 막혔다"는 피동 표현이지. 막은 사람은… 바로 나야.'] });
-  a.ent({ id: 'kvE', kind: 'npc', x: 23, y: 9, dir: 'left', pal: 'guard', lines: ['경비원: 동쪽 도로도 정비 중이야. 공사가 끝나면 열어 줄게!'] });
+  exitAt(a, 'N', 13); exitAt(a, 'E', 9); a.set(23, 9, '=').set(12, 1, '.').set(12, 2, '.');
+  gateGuard(a, 13, 1, 12, 1, () => kBadges()[0], '경비원: "길이 막혔다"는 피동 표현이지. 막은 사람은… 바로 나야.\n갈색시티 체육관의 번쩍배지를 보여 주면 비켜 줄게!', '경비원: 번쩍배지 확인! 북쪽 6번 도로로 가면 노랑시티야.', 'guard', 'kvN');
   a.ent({ id: 'kv1', kind: 'npc', x: 9, y: 9, dir: 'down', pal: 'kid', wander: 1, lines: ['꼬마: 체육관 차단기에는 글자가 적혀 있어!', '꼬마: 글을 쓰는 차례대로 올리면 울타리가 꺼진대.'] });
   a.ent({ id: 'kv2', kind: 'npc', x: 18, y: 9, dir: 'down', pal: 't2', wander: 1, lines: ['아가씨: 친구랑 다퉜는데 "너 때문이야!" 대신\n"나는 그때 속상했어."라고 말해 봤어.', '아가씨: 그랬더니 친구도 자기 마음을 말해 주더라.'] });
   a.ent({ id: 'kv3', kind: 'npc', x: 6, y: 16, dir: 'up', pal: 'swim', lines: ['낚시꾼: 출처를 모르는 소문은 물고기 크기 같아.\n전해질수록 점점 커지거든!'] });
@@ -3123,6 +3133,157 @@ MAPS.harbor.ship = { x: 14, y: 17, w: 6, h: 3 };
 // ---------- 관장 그림·배지 (자체 디자인) ----------
 PEOPLE.LK0 = { name: '전하', sex: 'f', skin: '#eab88a', hair: { style: 'bob', col: '#2a4a6a' }, eye: { style: 'bright', col: '#2a6a8a' }, mouth: 'grin', cap: '#f0c020', capGlyph: '電', vest: '#e8702a', top: '#f4f4f4', bottom: '#2e4a66', shoe: '#5a3a1a', pose: 'hips' };
 BADGE_ART[8] = K => { K.E('#1e2a5a', 10, 10, 9, 9); K.E('#3a5ab8', 10, 10, 7.4, 7.4); K.F('#a86a10', 'M12.4 2.4 L4.8 11.2 L9.2 11.2 L7.2 17.8 L15.4 8.6 L10.8 8.6 Z'); K.F('#ffe050', 'M11.4 4.4 L6.6 10.2 L10.4 10.2 L8.8 15 L13.6 9.6 L9.6 9.6 Z'); };
+
+// ================== 1-나: 도로 3곳, 노랑시티, 블루시티 ==================
+// 길을 막고 선 고민 있는 사람: 공감하는 말을 고르면 비켜 준다 (첫 번째 답이 바른 답, 화면에서는 섞인다)
+const KASK = [
+  { who: '학생', say: '발표 연습을 정말 많이 했는데, 앞에 서니까 떨려서 다 망쳤어…', opt: ['많이 준비했는데 떨려서 정말 속상했겠다.', '발표는 원래 다 그런 거야. 다음에 잘해.', '나는 발표할 때 하나도 안 떨리던데?'], ok: '응… 속상했어. 알아줘서 고마워. 지나가도 돼!' },
+  { who: '아이', say: '우리 강아지가 아파서 밥을 안 먹어. 하루 종일 그 생각만 나.', opt: ['걱정이 많이 되겠다. 언제부터 아팠어?', '그러게 평소에 잘 돌봤어야지.', '그건 그렇고, 우리 간식 먹으러 갈래?'], ok: '어제부터야. 물어봐 줘서 고마워… 말하니까 조금 나아졌어.' },
+  { who: '형', say: '동생이 내 그림을 찢었는데, 어른들은 나보고만 참으래.', opt: ['네 마음은 몰라주고 참으라고만 하니 서운했겠구나.', '형이니까 네가 참아야지.', '그림은 다시 그리면 되잖아.'], ok: '맞아, 서운했어! 내 마음을 딱 알아주네. 들어가 봐!' },
+];
+// 수문 장치: 자료의 문제점이 어떤 평가 기준에 걸리는지 고르면 물막이가 열린다
+const KCRIT = ['내용의 타당성', '내용의 신뢰성', '표현 방법의 적절성'];
+const KVALVE = [
+  { say: '〈건강 정보 글〉\n"어떤 블로그에서 봤는데, 이 물만 마시면 모든 병이 낫는대요."\n(블로그 이름도, 쓴 사람도 나와 있지 않다.)', a: 1, why: '출처가 분명하지 않고 쓴 사람을 믿을 만한지 알 수 없으니, 신뢰성이 낮은 자료다.' },
+  { say: '〈학생회장 선거 포스터〉\n"저는 라면을 아주 맛있게 끓입니다.\n그러니 저를 학생회장으로 뽑아 주세요!"', a: 0, why: '라면 솜씨는 학생회장이 되어야 할 까닭을 뒷받침하지 못하니, 타당성이 낮은 자료다.' },
+  { say: '〈우리 지역 강수량 변화를 설명하는 글〉\n10년 동안의 변화를 말하면서 도표 대신\n웃는 우산 그림만 크게 넣었다.', a: 2, why: '그림이 변화를 이해하는 데 도움이 되지 않으니, 표현 방법이 적절하지 않은 자료다.' },
+];
+GYM_MAP.K1 = `wwwwwwwwwwwwwwww
+wwwwwwwwwwwwwwww
+wqffffffZfffffqw
+wffffffffffffffw
+wffffffffffffffw
+wqqqqqqqfqqqqqqw
+wffffffffffffffw
+wfffffffffCffffw
+wffffffffffffffw
+wqqfqqqqqqqqqqqw
+wffffffffffffffw
+wffffffBfffffffw
+wffffffffffffffw
+wqqqqqqqqqqqfqqw
+wffffffffffffffw
+wfffAffffffffffw
+wqffffffffffffqw
+wffffffffffffffw
+wwwwwwwMMwwwwwww`;
+GYM_MAP.K2 = `wwwwwwwwwwwwwwww
+wwwwwwwwwwwwwwww
+wp~~ffffZfff~~pw
+w~~~ffffffff~~~w
+w~~~ffffffff~~~w
+w~~~~~~ff~~~~~~w
+wffffffffffffffw
+wfffffffffCffffw
+wffffffffffffffw
+w~~ff~~~~~~~~~~w
+wffffffffffffffw
+wfffffffBffffffw
+wffffffffffffffw
+w~~~~~~~~~~ff~~w
+wffffffffffffffw
+wfffAffffffffffw
+w~~ffffffffff~~w
+w~~ffffffffff~~w
+wwwwwwwMMwwwwwww`;
+[1, 2].forEach(n => {
+  const a = gymRoom('K' + n, KGYMS[n]), L = a.m.ents.find(e => e.kind === 'leader');
+  a.m.region = 'kanto'; a.m.gym = undefined; a.m.noswim = true; L.kind = 'kleader'; L.n = n;
+  if (n === 1) [[12, 13, 't1'], [3, 9, 'kid'], [8, 5, 't4']].forEach(([x, y, pal], k) => a.ent({ id: 'kask' + k, kind: 'kask', k, x, y, cx: x, cy: y, ox: x + 1, oy: y - 1, dir: 'down', pal, open: () => S.flags['kask' + k] }));
+  else [[11, 13, 9], [2, 9, 5], [7, 5, 10]].forEach(([x, y, vx], k) => {
+    for (const d of [0, 1]) a.ent({ id: `kwat${k}${d}`, kind: 'kwater', k, x: x + d, y });
+    a.ent({ id: 'kvalve' + k, kind: 'kvalve', k, x: vx, y: y + 1 });
+  });
+});
+
+// ---------- 도로 ----------
+const kTr = (title, name, pal, team, line, lose) => ({ title, name, pal, team: team.map(([id, lv]) => [g2sp(id), lv]), line, lose });
+routeGen('kroute6', { name: '6번 도로', theme: 'plain', unit: 0, w: 26, h: 34, cx: 1, ends: [['S', 13], ['N', 13]], trainers: 4, seed: 606, items: [['hpotion', 2], ['hball', 3]], hidden: [['ether', 1]], signText: '6번 도로\n북쪽: 노랑시티 / 남쪽: 갈색시티', lv: [42, 45], wild: [g2sp(17)], secretItem: [['candy', 1], ['revive', 1]], tlist: [
+  kTr('등산객', '고개', 't4', [[66, 46], [75, 46]], '고개를 넘다가 고개를 들었더니 네가 보이더군!', '고개가 절로 숙여진다…'),
+  kTr('모범생', '나래', 't1', [[17, 46], [44, 46]], '"잊혀진"이 아니라 "잊힌"! 이중 피동은 피해야 해.', '이 승부, 잊히지 않을 거야.'),
+  kTr('반바지 꼬마', '두루', 't4', [[20, 45], [22, 46]], '형이 그러는데 네가 챔피언이래! 직접 확인할 거야!', '소문이 사실이었어!'),
+  kTr('피크닉 소녀', '도담', 't2', [[40, 47]], '돗자리 깔고 책 읽던 참이야. 한 판 할래?', '다시 책이나 읽어야겠다.')] });
+routeGen('kroute5', { name: '5번 도로', theme: 'plain', unit: 0, w: 26, h: 34, cx: 2, ends: [['S', 13], ['N', 13]], trainers: 4, seed: 505, items: [['hpotion', 2], ['revive', 1]], hidden: [['hball', 2]], signText: '5번 도로\n북쪽: 블루시티 / 남쪽: 노랑시티', lv: [44, 47], wild: [g2sp(17)], secretItem: [['candy', 1], ['hball', 3]], tlist: [
+  kTr('곤충채집 소년', '여치', 't4', [[123, 49], [49, 48]], '스라크를 본 적 있어? 풀숲에서 번개처럼 튀어나온다고!', '번개처럼 졌다…'),
+  kTr('엘리트 트레이너', '한별', 't3', [[59, 50], [53, 49]], '계획, 점검, 조정! 읽기도 승부도 그게 전부야.', '내 계획을 조정해야겠어.'),
+  kTr('독서 마니아', '가온', 't2', [[196, 49], [44, 48]], '모르는 낱말이 나오면 앞뒤를 다시 읽어 봐!', '이 장면은 밑줄 쳐 둬야겠다.'),
+  kTr('퀴즈왕', '번뜩', 't3', [[137, 50]], '문제! 지금 이길 사람은 누구일까?', '정답은… 너였구나.')] });
+routeGen('kroute11', { name: '11번 도로', theme: 'lake', unit: 0, w: 44, h: 20, cx: 2, pond: 1, ends: [['W', 8], ['E', 8]], trainers: 4, seed: 1113, items: [['hpotion', 2], ['hball', 3], ['fullheal', 2]], hidden: [['revive', 1]], signText: '11번 도로\n서쪽: 갈색시티', lv: [40, 44], wild: [g2sp(20)], secretItem: [['candy', 1], ['hball', 2]], tlist: [
+  kTr('낚시꾼', '미늘', 'swim', [[116, 45], [99, 45]], '쏘드라는 교환을 해야 진짜 모습을 다 볼 수 있다지!', '낚싯줄이 끊어졌다…'),
+  kTr('캠핑 소녀', '모닥', 't2', [[58, 45], [20, 45]], '모닥불 앞에서는 누구나 이야기꾼이 되지!', '불씨가 꺼졌어…'),
+  kTr('맞춤법 달인', '바름', 't3', [[97, 46]], '"안 돼"는 띄어 쓰고 "되"가 아니라 "돼"! 알지?', '이러면 안 되는데… 이렇게 지면 안 돼!'),
+  kTr('선원', '닻별', 'swim', [[67, 45], [73, 46]], '뭍에서도 내 다리는 흔들리지 않는다고!', '어이쿠, 뱃멀미가…')] });
+// 야생: 통신 진화를 볼 수 있는 알통몬·스라크·쏘드라·폴리곤 포함
+setG2Encounter('kroute6', [17, 20, 44, 52, 96, 66], null, [40, 44]);
+setG2Encounter('kroute5', [17, 44, 58, 64, 123, 137], null, [42, 46]);
+setG2Encounter('kroute11', [20, 22, 96, 57, 66], [116, 98, 72], [40, 44]);
+MAPS.kverm.water = { list: [72, 98, 116].map(g2sp), lv: [38, 42] };
+
+// ---------- 노랑시티 ----------
+{
+  const dict = house('ksaffDict', '사전 편찬실', [
+    { id: 'kdict', kind: 'kdict', x: 6, y: 5, dir: 'left', pal: 'elder' },
+    { id: 'kdict2', kind: 'npc', x: 2, y: 5, dir: 'right', pal: 't1', lines: ['편찬원: 낱말 하나를 싣기 전에 실제로 쓰인 문장을 수백 개나 모아요.', '편찬원: 뜻은 책상 위가 아니라 사람들의 말 속에 있거든요!'] }]);
+  const home = house('ksaffHome', '노랑시티 민가', [
+    { id: 'ksh1', kind: 'npc', x: 6, y: 5, dir: 'left', pal: 'mom', lines: ['엄마: 아이가 "학교 재미없어."라길래 "왜?" 대신\n"오늘 힘든 일이 있었구나." 했더니 한참을 이야기하더라고요.'] },
+    { id: 'ksh2', kind: 'npc', x: 2, y: 5, dir: 'right', pal: 'kid', lines: ['꼬마: 체육관에 고민 있는 형이랑 누나들이 서 있어!', '꼬마: 해결해 주려고 하지 말고, 먼저 마음을 알아줘야 비켜 준대.'] }]);
+  const a = townGen('ksaff', { name: '노랑시티', theme: 'town', unit: 0, w: 26, h: 24, cx: 13, cy: 10, exits: ['N', 'S'], pond: 0, deco: 7, blds: [
+    { x: 3, y: 2, w: 6, roof: 'G', d: 3, to: 'gymK1', emblem: '심' }, { x: 17, y: 2, w: 4, roof: 'C', d: 2, to: 'center', ret: 1 },
+    { x: 3, y: 13, w: 4, roof: 'M', d: 2, to: 'mart', ret: 1, arrive: [4, 6] }, { x: 17, y: 13, w: 5, roof: 'B', d: 2, to: 'ksaffDict', emblem: '말' }, { x: 8, y: 13, w: 4, roof: 'H', d: 1, to: 'ksaffHome' }] });
+  dict.m.region = home.m.region = 'kanto';
+  a.sign(11, 9, '노랑시티\n말과 마음이 오가는 관동의 한가운데'); a.sign(2, 7, '노랑시티 체육관\n관장: 이심\n"먼저 듣고, 그다음에 말하라."');
+  a.set(12, 1, '.').set(12, 2, '.');
+  gateGuard(a, 13, 1, 12, 1, () => kBadges()[1], '경비원: 북쪽 5번 도로에는 강한 포켓몬이 많아.\n노랑시티 체육관의 공감배지가 있어야 지나갈 수 있어!', '경비원: 공감배지구나! 북쪽으로 쭉 가면 블루시티야.', 'guard', 'ksN');
+  a.ent({ id: 'ksW', kind: 'npc', x: 2, y: 10, dir: 'right', pal: 'guard', lines: ['경비원: 무지개시티로 가는 서쪽 길은 아직 정비 중이야.'] });
+  a.ent({ id: 'ksE', kind: 'npc', x: 23, y: 10, dir: 'left', pal: 'guard', lines: ['경비원: 보라타운으로 가는 동쪽 길은 아직 정비 중이야.'] });
+  a.ent({ id: 'ks1', kind: 'npc', x: 8, y: 10, dir: 'down', pal: 't3', wander: 1, lines: ['청년: 알통몬은 6번 도로, 스라크와 폴리곤은 5번 도로에 나온대.', '청년: 그런 포켓몬은 친구와 교환하면 모습이 바뀐다던데?'] });
+  a.ent({ id: 'ks2', kind: 'npc', x: 18, y: 10, dir: 'down', pal: 't2', wander: 1, lines: ['아가씨: "괜찮아?" 한마디가 긴 조언보다 나을 때가 있어.'] });
+  a.ent({ id: 'ks3', kind: 'npc', x: 14, y: 20, dir: 'left', pal: 'elder', lines: ['할아버지: 이심전심, 염화미소, 심심상인…\n모두 마음에서 마음으로 통한다는 뜻이란다.'] });
+  a.hide(22, 20, 'candy', 1);
+  addKanto('ksaff', '노랑시티');
+}
+// ---------- 블루시티 ----------
+{
+  const lib = house('kceruLib', '블루시티 자료관', [
+    { id: 'klib', kind: 'klib', x: 6, y: 5, dir: 'left', pal: 'prof' },
+    { id: 'klib2', kind: 'npc', x: 2, y: 5, dir: 'right', pal: 't1', lines: ['학생: 체육관 수문에 붙은 자료가 헷갈려서 공부하러 왔어.', '학생: 까닭이 주장을 잘 뒷받침하면 타당성, 출처가 분명하면 신뢰성,\n표현이 이해를 도우면 적절성! 이제 외웠다.'] }]);
+  const home = house('kceruHome', '블루시티 민가', [
+    { id: 'kch1', kind: 'npc', x: 6, y: 5, dir: 'left', pal: 'elder', lines: ['할머니: 여울, 나루, 샘, 시내… 물에 얽힌 우리말이 참 곱지?'] }]);
+  const a = townGen('kceru', { name: '블루시티', theme: 'lake', unit: 0, w: 26, h: 24, cx: 13, cy: 10, exits: ['S'], pond: 1, deco: 7, blds: [
+    { x: 16, y: 2, w: 6, roof: 'G', d: 3, to: 'gymK2', emblem: '물' }, { x: 4, y: 2, w: 4, roof: 'C', d: 2, to: 'center', ret: 1 },
+    { x: 3, y: 13, w: 4, roof: 'M', d: 2, to: 'mart', ret: 1, arrive: [4, 6] }, { x: 17, y: 13, w: 5, roof: 'B', d: 2, to: 'kceruLib', emblem: '책' }, { x: 8, y: 13, w: 4, roof: 'H', d: 1, to: 'kceruHome' }] });
+  lib.m.region = home.m.region = 'kanto';
+  a.sign(11, 9, '블루시티\n맑은 물이 흐르는 북쪽 도시'); a.sign(14, 7, '블루시티 체육관\n관장: 여울\n"흐린 물과 맑은 물을 가려라!"');
+  for (const [id, x, y, dir, l] of [['kcN', 13, 1, 'down', '북쪽 다리는 물이 불어서'], ['kcW', 2, 10, 'right', '회색시티로 가는 서쪽 산길은 돌이 굴러 내려와서'], ['kcE', 23, 10, 'left', '동쪽 길은 정비 중이라서']]) a.ent({ id, kind: 'npc', x, y, dir, pal: 'guard', lines: [`경비원: ${l} 아직 지나갈 수 없어.`] });
+  a.ent({ id: 'kc1', kind: 'npc', x: 8, y: 10, dir: 'down', pal: 'kid', wander: 1, lines: ['꼬마: 체육관에서 헤엄치려다가 혼났어. 거긴 자료를 따져 봐야 길이 열린대!'] });
+  a.ent({ id: 'kc2', kind: 'npc', x: 18, y: 10, dir: 'down', pal: 't4', wander: 1, lines: ['청년: 사진이 멋지다고 다 믿으면 안 돼.\n누가, 언제, 왜 올렸는지 살펴봐야지.'] });
+  a.hide(3, 20, 'hball', 3);
+  addKanto('kceru', '블루시티');
+}
+// ---------- 관동 연결과 지도 배치 ----------
+link('kverm', 'N', 'kroute6', 'S'); link('kroute6', 'N', 'ksaff', 'S'); link('ksaff', 'N', 'kroute5', 'S'); link('kroute5', 'N', 'kceru', 'S'); link('kverm', 'E', 'kroute11', 'W');
+API.kroute11.ent({ id: 'k11E', kind: 'npc', x: 42, y: 8, dir: 'left', pal: 'guard', lines: ['경비원: 이 앞은 다리를 고치는 중이라 지나갈 수 없어.', '경비원: 들리는 소문으로는, 더 가면 길 한복판에서 누가 쿨쿨 잔다던데?'] });
+// 도로는 앞마을 출구와 반듯하게 이어지는 자리에 놓는다: placeRoad(도로, 도로 쪽 출구, 마을, 마을 쪽 출구, 간격)
+const K_DV = { N: [0, -1], S: [0, 1], E: [1, 0], W: [-1, 0] };
+function placeRoad(id, side, town, tSide, gap) {
+  const m = MAPS[id], e = m.exits[side], t = MAPS[town].exits[tSide], W = WORLD[town], [dx, dy] = K_DV[tSide];
+  m.region = 'kanto'; m.world = true;
+  WORLD[id] = { x: W.x + t[0] + dx * gap - e[0], y: W.y + t[1] + dy * gap - e[1], w: m.w, h: m.h };
+}
+placeRoad('kroute6', 'S', 'kverm', 'N', 6); placeRoad('kroute5', 'S', 'ksaff', 'N', 5); placeRoad('kroute11', 'W', 'kverm', 'E', 5);
+for (const [a, as, b, bs] of LINKS) { // 지도에 그릴 '마을 사이 길' (관동끼리)
+  if (regionOf(a) !== 'kanto') continue;
+  const ea = MAPS[a].exits[as], eb = MAPS[b].exits[bs], A = [WORLD[a].x + ea[0], WORLD[a].y + ea[1]], C = [WORLD[b].x + eb[0], WORLD[b].y + eb[1]];
+  let [x, y] = A; const cells = [], v = as === 'N' || as === 'S', go = (tx, ty) => { while (x !== tx || y !== ty) { x += Math.sign(tx - x); if (x === tx || !v) y += x === tx ? Math.sign(ty - y) : 0; cells.push([x, y]); } };
+  const mid = v ? [[A[0], Math.round((A[1] + C[1]) / 2)], [C[0], Math.round((A[1] + C[1]) / 2)]] : [[Math.round((A[0] + C[0]) / 2), A[1]], [Math.round((A[0] + C[0]) / 2), C[1]]];
+  mid.concat([C]).forEach(p => go(...p)); cells.pop();
+  if (cells.length) WPATHS.push({ a, b, ea: [ea[0], ea[1]], eb: [eb[0], eb[1]], cells, cave: null, name: '' });
+}
+
+PEOPLE.LK1 = { name: '이심', sex: 'm', skin: '#f2cca8', hair: { style: 'slick', col: '#8a7aa8' }, eye: { style: 'calm', col: '#5a3a7a' }, mouth: 'smile', glasses: 'round', robe: '#7a3a8a', sash: '#f0d060', bottom: '#5a2a6a', shoe: '#2a1a32', pose: 'cross', emblem: '心' };
+PEOPLE.LK2 = { name: '여울', sex: 'f', skin: '#e8b48a', hair: { style: 'bob', col: '#1e6a8a' }, eye: { style: 'bright', col: '#1a5a7a' }, mouth: 'grin', coat: '#2e8ac8', top: '#f4fafc', bottom: '#1e3a5a', shorts: 1, shoe: '#f0f0f4', pose: 'hips', scarf: '#f0a030' };
+BADGE_ART[9] = K => { K.F('#7a2a6a', 'M2 3 L18 3 L18 14 L11 14 L7 19 L7 14 L2 14 Z'); K.F('#f0b0dc', 'M3.6 4.6 L16.4 4.6 L16.4 12.4 L3.6 12.4 Z'); K.F('#c8306a', 'M10 11.8 L6.4 8.2 Q6 5.6 8.2 5.6 Q9.6 5.6 10 7 Q10.4 5.6 11.8 5.6 Q14 5.6 13.6 8.2 Z'); };
+BADGE_ART[10] = K => { K.F('#174a7a', 'M10 1 L18 10 Q18 19 10 19 Q2 19 2 10 Z'); K.F('#5ab4ec', 'M10 3.4 L16.4 10.4 Q16 17.4 10 17.4 Q4 17.4 3.6 10.4 Z'); K.S('#ffffff', 1.5, 'M4.6 11 Q6.6 8.8 8.6 11 T12.6 11 T15.6 10.6'); K.S('#174a7a', 1.3, 'M5.6 14.4 Q7.4 12.6 9.2 14.4 T13 14.4'); };
 
 // ================== 포켓몬 골드 · 중2 국어 모험 엔진 ==================
 const $ = s => document.querySelector(s);
@@ -3624,6 +3785,7 @@ function entVisible(e) {
     case 'starter': return !S.party.length;
     case 'qdoor': return !S.flags['qd:' + e.id];
     case 'kbar': return !S.flags.kgym0;
+    case 'kwater': return !S.flags['kval' + e.k];
     case 'faketree': return !S.flags.faketree;
     case 'legend': return !S.flags[e.flag] && (e.sp !== 'dragon' || S.keys.gfeather) && (!e.need || e.need());
     case 'friday': return isFriday() && !S.flags.turtle;
@@ -3646,7 +3808,7 @@ function entAt(x, y, except) { return CUR.ents.find(e => e !== except && entVisi
 function walkable(x, y) {
   const sh = CUR.ship; if (sh && x >= sh.x && x < sh.x + sh.w && y >= sh.y && y < sh.y + sh.h) return false;
   const t = tileAt(x, y);
-  if (t === '~') return !!S.keys.tube;
+  if (t === '~') return !!S.keys.tube && !CUR.noswim;
   return !SOLID.has(t);
 }
 function canWalk(x, y) { const e = entAt(x, y); return walkable(x, y) && (!e || e.kind === 'rival') && !(P.x === x && P.y === y); }
@@ -4588,7 +4750,7 @@ const F2 = (() => {
     if (t === 'L') return ledgeTile(th);
     if (t === 'F') return fenceTile(th);
     if (t === 'S') return signTile(th);
-    const gymCol = () => { const d = Object.values(CUR.warps).find(w => /^gym\d$/.test(w.to)); return CUR.region === 'kanto' ? '#e0a020' : GYM_COL[d ? +d.to.slice(3) : 0]; };
+    const gymCol = () => { const d = Object.values(CUR.warps).find(w => /^gym\d$/.test(w.to)); return CUR.region === 'kanto' ? kGymCol() : GYM_COL[d ? +d.to.slice(3) : 0]; };
     const roofCol = n => ROOF[n] || (n === 'G' ? gymCol() : null);
     if (ROOF[t] || t === 'G') { const col = roofCol(t); return roofTile(col, nb(x, y, n => roofCol(n) === col)); }
     const wallish = n => n === 'W' || (n !== undefined && /\d/.test(n) && (CUR.warps[n] || {}).door);
@@ -4658,6 +4820,8 @@ function drawWorld(now) {
     if (e.kind === 'qdoor') { drawQdoor(sx, sy); continue; }
     if (e.kind === 'kswitch') { drawKSwitch(sx, sy, e); continue; }
     if (e.kind === 'kbar') { drawKBar(sx, sy, now); continue; }
+    if (e.kind === 'kvalve') { drawKValve(sx, sy, e); continue; }
+    if (e.kind === 'kwater') { drawKWater(sx, sy, now); continue; }
     const bigSp = { faketree: 'tree', legend: e.sp, friday: 'turtle', redfish: 'fishr', beasts: e.sp || 'beastO', sick: 'sheep2' }[e.kind];
     if (bigSp) { const k = e.kind === 'faketree' ? 22 : 30; drawMon(bigSp, 'front', sx + 8 - k / 2, sy + 14 - k + (e.kind === 'faketree' ? Math.round(Math.sin(now / 150)) : Math.sin(now / 400) * 2), k); continue; }
     ctx.fillStyle = '#0003'; ctx.fillRect(sx + 3, sy + 13, 10, 2);
@@ -5729,12 +5893,12 @@ async function doMove(user, target, mv, side, { fast }) {
     if (e === 'bulk') { await stage(user, side, 'atk', 1); return stage(user, side, 'def', 1); }
     if (e === 'atkdn') return stage(target, tside, 'atk', -1);
     if (e === 'defdn') return stage(target, tside, 'def', -1);
-    if (e === 'accdn') { target.accDown = Math.min(4, (target.accDown || 0) + 1); return say(`${jo(nameOf(target, tside), '은는')}의 명중률이 떨어졌다!`); }
+    if (e === 'accdn') { target.accDown = Math.min(4, (target.accDown || 0) + 1); return say(`${nameOf(target, tside)}의 명중률이 떨어졌다!`); }
     return inflict(target, tside, e);
   }
   if (mv.charge && !user._release) { user.charging = mv; await playFx('charge', side, side, 700); return say(`${jo(nameOf(user, side), '은는')} 힘을 모으기 시작했다!\n(다음 차례에 강한 공격이 나간다)`); }
   user._release = false;
-  const aim=(mv.accuracy==null?100:mv.accuracy)*Math.max(.35,1-(user.accDown||0)*.15);if(!mv.neverMiss&&Math.random()*100>=aim){await say(`${jo(nameOf(user,side),'은는')}의 ${mv.name} 기술이 빗나갔다!`);return;}
+  const aim=(mv.accuracy==null?100:mv.accuracy)*Math.max(.35,1-(user.accDown||0)*.15);if(!mv.neverMiss&&Math.random()*100>=aim){await say(`${nameOf(user,side)}의 ${mv.name} 기술이 빗나갔다!`);return;}
   // 공격 연출
   if (side === 'p') await tween(160, k => B.a.pX = Math.sin(k * Math.PI) * 14); else await tween(160, k => B.a.eX = -Math.sin(k * Math.PI) * 14);
   const sp = fxSpec(mv);
@@ -6363,6 +6527,56 @@ H.kleader = async e => {
 };
 const kantoCard = () => S.flags.kantoIn ? `<span class="tc-k">관동 ${kBadges().filter(Boolean).length} / 8 ${kBadges().map((v, i) => v ? `<img src="${badgeIcon(8 + i, 48)}" alt="${KGYMS[i].badge}">` : '<i></i>').join('')}</span>` : '';
 
+PALS.LK1 = { h: '#8a7aa8', a: '#8a7aa8', c: '#7a3a8a', p: '#5a2a6a' };
+PALS.LK2 = { h: '#1e6a8a', a: '#1e6a8a', c: '#2e8ac8', p: '#1e3a5a' };
+H.kask = async e => {
+  const q = KASK[e.k];
+  if (S.flags['kask' + e.k]) return say(`${q.who}: 내 이야기를 들어 줘서 고마워!`);
+  await say(`${q.who}: ${q.say}`);
+  const ord = shuffle([0, 1, 2]);
+  const i = await chooseList({ title: '뭐라고 말할까?', sub: `${q.who}의 마음에 공감하는 말을 골라 보자`, rows: ord.map(k => `<span class="grow" style="padding-left:1.1em">${q.opt[k]}</span>`), foot: 'A: 말하기 · B: 그만두기' });
+  if (i < 0) return;
+  if (ord[i] !== 0) { SFX.no(); return say(`${q.who}: ……그런 말이 듣고 싶었던 게 아닌데.\n(상대의 감정과 입장을 먼저 헤아려 보자.)`); }
+  S.flags['kask' + e.k] = 1; SFX.lvl(); await say(`${q.who}: ${q.ok}`);
+};
+H.kwater = () => say('물이 세차게 쏟아져 길을 막고 있다.\n가까이 있는 수문 장치를 살펴보자.');
+H.kvalve = async e => {
+  const q = KVALVE[e.k];
+  if (S.flags['kval' + e.k]) return say(`수문이 열려 있다.\n${q.why}`);
+  await say('수문 장치에 자료가 붙어 있다.\n"이 자료는 어떤 기준에서 문제가 있을까?"');
+  await say(q.say);
+  const i = await chooseList({ title: '어떤 기준이 문제일까?', sub: '자료를 평가하는 세 기준', rows: KCRIT.map(t => `<span class="grow" style="padding-left:1.1em">${t}</span>`), foot: 'A: 고르기 · B: 그만두기' });
+  if (i < 0) return;
+  if (i !== q.a) { SFX.no(); return say('삐익! 수문이 꿈쩍도 하지 않는다.\n(타당성: 의도를 잘 뒷받침하는가 / 신뢰성: 출처가 분명하고 정확한가 /\n적절성: 표현 방법이 이해를 돕는가)'); }
+  S.flags['kval' + e.k] = 1; SFX.lvl(); await say(`정답! ${q.why}\n수문이 열리고 물길이 잦아들었다!`);
+};
+const KTRADE = [[66, '6번 도로와 11번 도로 풀숲'], [123, '5번 도로 풀숲'], [116, '11번 도로와 갈색시티의 물가'], [137, '5번 도로 풀숲']];
+H.kdict = async () => {
+  if (S.flags.kDict) return say('편찬실장: 네 덕분에 "교환" 항목의 예문이 훨씬 풍성해졌구나!');
+  const has = KTRADE.filter(([id]) => S.caught[g2sp(id)]);
+  if (!has.length) return sayAll(['편찬실장: 포켓몬 사전의 "교환" 항목을 쓰는 중인데, 예로 들 포켓몬이 없구나.', `편찬실장: 이 가운데 하나만 잡아서 보여 주겠니?\n${KTRADE.slice(0, 2).map(([id, w]) => `${SP[g2sp(id)].name}: ${w}`).join('\n')}`, `편찬실장: ${KTRADE.slice(2).map(([id, w]) => `${SP[g2sp(id)].name}: ${w}`).join('\n')}`]);
+  S.flags.kDict = 1;
+  await sayAll([`편찬실장: 오, ${SP[g2sp(has[0][0])].name}! 이 포켓몬은 친구와 교환하면 진화한단다.`, '편찬실장: 보건실의 통신 대전 안내원에게 말하면 교환할 수 있지. 이건 사례란다!']);
+  return giveItem('candy', 2);
+};
+H.klib = async () => {
+  if (S.flags.kLib) return say('자료관 사서: 자료를 볼 때는 언제나 출처부터! 잊지 말아요.');
+  await say('자료관 사서: 자료를 제대로 읽는지 볼까요?\n세 문제를 잇달아 맞히면 선물을 드려요!', { wait: false });
+  if (!await yesno()) return say('자료관 사서: 언제든 다시 오세요.');
+  for (let i = 1; i <= 3; i++) { const r = await quiz(0, { title: `자료관 문제 ${i}/3` }); if (!r.ok) return say('자료관 사서: 아쉬워요! 해설을 읽고 다시 도전해요.'); }
+  S.flags.kLib = 1; await say('자료관 사서: 훌륭해요! 약속한 선물이에요.'); return giveItem('hball', 5);
+};
+function drawKValve(sx, sy, e) {
+  const R = (x, y, w, h, c) => { ctx.fillStyle = c; ctx.fillRect(sx + x, sy + y, w, h); }, on = S.flags['kval' + e.k];
+  R(2, 14, 12, 2, '#0003'); R(6, 8, 4, 7, '#5a6a7a'); R(3, 1, 10, 9, '#26263a'); R(4, 2, 8, 7, on ? '#5ab4ec' : '#e8f0f4'); R(5, 3, 6, 1, '#4a5a6a'); R(5, 5, 6, 1, '#4a5a6a'); R(5, 7, 4, 1, '#4a5a6a');
+}
+function drawKWater(sx, sy, now) {
+  ctx.fillStyle = '#3a8ad8'; ctx.fillRect(sx, sy - 4, 16, 20);
+  for (let x = 0; x < 16; x += 3) { const o = (Math.floor(now / 70) + x * 5) % 12; ctx.fillStyle = '#a8dcfa'; ctx.fillRect(sx + x, sy - 4 + o, 1, 7); }
+  ctx.fillStyle = '#ffffff'; for (let x = 0; x < 16; x += 4) ctx.fillRect(sx + x + (Math.floor(now / 120) % 2), sy + 14, 3, 2);
+}
+const kGymCol = () => { const d = Object.values(CUR.warps).find(w => /^gymK\d$/.test(w.to)); return KGYMS[d ? +d.to.slice(4) : 0].col; };
+
 // ---------- 타이틀 & 엔딩 ----------
 function drawTitle(now) {
   const bands = ['#5a8ae0', '#6a9ae6', '#7aaaea', '#8abaee', '#9ac8f2', '#b0d6f6'];
@@ -6523,7 +6737,7 @@ function worldMap(region) {
     const kanto = region === 'kanto', canSwitch = !!S.flags.kantoIn;
     const ids = Object.keys(WORLD).filter(id => regionOf(id) === region), glades = hiddenGlades().filter(q => regionOf(q.id) === region);
     let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; for (const id of ids) { const W2 = WORLD[id]; x0 = Math.min(x0, W2.x); y0 = Math.min(y0, W2.y); x1 = Math.max(x1, W2.x + W2.w); y1 = Math.max(y1, W2.y + W2.h); }
-    if (kanto) for (const n in KANTO_POS) { const [x, y] = kantoXY(n); x0 = Math.min(x0, x - 13); y0 = Math.min(y0, y - 11); x1 = Math.max(x1, x + 13); y1 = Math.max(y1, y + 11); }
+    if (kanto) for (const n in KANTO_POS) { const [x, y] = kantoXY(n); x0 = Math.min(x0, x - 13); y0 = Math.min(y0, y - 34); x1 = Math.max(x1, x + 13); y1 = Math.max(y1, y + 11); }
     const PAD = 6, WW = x1 - x0 + PAD * 2, HH = y1 - y0 + PAD * 2, sc = 2;
     const TX = x => (x - x0 + PAD) * sc, TY = y => (y - y0 + PAD) * sc;
     const cv = document.createElement('canvas'); cv.width = WW * sc; cv.height = HH * sc; const g = cv.getContext('2d');
