@@ -6057,6 +6057,23 @@ function tileCol(M, t) {
   if (M.cave) return t === 'T' ? '#5a4632' : t === '~' ? '#4a7ab0' : '#b89870';
   if (ROOF[t]) return ROOF[t]; if (t === 'G') return '#d0a020'; return MAPCOL[t] || '#8ccf6a';
 }
+// 걸어서 닿을 수 있는(밝힐 수 있는) 칸만 탐험률에 넣는다
+const FOG_REACH = {};
+function fogReach(id) {
+  if (FOG_REACH[id]) return FOG_REACH[id];
+  const M = MAPS[id], cw = Math.ceil(M.w / FOGC);
+  const t = (x, y) => M.g[y][x];
+  const pass = (x, y) => x >= 0 && y >= 0 && x < M.w && y < M.h && (t(x, y) === '~' || t(x, y) === 'L' || !SOLID.has(t(x, y)));
+  const seen = new Uint8Array(M.w * M.h), q = [];
+  const push = (x, y) => { if (pass(x, y) && !seen[y * M.w + x]) { seen[y * M.w + x] = 1; q.push(x, y); } };
+  for (const e of Object.values(M.exits || {})) push(e[0], e[1]);
+  for (let y = 0; y < M.h; y++) for (let x = 0; x < M.w; x++) if (/\d/.test(t(x, y))) push(x, y);
+  while (q.length) { const y = q.pop(), x = q.pop(); push(x + 1, y); push(x - 1, y); push(x, y + 1); push(x, y - 1); }
+  const rev = new Set();
+  for (let y = 0; y < M.h; y++) for (let x = 0; x < M.w; x++) if (seen[y * M.w + x])
+    for (let yy = Math.max(0, y - 5); yy <= Math.min(M.h - 1, y + 5); yy++) for (let xx = Math.max(0, x - 7); xx <= Math.min(M.w - 1, x + 7); xx++) rev.add(Math.floor(yy / FOGC) * cw + Math.floor(xx / FOGC));
+  return FOG_REACH[id] = rev;
+}
 function worldMap() {
   return new Promise(res => {
     const ids = Object.keys(WORLD);
@@ -6078,10 +6095,11 @@ function worldMap() {
     }
     // 지역: 가 본 칸만 그리고, 가 본 지역은 테두리로 구분
     for (const id of ids) {
-      const M = MAPS[id], W2 = WORLD[id], f = fogOf(id), cw = Math.ceil(M.w / FOGC);
+      const M = MAPS[id], W2 = WORLD[id], f = fogOf(id), cw = Math.ceil(M.w / FOGC), reach = fogReach(id);
       if (visited(id)) { g.fillStyle = 'rgba(10,20,40,.7)'; g.fillRect(TX(W2.x) - 2, TY(W2.y) - 2, W2.w * sc + 4, W2.h * sc + 4); }
       for (let y = 0; y < M.h; y++) for (let x = 0; x < M.w; x++) {
-        allTiles++; if (f[Math.floor(y / FOGC) * cw + Math.floor(x / FOGC)] !== '1') continue; seenTiles++;
+        const ci = Math.floor(y / FOGC) * cw + Math.floor(x / FOGC), can = reach.has(ci);
+        if (can) allTiles++; if (f[ci] !== '1') continue; if (can) seenTiles++;
         g.fillStyle = tileCol(M, M.g[y][x]); g.fillRect(TX(W2.x + x), TY(W2.y + y), sc, sc);
       }
     }
@@ -6091,7 +6109,7 @@ function worldMap() {
     for (const P2 of WPATHS) if (P2.cave && (seenAt(P2.a, ...P2.ea) || seenAt(P2.b, ...P2.eb))) { const c = P2.cells[Math.floor(P2.cells.length / 2)]; labels.push({ name: P2.name, x: TX(c[0]), y: TY(c[1]), town: false }); }
 
     const el = document.createElement('div'); el.className = 'worldmap';
-    el.innerHTML = `<div class="wm-h"><b>국어 지도</b><span>${here ? '현재 위치: <em>' + MAPS[here.map].name + '</em> · ' : ''}탐험 ${Math.round(seenTiles / allTiles * 100)}%</span></div>
+    el.innerHTML = `<div class="wm-h"><b>국어 지도</b><span>${here ? '현재 위치: <em>' + MAPS[here.map].name + '</em> · ' : ''}탐험 ${seenTiles >= allTiles ? 100 : Math.min(99, Math.round(seenTiles / allTiles * 100))}%</span></div>
       <div class="wm-box"><div class="wm-in"></div><div class="wm-zoom"><button data-z="in" title="확대">＋</button><button data-z="out" title="축소">－</button><button data-z="fit" class="wide">전체</button><button data-z="me" class="wide">나</button></div></div>
       <div class="wm-f">방향키·끌기: 이동 · ＋/－·휠: 확대/축소 · A/B: 닫기 · 빈 곳은 아직 안 가 본 곳</div>`;
     const outer = el.querySelector('.wm-box'), box = el.querySelector('.wm-in');
