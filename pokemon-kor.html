@@ -3013,7 +3013,7 @@ const WORLD = {}, WPATHS = [];
 // 기념품 가게 → 아지트 계단 (조건부)
 API.pitaShop.m.events.push({ x: 1, y: 6, flag: null, cond: () => S.flags.lakeDone, fn: async () => { await warpTo('hide1', 1, 3, 'down'); } });
 const QUESTS = {
-  1: { need: () => S.party.some(m => m.sp === 'cat' || m.sp === 'cat2'), ask: ['팬클럽 회장: 나는 나옹의 열혈 팬이란다!', '나옹을 잡아서 보여 주면 좋은 걸 주지! (29번·30번 도로 풀숲)'], done: '오오, 나옹이다! 이 귀여운 ½ 무늬! 고맙다, 선물이야!', reward: [['sball', 5]], after: '나옹은 둥근 물건만 보면 지칠 때까지 장난을 친단다. 참 귀엽지?' },
+  1: { need: () => S.party.some(m => m.sp === 'cat' || m.sp === 'cat2'), ask: ['팬클럽 회장: 나는 나옹의 열혈 팬이란다!', '나옹을 잡아서 보여 주면 좋은 걸 주지! (29번·30번 도로 풀숲)'], done: '오오, 나옹이다! 이 귀여운 ½ 무늬! 고맙다, 선물이야!', reward: [['sball', 5]], after: '나옹은 레벨 28에 페르시온으로 진화한단다. 아주 우아하지!' },
   2: { need: () => Object.keys(S.caught).length >= 15, ask: ['포켓몬 이름 연구가: 이 세상의 포켓몬 이름은 사실 수학 용어에서 왔지. 국어 시간에도 꼭 기억해 둬!', '서로 다른 포켓몬을 15종 이상 잡아 오면 공부사탕을 1개 주마!'], done: '15종! 훌륭한 도감이야. 공부사탕 1개를 주마!', reward: [['candy', 1]], after: '도감을 더 채워 보렴. 전설의 포켓몬도 있다더구나.' },
   3: { need: () => Object.keys(S.caught).length >= 30, ask: ['도감 연구가: 서로 다른 포켓몬 30종! 그걸 모으면 정말 대단한 거야.', '해내면 마스터매스볼 같은 귀한 걸 줄지도?'], done: '30종이라니! 이걸 받으렴. 하이퍼매스볼 10개와 공부사탕 2개!', reward: [['hball', 10], ['candy', 2]], after: '도감을 완성하는 그날까지! 응원할게.' },
 };
@@ -3243,7 +3243,7 @@ function totalXP(n, g) {
 }
 const _evoFrom = {};
 function lineInfo(sp) { // 진화 계열의 뿌리와 단계
-  if (!_evoFrom.ok) { for (const k in SP) if (SP[k].evo) _evoFrom[SP[k].evo[1]] = k; _evoFrom.ok = 1; }
+  if (!_evoFrom.ok) { for (const k in SP) for (const e of evoForms(k)) _evoFrom[e] = k; _evoFrom.ok = 1; }
   let r = sp, d = 0; while (_evoFrom[r] && d < 5) { r = _evoFrom[r]; d++; }
   return { root: r, depth: d, evolves: !!SP[sp].evo };
 }
@@ -3747,7 +3747,7 @@ H.tutor = async () => {
   const i = await chooseList({ title: '누구의 기술을 떠올릴까?', sub: '진화 전 모습의 기술도 떠올릴 수 있어요', rows: S.party.map(m => monRow(m)) });
   if (i < 0) return say('기술 떠올리기 선생님: 언제든 다시 오렴.');
   const m = S.party[i]; movesOf(m);
-  const from = {}; for (const k in SP) if (SP[k].evo) from[SP[k].evo[1]] = k;
+  const from = {}; for (const k in SP) for (const e of evoForms(k)) from[e] = k;
   const chain = []; for (let s2 = m.sp, g = 0; s2 && g < 5; s2 = from[s2], g++) chain.push(s2);
   const cand = [];
   for (const s2 of chain) for (const l of SP[s2].learn) if (l.lv <= m.lvl && !m.moves.includes(l.name) && !cand.includes(l.name) && MOVES[l.name]) cand.push(l.name);
@@ -5665,8 +5665,12 @@ let EVO = null;
 async function checkEvolve() {
   for (const m of S.party) {
     if (!m.evoReady) continue; m.evoReady = false;
-    const ev = SP[m.sp].evo; if (!ev || m.lvl < ev[0]) continue;
-    const from = m.sp, before = monName(m);
+    let ev = SP[m.sp].evo; if (!ev || m.lvl < ev[0]) continue;
+    const from = m.sp, before = monName(m), forms = evoForms(m.sp);
+    if (forms.length > 1) { // 갈래 진화: 어떤 모습이 될지 고른다
+      const i = await chooseList({ title: `${before}의 진화`, sub: '어떤 모습으로 진화할까요?', cancel: false, rows: forms.map(f => `<img src="${icon(f)}" alt=""><span class="grow">${SP[f].name}<br><span class="sm">${spTypes(f).join(' · ')}${S.caught[f] ? ' · 도감에 있음' : ''}</span></span>`) });
+      ev = [ev[0], forms[Math.max(0, i)]];
+    }
     const prevScene = scene;
     scene = 'evo'; EVO = { from, to: ev[1], t0: performance.now(), done: false };
     await say(`……오잉!?\n${before}의 상태가……!`);
@@ -5674,7 +5678,7 @@ async function checkEvolve() {
     movesOf(m);
     const oldL = SP[m.sp].learn, newL = SP[ev[1]].learn;
     // 진화하면 같은 자리의 기술이 진화한 모습의 기술로 바뀐다
-    m.moves = m.moves.map(n => { const k = oldL.findIndex(l => l.name === n); const nn = k >= 0 && newL[k] && newL[k].lv <= m.lvl ? newL[k].name : n; if (nn !== n && m.pp && m.pp[n] != null) { m.pp[nn] = Math.min(MOVES[nn].pp, m.pp[n]); delete m.pp[n]; } return nn; }).filter((n, i, arr) => arr.indexOf(n) === i);
+    if (!SP[ev[1]].goldId) m.moves = m.moves.map(n => { const k = oldL.findIndex(l => l.name === n); const nn = k >= 0 && newL[k] && newL[k].lv <= m.lvl ? newL[k].name : n; if (nn !== n && m.pp && m.pp[n] != null) { m.pp[nn] = Math.min(MOVES[nn].pp, m.pp[n]); delete m.pp[n]; } return nn; }).filter((n, i, arr) => arr.indexOf(n) === i);
     m.sp = ev[1]; calcStats(m); EVO.done = true; SFX.badge();
     await say(`축하합니다! ${jo(before, '은는')}\n${jo(SP[ev[1]].name, '으로')} 진화했다!`);
     const first = !S.caught[ev[1]]; S.caught[ev[1]] = 1; S.seen[ev[1]] = 1;
@@ -5700,6 +5704,15 @@ const DEX_ORDER = (() => {
   for (const sp of Object.keys(SP)) { if (targets.has(sp) || LEGENDS.includes(sp) || out.includes(sp)) continue; let s2 = sp, g = 0; while (s2 && g++ < 4) { if (!out.includes(s2)) out.push(s2); s2 = SP[s2].evo && SP[s2].evo[1]; } }
   return out.concat(LEGENDS);
 })();
+// 빠져 있던 진화 채우기 (도감 번호·트레이너 팀은 그대로 두려고 지도와 도감 순서를 만든 뒤에 넣는다)
+// 돌·교환·친밀도로 진화하던 포켓몬도 레벨로 진화한다
+{
+  const LV = { '1>2': 16, '2>3': 32, '4>5': 16, '5>6': 36, '7>8': 16, '8>9': 36, '10>11': 7, '11>12': 10, '13>14': 7, '14>15': 10, '16>17': 18, '17>18': 36, '19>20': 20, '21>22': 20, '23>24': 22, '172>25': 15, '25>26': 30, '27>28': 22, '29>30': 16, '30>31': 32, '32>33': 16, '33>34': 32, '173>35': 15, '35>36': 30, '37>38': 30, '174>39': 15, '39>40': 30, '41>42': 22, '42>169': 36, '43>44': 21, '44>45': 32, '46>47': 24, '48>49': 31, '50>51': 26, '52>53': 28, '54>55': 33, '56>57': 28, '58>59': 32, '60>61': 25, '61>62': 36, '63>64': 16, '64>65': 36, '66>67': 28, '67>68': 36, '69>70': 21, '70>71': 32, '72>73': 30, '74>75': 25, '75>76': 36, '77>78': 40, '79>80': 37, '81>82': 30, '84>85': 31, '86>87': 34, '88>89': 38, '90>91': 32, '92>93': 25, '93>94': 36, '95>208': 36, '96>97': 26, '98>99': 28, '100>101': 30, '102>103': 32, '104>105': 28, '109>110': 35, '111>112': 42, '113>242': 36, '116>117': 32, '117>230': 45, '118>119': 33, '120>121': 32, '123>212': 36, '129>130': 20, '133>134': 25, '137>233': 30, '138>139': 40, '140>141': 40, '147>148': 30, '148>149': 55, '175>176': 20, '191>192': 25, '236>106': 20 };
+  const ALT = { 44: [182], 61: [186], 79: [199], 133: [135, 136, 196, 197], 236: [107, 237] };
+  for (const [k, lv] of Object.entries(LV)) { const [a, b] = k.split('>').map(n => G2_KEY_BY_ID[n]); if (SP[a] && SP[b] && !SP[a].evo) SP[a].evo = [lv, b]; }
+  for (const [a, bs] of Object.entries(ALT)) SP[G2_KEY_BY_ID[a]].evoAlt = bs.map(n => G2_KEY_BY_ID[n]);
+}
+const evoForms = sp => SP[sp].evo ? [SP[sp].evo[1], ...(SP[sp].evoAlt || [])] : [];
 const dexNo = sp => String(DEX_ORDER.indexOf(sp) + 1).padStart(3, '0');
 function overlay(html, cls) {
   return new Promise(res => {
@@ -6201,6 +6214,7 @@ function worldMap() {
   });
 }
 function startWorld() {
+  for (const m of [...(S.party || []), ...(S.box || [])]) if (m && SP[m.sp] && m.lvl < 100 && m.xp >= need(m.lvl, m)) m.xp = need(m.lvl, m) - 1; // 성장 유형이 바뀐 포켓몬의 경험치 보정
   if (!S.keys.map && (S.flags.rival1 || S.badges.some(Boolean))) S.keys.map = 1; // 예전 저장: 지도 지급
   CUR = null; loadMap(S.map || 'home', S.x, S.y, S.dir || 'down');
   hideTb(); scene = 'world';
