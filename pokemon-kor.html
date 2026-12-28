@@ -7878,7 +7878,8 @@ function qPick() {
   return L.length ? pick(L) : null;
 }
 const MYTH = [151, 251]; // 보상으로만 얻는 포켓몬
-const dexGoal = () => { const L = DEX_ORDER.filter(sp => !MYTH.some(n => g2sp(n) === sp)); return [L.filter(sp => S.caught[sp]).length, L.length]; };
+const MEW_GOAL = 200; // 뮤를 받는 데 필요한 도감 종 수 (혼자 모을 수 있는 최대 229종, 교환까지 249종)
+const dexGoal = () => { const L = DEX_ORDER.filter(sp => !MYTH.some(n => g2sp(n) === sp)); return [L.filter(sp => S.caught[sp]).length, MEW_GOAL]; };
 async function giveMyth(id, lv, flag) {
   const sp = g2sp(id), m = mkMon(sp, lv, true), box = S.party.length >= 6; movesOf(m); (box ? S.box : S.party).push(m);
   const first = !S.caught[sp]; S.caught[sp] = 1; S.seen[sp] = 1; S.flags[flag] = 1; SFX.badge(); save();
@@ -7891,14 +7892,14 @@ H.prof = async e => {
     for (const sub of SUBJECTS) { const [n, all] = qCount(sub.id), fl = 'myth_' + sub.id; if (sub.reward && all && n >= all && !S.flags[fl]) {
       await sayAll([`공박사: 이럴 수가! ${sub.name} 문제 ${all}개를 하나도 빠짐없이 맞혔구나!`, '공박사: 배움이 가득 찬 사람 곁에는 시간을 건너온 포켓몬이\n찾아온다는 전설이 있단다. 저기를 보렴!']); return giveMyth(sub.reward.id, sub.reward.lv, fl); } }
     const [c, goal] = dexGoal(); if (c >= goal && !S.flags.myth_dex) {
-      await sayAll([`공박사: 도감 ${goal}종을 모두 채웠다고? 평생의 꿈을 네가 이루어 주었구나!`, '공박사: 그런데… 아까부터 네 뒤를 졸졸 따라다니는 저 포켓몬은 누구지?']); return giveMyth(151, 50, 'myth_dex'); }
+      await sayAll([`공박사: 도감을 ${c}종이나 채웠다고? 이렇게 부지런한 트레이너는 처음이구나!`, '공박사: 그런데… 아까부터 네 뒤를 졸졸 따라다니는 저 포켓몬은 누구지?']); return giveMyth(151, 50, 'myth_dex'); }
   }
   return profTalk(e);
 };
 // 성적표에 보여 줄 줄
 const mythRows = () => SUBJECTS.map(s => { const [n, all] = qCount(s.id); return [`${s.name} 문제 모으기`, n, all, S.flags['myth_' + s.id] ? '보상을 받았어요!' : '한 번이라도 맞힌 문제 수. 다 모으면 공박사님께!']; })
-  .concat([['도감 채우기', ...dexGoal(), S.flags.myth_dex ? '보상을 받았어요!' : '환상의 포켓몬을 뺀 종 수. 다 모으면 공박사님께!']])
-  .map(([t, n, all, d]) => `<span class="grow">${t}<br><span class="sm">${d}</span></span><span class="hpb" style="width:26%"><span class="bar"><i style="width:${n / all * 100}%"></i></span></span><span style="width:18%;text-align:right">${n}/${all}</span>`);
+  .concat([['도감 채우기', ...dexGoal(), S.flags.myth_dex ? '보상을 받았어요!' : '200종을 모으면 공박사님께!']])
+  .map(([t, n, all, d]) => `<span class="grow">${t}<br><span class="sm">${d}</span></span><span class="hpb" style="width:26%"><span class="bar"><i style="width:${Math.min(100, n / all * 100)}%"></i></span></span><span style="width:18%;text-align:right">${n}/${all}</span>`);
 // ---------- 타이틀 & 엔딩 ----------
 function drawTitle(now) {
   const bands = ['#5a8ae0', '#6a9ae6', '#7aaaea', '#8abaee', '#9ac8f2', '#b0d6f6'];
