@@ -3070,7 +3070,7 @@ const KGYMS = [
   { label: '블루시티', col: '#2e8ac8', floor: '#dcecf4', name: '여울', badge: '물결배지', unit: 0, team: [[119, 52], [131, 53], [134, 53], [121, 55]].map(([id, lv]) => [g2sp(id), lv]), reward: [['candy', 2], ['revive', 3]],
     intro: ['블루시티 체육관 관장 여울이야. 여울은 물살이 빠른 곳을 이르는 우리말이지!', '물이 맑은지 흐린지 들여다보듯, 글과 자료도 따져 보고 읽어야 해.', '수문 세 개를 다 열었다니 눈이 꽤 맑은걸? 그럼 물살은 어떨까!'],
     win: '와, 빠른 물살에도 휩쓸리지 않네! 근거를 따지는 네 눈, 진짜야.',
-    after: '여기서 더 가는 길은 아직 물이 불어서 막혀 있어. 물이 빠지면 관동의 다른 마을로도 갈 수 있을 거야!',
+    after: '노랑시티 서쪽 문지기에게 물결배지를 보여 줘. 7번 도로를 지나면 꽃의 도시, 무지개시티야!',
     tr: [kT('샘물', 't2', [[118, 50], [120, 50]], '출처부터 확인! 물도 어디서 솟았는지가 중요하거든.', '내 샘이 말랐어…'), kT('파랑', 't4', [[73, 51]], '파랑은 색깔 이름이기도 하고, 물결이라는 뜻이기도 해!', '파랑이 새파랗게 질렸다…'), kT('나루', 't1', [[99, 50], [195, 51]], '근거가 주장을 떠받치는지 봐. 배도 물이 떠받쳐야 뜨지!', '꼬르륵… 가라앉았다.')] },
 ];
 // 글쓰기 과정 차단기: 바른 순서로 올려야 관장 앞의 전기 울타리가 꺼진다
@@ -3208,7 +3208,7 @@ routeGen('kroute5', { name: '5번 도로', theme: 'plain', unit: 0, w: 26, h: 34
   kTr('엘리트 트레이너', '한별', 't3', [[59, 50], [53, 49]], '계획, 점검, 조정! 읽기도 승부도 그게 전부야.', '내 계획을 조정해야겠어.'),
   kTr('독서 마니아', '가온', 't2', [[196, 49], [44, 48]], '모르는 낱말이 나오면 앞뒤를 다시 읽어 봐!', '이 장면은 밑줄 쳐 둬야겠다.'),
   kTr('퀴즈왕', '번뜩', 't3', [[137, 50]], '문제! 지금 이길 사람은 누구일까?', '정답은… 너였구나.')] });
-routeGen('kroute11', { name: '11번 도로', theme: 'lake', unit: 0, w: 44, h: 20, cx: 2, pond: 1, ends: [['W', 8], ['E', 8]], trainers: 4, seed: 1113, items: [['hpotion', 2], ['hball', 3], ['fullheal', 2]], hidden: [['revive', 1]], signText: '11번 도로\n서쪽: 갈색시티', lv: [40, 44], wild: [g2sp(20)], secretItem: [['candy', 1], ['hball', 2]], tlist: [
+routeGen('kroute11', { name: '11번 도로', theme: 'lake', unit: 0, w: 44, h: 20, cx: 2, pond: 1, ends: [['W', 8], ['E', 8]], trainers: 4, seed: 1113, items: [['hpotion', 2], ['hball', 3], ['fullheal', 2]], hidden: [['revive', 1]], signText: '11번 도로\n서쪽: 갈색시티 / 동쪽: 12번 도로', lv: [40, 44], wild: [g2sp(20)], secretItem: [['candy', 1], ['hball', 2]], tlist: [
   kTr('낚시꾼', '미늘', 'swim', [[116, 45], [99, 45]], '쏘드라는 교환을 해야 진짜 모습을 다 볼 수 있다지!', '낚싯줄이 끊어졌다…'),
   kTr('캠핑 소녀', '모닥', 't2', [[58, 45], [20, 45]], '모닥불 앞에서는 누구나 이야기꾼이 되지!', '불씨가 꺼졌어…'),
   kTr('맞춤법 달인', '바름', 't3', [[97, 46]], '"안 돼"는 띄어 쓰고 "되"가 아니라 "돼"! 알지?', '이러면 안 되는데… 이렇게 지면 안 돼!'),
@@ -3260,9 +3260,128 @@ MAPS.kverm.water = { list: [72, 98, 116].map(g2sp), lv: [38, 42] };
   a.hide(3, 20, 'hball', 3);
   addKanto('kceru', '블루시티');
 }
+// ================== 관동 2단계 앞부분: 무지개시티, 보라타운, 7·8·12번 도로, 잠만보 ==================
+KEYS.kflute = { name: '새벽피리', desc: '맑은 소리로 깊이 잠든 포켓몬을 깨운다. (보라타운 이야기 할머니에게 받음)' };
+
+// 덩굴 울타리: 능동 표현을 피동 표현으로 바르게 바꾸면 덩굴이 풀린다 (a: 바른 답, 화면에서는 섞인다)
+const KVINE = [
+  { say: '고양이가 쥐를 잡았다.\n→ 쥐가 고양이에게 (      ).', a: '잡혔다', x: ['잡았다', '잡혀졌다'], why: "'잡다'에 피동 접미사 '-히-'가 붙어 '잡히다'가 된다." },
+  { say: '바람이 문을 열었다.\n→ 문이 바람에 (      ).', a: '열렸다', x: ['열었다', '열려졌다'], why: "'열다'에 피동 접미사 '-리-'가 붙어 '열리다'가 된다." },
+  { say: '덩굴이 길을 막았다.\n→ 길이 덩굴에 (      ).', a: '막혔다', x: ['막았다', '막혀졌다'], why: "'막다'에 피동 접미사 '-히-'가 붙어 '막히다'가 된다." },
+];
+// 보라타운 세 사람의 말 → 간접 인용으로 할머니께 전하기
+const KQUOTE = [
+  { who: '종지기', direct: '오늘 밤에는 별이 많이 뜬다.', a: '종지기가 오늘 밤에는 별이 많이 뜬다고 말했어요.', x: ['종지기가 오늘 밤에는 별이 많이 뜬다라고 말했어요.', '종지기가 오늘 밤에는 별이 많이 뜨냐고 물었어요.'], why: "평서문은 '-다고'로 옮긴다. '라고'는 직접 인용에 쓴다." },
+  { who: '꼬마', direct: '할머니 이야기는 언제 시작해요?', a: '꼬마가 할머니 이야기는 언제 시작하냐고 물었어요.', x: ['꼬마가 할머니 이야기는 언제 시작한다고 말했어요.', '꼬마가 할머니 이야기는 언제 시작하자고 말했어요.'], why: "묻는 말은 '-냐고'로 옮긴다." },
+  { who: '화가', direct: '우리 같이 언덕을 그리자.', a: '화가가 같이 언덕을 그리자고 말했어요.', x: ['화가가 같이 언덕을 그리라고 말했어요.', '화가가 같이 언덕을 그리냐고 물었어요.'], why: "함께 하자는 말은 '-자고'로 옮긴다." },
+];
+
+KGYMS.push({ label: '무지개시티', col: '#4a9a4a', floor: '#e2f0da', name: '새순', badge: '새싹배지', unit: 0, team: [[114, 55], [189, 56], [182, 56], [45, 58]].map(([id, lv]) => [g2sp(id), lv]), reward: [['candy', 2], ['hball', 5]],
+  intro: ['어서 와요. 무지개시티 체육관 관장, 새순이에요.', '꽃은 스스로 피기도 하지만, 꺾이기도 하고 밟히기도 하지요.\n피동 표현은 그렇게 "당한 쪽"을 앞세우는 말이랍니다.', '덩굴 세 개를 모두 풀었군요. 그 섬세한 눈으로 나와 겨뤄 봐요!'],
+  win: '내가 졌네요. 아니, 당신에게 꺾였다고 해야 더 어울릴까요?',
+  after: '노랑시티 동쪽 문지기에게 새싹배지를 보여 주세요. 8번 도로 끝의 보라타운에는\n깊은 잠도 깨우는 피리를 아는 할머니가 계신답니다.',
+  tr: [kT('잎새', 't2', [[70, 53], [44, 53]], '"잡혀졌다"는 피동이 두 번 겹친 말! 한 번이면 충분해.', '내 잎이 다 떨어졌어…'), kT('줄기', 't4', [[114, 54]], '덩굴이 막았을까, 길이 막혔을까? 무엇을 앞세울지 정해 봐!', '줄기차게 버텼는데!'), kT('씨앗', 'kid', [[102, 53], [188, 54]], '작은 씨앗이라고 얕보지 마!', '다음에 더 크게 자라서 올게.')] });
+GYM_MAP.K3 = `wwwwwwwwwwwwwwww
+wwwwwwwwwwwwwwww
+wpffffffZfffffpw
+wffffffffffffffw
+wffffffffffffffw
+wpppppppffpppppw
+wffffffffffffffw
+wffffCfffffffffw
+wffffffffffffffw
+wppppppppppffppw
+wffffffffffffffw
+wfffffffBffffffw
+wffffffffffffffw
+wppffppppppppppw
+wffffffffffffffw
+wffffffffffAfffw
+wffffffffffffffw
+wpffffffffffffpw
+wwwwwwwMMwwwwwww`;
+{
+  const a = gymRoom('K3', KGYMS[3]), L = a.m.ents.find(e => e.kind === 'leader');
+  a.m.region = 'kanto'; a.m.gym = undefined; L.kind = 'kleader'; L.n = 3;
+  [[3, 13], [11, 9], [8, 5]].forEach(([x, y], k) => [0, 1].forEach(d => a.ent({ id: `kvine${k}${d}`, kind: 'kvine', k, x: x + d, y })));
+}
+
+// ---------- 도로 ----------
+routeGen('kroute7', { name: '7번 도로', theme: 'plain', unit: 0, w: 56, h: 20, cx: 2, ends: [['E', 9], ['W', 9]], trainers: 4, seed: 707, items: [['hpotion', 2], ['fullheal', 2], ['hball', 3]], hidden: [['ether', 1]], signText: '7번 도로\n서쪽: 무지개시티 / 동쪽: 노랑시티', lv: [47, 50], wild: [g2sp(44)], secretItem: [['candy', 1], ['revive', 2]], tlist: [
+  kTr('꽃집 소녀', '봉오리', 't2', [[44, 51], [188, 51]], '꽃이 핀다, 꽃이 꺾인다. 누가 했는지 숨은 말은 어느 쪽일까?', '내가 꺾였네…'),
+  kTr('소방관', '불새', 't4', [[58, 52], [37, 51]], '불을 껐다! 불이 꺼졌다! 둘 다 반가운 소식이지.', '내 불꽃이 꺼졌다…'),
+  kTr('웹툰 작가', '컷선', 't1', [[137, 52]], '그림과 글이 만나면 뜻이 두 배로 살아나!', '이번 화는 여기까지…'),
+  kTr('조련사', '고삐', 't3', [[77, 52], [128, 52]], '말이 달린다! 입에서 나오는 말 말고, 네 발로 뛰는 말!', '말문이 막혔어.')] });
+routeGen('kroute8', { name: '8번 도로', theme: 'plain', unit: 0, w: 56, h: 20, cx: 2, ends: [['W', 9], ['E', 9]], trainers: 4, seed: 808, items: [['hpotion', 2], ['revive', 1], ['hball', 3]], hidden: [['fullheal', 1]], signText: '8번 도로\n동쪽: 보라타운 / 서쪽: 노랑시티', lv: [48, 52], wild: [g2sp(20)], secretItem: [['candy', 1], ['ether', 2]], tlist: [
+  kTr('인터뷰 기자', '받아쓰', 't1', [[53, 52], [20, 52]], '네가 "이긴다"고 말했다고 쓸까, "질 것 같다"고 말했다고 쓸까?', '"내가 졌다."라고 써야겠군.'),
+  kTr('담력왕', '오싹', 't4', [[93, 53]], '고우스트는 친구와 교환하면 더 무서워진대!', '으악, 네가 더 무서워!'),
+  kTr('수집가', '뼈대', 'elder', [[104, 52], [105, 53]], '글에도 뼈대가 있지. 그걸 개요라고 한다네!', '뼈저린 패배로군.'),
+  kTr('달리기 선수', '두발', 't3', [[84, 52], [85, 53]], '두 머리가 하나보다 낫다! 협력이 중요하다는 말이지.', '두 손 두 발 다 들었어.')] });
+routeGen('kroute12', { name: '12번 도로', theme: 'lake', unit: 0, w: 28, h: 50, cx: 2, pond: 1, ends: [['N', 13], ['W', 42], ['S', 13]], trainers: 5, seed: 1212, items: [['hpotion', 3], ['revive', 2], ['hball', 5]], hidden: [['candy', 1], ['ether', 1]], signText: '12번 도로\n북쪽: 보라타운 / 서쪽: 11번 도로', lv: [50, 53], wild: [g2sp(48)], secretItem: [['candy', 2], ['revive', 2]], tlist: [
+  kTr('낚시꾼', '찌', 'swim', [[61, 53], [119, 53]], '슈륙챙이도 교환을 하면 다르게 자란다더군!', '찌가 가라앉았다…'),
+  kTr('물놀이 소년', '첨벙', 'kid', [[54, 53], [55, 54]], '"물에 빠졌다"는 피동일까? 헷갈리면 사전을 찾아봐!', '첨벙! 졌다!'),
+  kTr('조류 관찰가', '깃털', 't4', [[83, 53], [22, 54]], '관찰한 것은 바로 적어 둬야 해. 기억은 날아가거든.', '내 기록에 1패가 적혔다…'),
+  kTr('시인', '운율', 't1', [[49, 54]], '강물은 흐르고, 승부는 오르고!', '내 시는 슬프게 끝나는구나.'),
+  kTr('엘리트 트레이너', '누리', 't2', [[80, 54], [131, 54]], '여기까지 온 걸 보니 그 잠꾸러기를 만났겠네?', '잠이 확 깨는 승부였어!')] });
+// 야생: 고우스트·슈륙챙이도 통신 진화 포켓몬이다
+setG2Encounter('kroute7', [43, 44, 58, 37, 77, 188], null, [47, 50]);
+setG2Encounter('kroute8', [20, 93, 104, 84, 37, 96], null, [48, 52]);
+setG2Encounter('kroute12', [48, 49, 44, 83, 188], [61, 54, 79, 90], [50, 53]);
+
+// ---------- 무지개시티 ----------
+{
+  const show = house('krainShow', '복합양식 전시관', [
+    { id: 'kcurator', kind: 'kcurator', x: 6, y: 5, dir: 'left', pal: 'prof' },
+    { id: 'kcur2', kind: 'npc', x: 2, y: 5, dir: 'right', pal: 't2', lines: ['관람객: 글만 읽을 때보다 사진과 도표가 같이 있으니 훨씬 잘 이해돼요.', '관람객: 하지만 그림이 많다고 다 좋은 건 아니죠.\n내용에 어울려야 진짜 복합양식 자료랍니다!'] }]);
+  const home = house('krainHome', '꽃차 가게', [
+    { id: 'krh1', kind: 'npc', x: 6, y: 5, dir: 'left', pal: 'mom', lines: ['주인: 이 차는 말린 꽃으로 우려낸 거예요. 향기가 마음에 스며들죠?', '주인: 11번 도로 끝에서 자는 포켓몬 이야기 들었어요?\n코 고는 소리가 여기까지 들릴 정도래요!'] }]);
+  const a = townGen('krain', { name: '무지개시티', theme: 'town', unit: 0, w: 26, h: 24, cx: 13, cy: 10, exits: ['E'], pond: 1, deco: 10, blds: [
+    { x: 4, y: 2, w: 6, roof: 'G', d: 3, to: 'gymK3', emblem: '풀' }, { x: 17, y: 2, w: 4, roof: 'C', d: 2, to: 'center', ret: 1 },
+    { x: 3, y: 13, w: 4, roof: 'M', d: 2, to: 'mart', ret: 1, arrive: [4, 6] }, { x: 17, y: 13, w: 5, roof: 'B', d: 2, to: 'krainShow', emblem: '그' }, { x: 8, y: 13, w: 4, roof: 'H', d: 1, to: 'krainHome', emblem: '차' }] });
+  show.m.region = home.m.region = 'kanto';
+  a.sign(11, 9, '무지개시티\n일곱 빛깔 꽃이 피는 관동의 정원'); a.sign(3, 7, '무지개시티 체육관\n관장: 새순\n"꺾이지 않는 마음으로 피어나라!"');
+  a.ent({ id: 'krW', kind: 'npc', x: 2, y: 10, dir: 'right', pal: 'guard', lines: ['경비원: 서쪽 내리막길은 아직 공사 중이라 지나갈 수 없어.'] });
+  a.ent({ id: 'kr1', kind: 'npc', x: 8, y: 10, dir: 'down', pal: 'kid', wander: 1, lines: ['꼬마: 체육관 덩굴은 가위로 안 잘려! 문장을 바르게 바꿔야 스르르 풀린대.'] });
+  a.ent({ id: 'kr2', kind: 'npc', x: 18, y: 10, dir: 'down', pal: 't3', wander: 1, lines: ['청년: "창문이 깨졌어요."라고 하면 누가 깼는지는 안 나오지?', '청년: 피동 표현을 만나면, 누가 했는지 한 번 더 물어보는 게 좋아.'] });
+  a.hide(3, 20, 'candy', 1);
+  addKanto('krain', '무지개시티');
+}
+// ---------- 보라타운 ----------
+{
+  const hall = house('kviolHall', '이야기 쉼터', [
+    { id: 'kgran', kind: 'kgran', x: 6, y: 5, dir: 'left', pal: 'elder' },
+    { id: 'kvh2', kind: 'npc', x: 2, y: 5, dir: 'right', pal: 't2', lines: ['손녀: 할머니는 귀가 어두우셔서 마을 사람들 말을 전해 드려야 해요.', '손녀: 들은 말을 큰따옴표 없이 옮기는 걸 간접 인용이라고 한대요!'] }]);
+  const home = house('kviolHome', '보라타운 민가', [
+    { id: 'kvm1', kind: 'npc', x: 6, y: 5, dir: 'left', pal: 'mom', lines: ['엄마: 이 마을은 떠난 포켓몬과의 추억을 이야기로 남기는 곳이란다.', '엄마: 이야기로 남겨진 추억은 쉽게 잊히지 않거든.'] }]);
+  const a = townGen('kviol', { name: '보라타운', theme: 'town', unit: 0, w: 26, h: 24, cx: 13, cy: 10, exits: ['W', 'S'], pond: 0, deco: 7, blds: [
+    { x: 4, y: 2, w: 5, roof: 'B', d: 2, to: 'kviolHall', emblem: '옛' }, { x: 17, y: 2, w: 4, roof: 'C', d: 2, to: 'center', ret: 1 },
+    { x: 4, y: 13, w: 4, roof: 'M', d: 2, to: 'mart', ret: 1, arrive: [4, 6] }, { x: 17, y: 13, w: 4, roof: 'H', d: 1, to: 'kviolHome' }] });
+  hall.m.region = home.m.region = 'kanto';
+  a.sign(11, 9, '보라타운\n이야기가 저녁노을처럼 물드는 마을');
+  a.ent({ id: 'kviN', kind: 'npc', x: 13, y: 1, dir: 'down', pal: 'guard', lines: ['경비원: 북쪽 길 너머 발전소에 문제가 생겼대. 지금은 지나갈 수 없어.'] });
+  a.ent({ id: 'kq0', kind: 'kquote', k: 0, x: 8, y: 10, dir: 'down', pal: 't4' });
+  a.ent({ id: 'kq1', kind: 'kquote', k: 1, x: 19, y: 9, dir: 'down', pal: 'kid' });
+  a.ent({ id: 'kq2', kind: 'kquote', k: 2, x: 14, y: 20, dir: 'left', pal: 't1' });
+  a.hide(22, 20, 'revive', 2);
+  addKanto('kviol', '보라타운');
+}
+// ---------- 잠만보: 이기면 길가로 비켜 앉고, 잡으면 사라진다 ----------
+API.kroute11.ent({ id: 'ksnor', kind: 'ksnor', x: 41, y: 8, cx: 41, cy: 8, ox: 40, oy: 12, open: () => !!S.flags.ksnorUp });
+API.kroute12.ent({ id: 'k12S', kind: 'npc', x: 13, y: 48, dir: 'up', pal: 'guard', lines: ['경비원: 남쪽 바닷길은 파도가 높아서 아직 지나갈 수 없어.'] });
+// ---------- 노랑시티 동·서 문 열기 ----------
+exitAt(API.ksaff, 'W', 10); exitAt(API.ksaff, 'E', 10);
+for (const [id, oy, n, closed, opened] of [
+  ['ksW', 9, 2, '경비원: 서쪽 7번 도로는 강한 트레이너가 많아.\n블루시티 체육관의 물결배지가 있어야 지나갈 수 있어!', '경비원: 물결배지 확인! 서쪽 7번 도로로 가면 무지개시티야.'],
+  ['ksE', 9, 3, '경비원: 동쪽 8번 도로는 밤이면 으스스하단다.\n무지개시티 체육관의 새싹배지가 있어야 지나갈 수 있어!', '경비원: 새싹배지구나! 동쪽 8번 도로로 가면 보라타운이야.']]) {
+  const e = MAPS.ksaff.ents.find(t => t.id === id); delete e.lines;
+  Object.assign(e, { kind: 'gate', cx: e.x, cy: e.y, ox: e.x, oy, open: () => kBadges()[n], closed, opened }); API.ksaff.set(e.x, oy, '.');
+}
+link('ksaff', 'W', 'kroute7', 'E'); link('kroute7', 'W', 'krain', 'E'); link('ksaff', 'E', 'kroute8', 'W'); link('kroute8', 'E', 'kviol', 'W'); link('kviol', 'S', 'kroute12', 'N'); link('kroute12', 'W', 'kroute11', 'E');
+
+PEOPLE.LK3 = { name: '새순', sex: 'f', skin: '#f4d0b0', hair: { style: 'long', col: '#2e5a3a' }, eye: { style: 'calm', col: '#3a6a2a' }, mouth: 'smile', robe: '#6ab86a', sash: '#f0a0c0', bottom: '#3a7a4a', shoe: '#7a4a2a', pose: 'cross', emblem: '芽', ribbon: '#f07aa8' };
+BADGE_ART[11] = K => { K.E('#2a5a2a', 10, 10, 9, 9); K.E('#f6efc8', 10, 10, 7.4, 7.4); K.S('#3a8a3a', 1.8, 'M10 16 L10 9'); K.F('#2f8a3a', 'M10 10.4 Q3.6 10.4 3.8 4.8 Q10 4.8 10 10.4 Z'); K.F('#62c04a', 'M10 10.4 Q16.4 10.4 16.2 4.8 Q10 4.8 10 10.4 Z'); K.S('#8a5a2a', 1.6, 'M5.6 16 L14.4 16'); };
 // ---------- 관동 연결과 지도 배치 ----------
 link('kverm', 'N', 'kroute6', 'S'); link('kroute6', 'N', 'ksaff', 'S'); link('ksaff', 'N', 'kroute5', 'S'); link('kroute5', 'N', 'kceru', 'S'); link('kverm', 'E', 'kroute11', 'W');
-API.kroute11.ent({ id: 'k11E', kind: 'npc', x: 42, y: 8, dir: 'left', pal: 'guard', lines: ['경비원: 이 앞은 다리를 고치는 중이라 지나갈 수 없어.', '경비원: 들리는 소문으로는, 더 가면 길 한복판에서 누가 쿨쿨 잔다던데?'] });
 // 도로는 앞마을 출구와 반듯하게 이어지는 자리에 놓는다: placeRoad(도로, 도로 쪽 출구, 마을, 마을 쪽 출구, 간격)
 const K_DV = { N: [0, -1], S: [0, 1], E: [1, 0], W: [-1, 0] };
 function placeRoad(id, side, town, tSide, gap) {
@@ -3271,6 +3390,7 @@ function placeRoad(id, side, town, tSide, gap) {
   WORLD[id] = { x: W.x + t[0] + dx * gap - e[0], y: W.y + t[1] + dy * gap - e[1], w: m.w, h: m.h };
 }
 placeRoad('kroute6', 'S', 'kverm', 'N', 6); placeRoad('kroute5', 'S', 'ksaff', 'N', 5); placeRoad('kroute11', 'W', 'kverm', 'E', 5);
+placeRoad('kroute7', 'E', 'ksaff', 'W', 8); placeRoad('kroute8', 'W', 'ksaff', 'E', 8); placeRoad('kroute12', 'N', 'kviol', 'S', 5);
 for (const [a, as, b, bs] of LINKS) { // 지도에 그릴 '마을 사이 길' (관동끼리)
   if (regionOf(a) !== 'kanto') continue;
   const ea = MAPS[a].exits[as], eb = MAPS[b].exits[bs], A = [WORLD[a].x + ea[0], WORLD[a].y + ea[1]], C = [WORLD[b].x + eb[0], WORLD[b].y + eb[1]];
@@ -3786,6 +3906,8 @@ function entVisible(e) {
     case 'qdoor': return !S.flags['qd:' + e.id];
     case 'kbar': return !S.flags.kgym0;
     case 'kwater': return !S.flags['kval' + e.k];
+    case 'kvine': return !S.flags['kvine' + e.k];
+    case 'ksnor': return !S.flags.ksnorGet;
     case 'faketree': return !S.flags.faketree;
     case 'legend': return !S.flags[e.flag] && (e.sp !== 'dragon' || S.keys.gfeather) && (!e.need || e.need());
     case 'friday': return isFriday() && !S.flags.turtle;
@@ -4822,6 +4944,8 @@ function drawWorld(now) {
     if (e.kind === 'kbar') { drawKBar(sx, sy, now); continue; }
     if (e.kind === 'kvalve') { drawKValve(sx, sy, e); continue; }
     if (e.kind === 'kwater') { drawKWater(sx, sy, now); continue; }
+    if (e.kind === 'kvine') { drawKVine(sx, sy); continue; }
+    if (e.kind === 'ksnor') { drawKSnor(sx, sy, now); continue; }
     const bigSp = { faketree: 'tree', legend: e.sp, friday: 'turtle', redfish: 'fishr', beasts: e.sp || 'beastO', sick: 'sheep2' }[e.kind];
     if (bigSp) { const k = e.kind === 'faketree' ? 22 : 30; drawMon(bigSp, 'front', sx + 8 - k / 2, sy + 14 - k + (e.kind === 'faketree' ? Math.round(Math.sin(now / 150)) : Math.sin(now / 400) * 2), k); continue; }
     ctx.fillStyle = '#0003'; ctx.fillRect(sx + 3, sy + 13, 10, 2);
@@ -6577,6 +6701,82 @@ function drawKWater(sx, sy, now) {
 }
 const kGymCol = () => { const d = Object.values(CUR.warps).find(w => /^gymK\d$/.test(w.to)); return KGYMS[d ? +d.to.slice(4) : 0].col; };
 
+// ================== 관동 2단계 앞부분: 이야기·행동 ==================
+PALS.LK3 = { h: '#2e5a3a', a: '#2e5a3a', c: '#6ab86a', p: '#3a7a4a' };
+const kPick = async (title, sub, q) => { // 바른 답을 골랐는지: true / false / null(그만두기)
+  const opt = shuffle([q.a, ...q.x]);
+  const i = await chooseList({ title, sub, rows: opt.map(t => `<span class="grow" style="padding-left:1.1em">${t}</span>`), foot: 'A: 고르기 · B: 그만두기' });
+  return i < 0 ? null : opt[i] === q.a;
+};
+H.kvine = async e => {
+  const q = KVINE[e.k];
+  await say('굵은 덩굴이 길을 막고 있다. 잎에 문장이 적혀 있다.\n"피동 표현으로 바르게 바꾸면 풀리리라."');
+  await say(q.say);
+  const ok = await kPick('빈칸에 알맞은 말은?', q.say.split('→')[1].trim(), q);
+  if (ok === null) return;
+  if (!ok) { SFX.no(); return say("덩굴이 더 단단히 엉켰다!\n(당한 쪽이 주어인지, 피동이 두 번 겹치지 않았는지 살펴보자.)"); }
+  S.flags['kvine' + e.k] = 1; SFX.lvl(); await say(`스르륵… 덩굴이 풀렸다!\n${q.why}`);
+};
+H.kcurator = async () => {
+  if (S.flags.kShow) return say('전시관장: 덕분에 안내판이 완성됐어요. 천천히 둘러보세요!');
+  await say('전시관장: 새 전시의 안내판을 점검하는 중이에요.\n세 문제를 잇달아 맞혀 주면 선물을 드릴게요. 도와줄래요?', { wait: false });
+  if (!await yesno()) return say('전시관장: 마음이 바뀌면 말해 주세요.');
+  for (let i = 1; i <= 3; i++) { const r = await quiz(0, { title: `전시관 점검 ${i}/3` }); if (!r.ok) return say('전시관장: 아쉬워요! 해설을 읽고 다시 도와주세요.'); }
+  S.flags.kShow = 1; await say('전시관장: 완벽해요! 약속한 선물이에요.'); return giveItem('candy', 2);
+};
+H.kquote = async e => {
+  const q = KQUOTE[e.k];
+  await say(`${q.who}: "${q.direct}"`);
+  if (S.keys.kflute) return;
+  if (!S.flags.kGran) return say(`(${q.who}의 말을 누군가에게 전할 일이 있을까?)`);
+  if (!S.flags['kq' + e.k]) { S.flags['kq' + e.k] = 1; SFX.lvl(); }
+  const n = [0, 1, 2].filter(k => S.flags['kq' + k]).length;
+  return say(`${q.who}의 말을 수첩에 적었다. (${n}/3)${n === 3 ? '\n이야기 쉼터의 할머니께 전해 드리자!' : ''}`);
+};
+H.kgran = async () => {
+  if (S.keys.kflute) return sayAll(S.flags.ksnorUp || S.flags.ksnorGet ? ['이야기 할머니: 그 잠꾸러기가 드디어 일어났다지? 좋은 이야깃거리가 생겼구나!'] : ['이야기 할머니: 새벽피리는 11번 도로 동쪽 끝에서 불어 보렴.\n갈색시티에서 동쪽으로 쭉 가면 된단다.']);
+  if (!S.flags.kGran) {
+    S.flags.kGran = 1;
+    return sayAll(['이야기 할머니: 길 한복판에서 자는 포켓몬을 깨우고 싶다고?\n그럼 내 새벽피리가 필요하겠구나.', '이야기 할머니: 그 전에 부탁이 있단다. 귀가 어두워 마을 사람들 말을 통 못 들었어.\n종지기, 꼬마, 화가가 뭐라고 하는지 듣고 와 주렴.']);
+  }
+  const left = [0, 1, 2].filter(k => !S.flags['kq' + k]);
+  if (left.length) return say(`이야기 할머니: 아직 ${left.map(k => KQUOTE[k].who).join(', ')}의 말을 못 들었구나.\n마을을 한 바퀴 돌아보렴.`);
+  await say('이야기 할머니: 다 듣고 왔구나!\n큰따옴표 없이, 네 말로 자연스럽게 옮겨 주렴.');
+  for (const q of KQUOTE) {
+    const ok = await kPick(`${q.who}의 말 전하기`, `"${q.direct}"`, q);
+    if (ok === null) return say('이야기 할머니: 천천히 생각하고 다시 오렴.');
+    if (!ok) { SFX.no(); return say(`이야기 할머니: 응? 말이 조금 이상하구나.\n(${q.why})`); }
+    SFX.lvl(); await say(`이야기 할머니: 그랬구나!\n(${q.why})`);
+  }
+  await say('이야기 할머니: 마을 사람들 마음이 고스란히 전해졌어. 약속한 피리란다.');
+  return giveKey('kflute', '11번 도로 동쪽 끝에서 불어 보자!');
+};
+H.ksnor = async () => {
+  const sp = g2sp(143), nm = SP[sp].name;
+  if (!S.keys.kflute) return sayAll([`${jo(nm, '이가')} 길 한복판에서 쿨쿨 자고 있다.\n밀어도 꿈쩍하지 않는다!`, S.flags.kGran ? '보라타운 할머니의 부탁을 먼저 들어드리자.' : '깊은 잠을 깨울 방법을 아는 사람이 있을까?\n(보라타운에 이야기를 많이 아는 할머니가 있다고 한다.)']);
+  await say(S.flags.ksnorUp ? `${jo(nm, '이가')} 풀밭에서 다시 잠들었다.\n새벽피리를 불어 한 번 더 깨울까?` : '새벽피리를 불까?', { wait: false });
+  if (!await yesno()) return;
+  SFX.heal(); await sayAll(['♪ 삘릴리~ 맑은 피리 소리가 퍼진다…', `${jo(nm, '이가')} 번쩍 눈을 떴다!\n단잠을 깨서 기분이 나쁜 모양이다!`]);
+  const r = await battle({ kind: 'legend', team: [mkMon(sp, 52, false, HPMUL.legend)], unit: 0 });
+  if (r !== 'win' && r !== 'caught') return; // 지거나 도망치면 그 자리에 남는다
+  const first = !S.flags.ksnorUp; S.flags.ksnorUp = 1; if (r === 'caught') S.flags.ksnorGet = 1;
+  syncGates();
+  if (r === 'win') await say(first ? `${jo(nm, '은는')} 하품을 하더니 옆 풀밭으로 가서 다시 누웠다.\n(또 깨우면 다시 만날 수 있다. 체력을 조금씩 깎아 잡아 보자!)` : `${jo(nm, '은는')} 다시 드러누웠다…`);
+  if (first) await say('길이 열렸다! 이제 동쪽 12번 도로로 갈 수 있다.');
+};
+function drawKVine(sx, sy) {
+  const R = (x, y, w, h, c) => { ctx.fillStyle = c; ctx.fillRect(sx + x, sy + y, w, h); };
+  R(0, 13, 16, 2, '#0003');
+  for (let r = 0; r < 3; r++) for (let x = 0; x < 16; x++) { const y = 3 + r * 4 + Math.round(Math.sin((x + r * 5) * Math.PI / 8) * 2); R(x, y - 1, 1, 4, '#1c3a1e'); R(x, y, 1, 2, r % 2 ? '#4a9a3a' : '#357a30'); }
+  for (const [x, y] of [[2, 1], [9, 3], [5, 7], [12, 8], [1, 11], [8, 11]]) { R(x, y, 4, 3, '#1c3a1e'); R(x + 1, y, 2, 2, '#7ad05a'); }
+  R(6, 4, 3, 3, '#f07aa8'); R(7, 5, 1, 1, '#ffe070');
+}
+function drawKSnor(sx, sy, now) { // 납작하게 엎드려 숨 쉬듯 오르내린다
+  const k = 34, br = Math.sin(now / 700), h = .78 + br * .025;
+  ctx.fillStyle = '#0003'; ctx.beginPath(); ctx.ellipse(sx + 8, sy + 14, 15, 3, 0, 0, 7); ctx.fill();
+  ctx.save(); ctx.translate(sx + 8, sy + 15); ctx.scale(1, h); drawMon(g2sp(143), 'front', -k / 2, -k, k); ctx.restore();
+  for (let i = 0; i < 3; i++) { const t = (now / 1800 + i / 3) % 1, s = 2 + i, x = Math.round(sx + 17 + t * 9), y = Math.round(sy - 10 - t * 14); ctx.fillStyle = `rgba(40,56,110,${1 - t})`; ctx.fillRect(x, y, s + 1, 1); for (let j = 1; j < s; j++) ctx.fillRect(x + s - j, y + j, 1, 1); ctx.fillRect(x, y + s, s + 1, 1); }
+}
 // ---------- 타이틀 & 엔딩 ----------
 function drawTitle(now) {
   const bands = ['#5a8ae0', '#6a9ae6', '#7aaaea', '#8abaee', '#9ac8f2', '#b0d6f6'];
