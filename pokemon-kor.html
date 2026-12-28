@@ -2664,7 +2664,7 @@ const GYMS = [
     intro: ['진청시티 체육관 관장 세모!', '외심은 꼭짓점에서, 내심은 변에서 같은 거리! 외워 왔겠지?'], win: '완벽한 증명이었다… RHS 합동만큼 확실해!', after: '약국에 가 보렴. 등대의 아픈 포켓몬을 낫게 할 약이 있을 거야.',
     tr: [T2('체육관 관원', '외심', 't3', [['owl', 23]], '직각삼각형의 외심은 빗변의 중점!', '중심을 잃었다…'), T2('체육관 관원', '내심', 't1', [['spider', 23], ['tri', 23]], '평행사변형은 대각이 같아!', '대각선으로 무너졌다…'), T2('체육관 관원', '합동', 't4', [['fighter', 24]], 'RHA! RHS! 합동!', '합동이 아니었어…')] },
   { label: 'Ⅴ-1', town: 'harbor', floor: '#d4eef0', name: '비율', badge: '닮음 배지', unit: '5a', team: [['fish', 27], ['top', 28], ['catpsy', 29], ['fish2', 31]], reward: [['hpotion', 3]], key: null,
-    intro: ['등대양을 살려 줘서 정말 고마워. 나는 관장 비율.', '닮음비 1 : 2면 넓이는 1 : 4! 내 포켓몬도 그만큼 커진다!'], win: '닮음비 1 : 1… 너와 나는 실력이 닮았구나!', after: '동쪽 인주시티를 지나 42번 도로로 가면 황토마을이 나와.',
+    intro: ['등대양을 살려 줘서 정말 고마워. 나는 관장 규리.', '닮음비 1 : 2면 넓이는 1 : 4! 내 포켓몬도 그만큼 커진다!'], win: '닮음비 1 : 1… 너와 나는 실력이 닮았구나!', after: '동쪽 인주시티를 지나 42번 도로로 가면 황토마을이 나와.',
     tr: [T2('체육관 관원', '닮음', 't2', [['fish', 25], ['top', 25]], '무게중심은 중선을 2 : 1로 나눈다!', '1 쪽으로 밀려났다…'), T2('체육관 관원', '비례', 't3', [['catpsy', 26]], '평행선 사이의 선분의 비!', '비율이 안 맞았다…'), T2('체육관 관원', '중점', 't1', [['fish', 26]], '중점 연결 정리를 알아?', '절반만 알았어…')] },
   { label: 'Ⅴ-2', town: 'pita', floor: '#e8f0e0', name: '피타', badge: '직각 배지', unit: '5b', team: [['dino', 31], ['ghost2', 32], ['catpsy2', 33], ['dino2', 35]], reward: [['hball', 5]], key: null,
     intro: ['아지트를 무너뜨렸다고? 대단하군. 나는 관장 피타.', 'a² + b² = c². 이 공식이 곧 내 인생이다!'], win: '빗변처럼 곧게 뻗은 실력이군!', after: '…큰일이다! 로켓단이 금빛시티 방송탑을 점거했다는 방송이 나오고 있어!',
@@ -2842,7 +2842,7 @@ townGen('harbor', { name: '담청시티', theme: 'lake', unit: '5a', w: 24, h: 2
   { x: 2, y: 2, w: 6, roof: 'G', d: 3, to: 'gym5', emblem: 'Ⅴ' }, { x: 15, y: 2, w: 4, roof: 'C', d: 2, to: 'center', ret: 1 },
   { x: 2, y: 11, w: 4, roof: 'M', d: 2, to: 'mart', ret: 1, arrive: [4, 6] }, { x: 7, y: 11, w: 4, roof: 'H', d: 1, to: 'harborH' }, { x: 15, y: 11, w: 5, roof: 'B', d: 2, to: 'light1', emblem: '등' }] });
 API.harbor.rect(2, 17, 21, 20, '~').rect(12, 16, 12, 16, '=');
-gateGuard(API.harbor, 5, 6, 4, 6, () => S.flags.cured, '체육관 문에 쪽지가 붙어 있다.\n"등대양이 아파서 등대에 있습니다. — 관장 비율"', '관장 비율이 체육관으로 돌아왔다!', 'guard', 'harborgym');
+gateGuard(API.harbor, 5, 6, 4, 6, () => S.flags.cured, '체육관 문에 쪽지가 붙어 있다.\n"등대양이 아파서 등대에 있습니다. — 관장 규리"', '관장 규리가 체육관으로 돌아왔다!', 'guard', 'harborgym');
 API.harbor.sign(10, 8, '담청시티\n작은 배와 큰 배가 꼭 닮은 항구');
 routeGen('sea', { old: 1, name: '바닷길', theme: 'lake', unit: 4, w: 24, h: 32, wild: ['fish', 'croc'], waterWild: ['fish', 'octo', 'croc', 'fish'], lv: [20, 24], ends: [['N', 12], ['S', 12]], trainers: 4, tlist: [{ title: '수영 선수', name: '파도', pal: 'swim', team: [['fish', 22], ['octo', 22]], line: '직각으로 꺾어 헤엄치면 피타고라스 거리!', lose: '빗변으로 갔어야 했어!' }, { title: '수영 선수', name: '물결', pal: 'swim', team: [['croc', 23]], line: '진청시티까지 경주하자!', lose: '내가 졌다!' }, { title: '낚시꾼', name: '바다', pal: 'swim', team: [['fish', 21], ['fish', 21], ['fish2', 24]], line: '닮은 물고기만 잡혀…', lose: '넓이비는 1 : 4였구나…' }, { title: '수영 선수', name: '해류', pal: 'swim', team: [['octo', 24]], line: '바다 동굴 소문 알아?', lose: '은빛 깃털이 있어야 들어간대.' }], items: [['hpotion', 1]], trees: 0, seed: 109 });
 { const a = API.sea; for (let y = 2; y <= 29; y++) for (let x = 2; x <= 21; x++) if (a.get(x, y) !== 'T') a.set(x, y, '~'); a.rect(3, 13, 7, 16, '.').rect(4, 14, 6, 15, ','); a.rect(15, 20, 19, 24, '.'); a.m.ents.forEach(e => { if (e.kind === 'item') { e.x = 5; e.y = 13; } });
@@ -4886,12 +4886,12 @@ H.pharm = async () => {
   return giveKey('medicine', KEYS.medicine.desc);
 };
 H.sick = async () => {
-  if (!S.keys.medicine) { S.flags.lightSeen = 1; return sayAll(['등대양이 힘없이 누워 있다… 꼬리의 빛이 깜빡깜빡한다.', '관장 비율: 등대양이 아파서 배들이 길을 잃고 있어…', '바다 건너 진청시티 약국에 좋은 약이 있다던데…']); }
+  if (!S.keys.medicine) { S.flags.lightSeen = 1; return sayAll(['등대양이 힘없이 누워 있다… 꼬리의 빛이 깜빡깜빡한다.', '관장 규리: 등대양이 아파서 배들이 길을 잃고 있어…', '바다 건너 진청시티 약국에 좋은 약이 있다던데…']); }
   await sayAll(['비전약을 등대양에게 먹였다!', '……', '등대양의 꼬리에서 환한 빛이 뻗어 나간다!']);
   delete S.keys.medicine; S.flags.cured = 1; SFX.heal();
-  await say('관장 비율: 고마워! 정말 고마워! 체육관에서 기다릴게. 정식으로 승부하자!');
+  await say('관장 규리: 고마워! 정말 고마워! 체육관에서 기다릴게. 정식으로 승부하자!');
 };
-H.npc6 = async () => S.flags.cured ? say('관장 비율: 체육관에서 기다릴게!') : say('관장 비율: 등대양… 힘내…');
+H.npc6 = async () => S.flags.cured ? say('관장 규리: 체육관에서 기다릴게!') : say('관장 규리: 등대양… 힘내…');
 H.redfish = async () => {
   await sayAll(['호수 한가운데에서 붉은 포켓몬이 날뛰고 있다!', '빨간 닮음잉어왕이 덤벼든다!']);
   const r = await battle({ kind: 'legend', team: [mkMon('fishr', 30, false, HPMUL.legend)], unit: '5b' });
