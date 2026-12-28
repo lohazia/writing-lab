@@ -255,6 +255,7 @@ button:focus-visible{outline:3px solid #6ab0ff;outline-offset:2px}
 .tranim{position:absolute;inset:0;background:#1d2a44;z-index:8}.tranim img{position:absolute;top:35%;width:20cqw;height:20cqw;object-fit:contain;image-rendering:pixelated;animation:tra 2.1s ease-in-out both}
 .tranim .a{left:12%}.tranim .b{right:12%;animation-name:trb}
 @keyframes tra{20%{transform:none;opacity:1}100%{transform:translate(55cqw,-8cqw) scale(.6);opacity:0}}@keyframes trb{20%{transform:none;opacity:1}100%{transform:translateX(-28cqw) scale(1.3);opacity:1}}
+.tre{color:#1f7a3a;font-weight:700;font-size:2.1cqw}
 .wm-box{flex:1;overflow:hidden;position:relative;touch-action:none;cursor:grab;background:#1d2a44}.wm-box.drag{cursor:grabbing}
 .wm-in{position:absolute;left:0;top:0}.wm-in canvas{display:block;image-rendering:pixelated}
 .wm-h em{font-style:normal;color:#ffe680}
@@ -5022,6 +5023,7 @@ H.linkaide = async () => {
   if (!S.flags.linkRules) { await sayAll(LINK_RULES); S.flags.linkRules = 1; }
   else await say('통신 대전 안내원: 통신 대전 센터에 온 걸 환영해!\n오늘은 누구랑 겨뤄 볼까?');
   if (S.linkTrade) await tradeResume();
+  await checkEvolve(); hideTb();
   while (true) {
     await say('무엇을 할까?', { wait: false });
     const c = await choose(['대전 방 만들기', '대전 방 들어가기', '포켓몬 교환', '대전 규칙 듣기', '그만두기'], { cancel: true }); hideTb();
@@ -5068,6 +5070,8 @@ function tradeUnpack(x) { // 받은 정보는 그대로 믿지 않고 확인해�
   calcStats(m); m.xp = lvl < 100 ? clamp(Math.floor(+x.xp) || 0, 0, need(lvl, m) - 1) : 0; fullHeal(m);
   return m;
 }
+// 아직 못 본 통신 진화가 있으면 보여 준다
+function tradeEvoLater() { if (S && scene === 'world' && !busy && S.party.some(m => m.tradeEvo)) run(checkEvolve); }
 // 이번 회차의 결과: 'ok' 성립, 'no' 취소, null 아직 모름
 function tradeOutcome(room, who, n) {
   const o = who === 'h' ? 'g' : 'h', me = room.act[who], pe = room.act[o];
@@ -5081,6 +5085,7 @@ function tradeApply() { // 보관해 둔 교환을 내 포켓몬에 적용하고
   const t = S.linkTrade; if (!t) return null;
   const got = tradeUnpack(t.get); delete S.linkTrade;
   if (!got) { save(); return null; }
+  if (TRADE_EVO[got.sp]) got.tradeEvo = 1; // 통신 진화: 진화 장면을 보기 전에 꺼져도 남아 있게 저장해 둔다
   const swap = list => { const i = list.findIndex(m => m && m.uid === t.uid); if (i < 0) return false; list[i] = got; return true; };
   if (!swap(S.party) && !swap(S.box)) (S.party.length < 6 ? S.party : S.box).push(got);
   const first = !S.caught[got.sp]; S.caught[got.sp] = 1; S.seen[got.sp] = 1; S.trades = (S.trades || 0) + 1; save();
@@ -5106,14 +5111,14 @@ async function tradeResume() {
   try {
     const out = await tradeRetract(S.linkTrade);
     if (S !== who || !S.linkTrade || !out) return;
-    if (out === 'ok') { const nm = S.linkTrade.name, r = tradeApply(); if (r) toast(`끊겼던 교환을 마쳤어요! ${nm}의 ${monName(r.got)} 도착`); }
+    if (out === 'ok') { const nm = S.linkTrade.name, r = tradeApply(); if (r) toast(`끊겼던 교환을 마쳤어요! ${nm}의 ${monName(r.got)} 도착`); setTimeout(tradeEvoLater, 1200); }
     else { tradeDrop(); toast('끊겼던 교환은 취소됐어요. 포켓몬은 그대로 있어요'); }
   } finally { tradeFixing = false; }
 }
 
 // ----- 화면 -----
 function tradeCard(m, who) {
-  return `<div class="trc"><span class="trw">${who}</span><img src="${icon(m.sp)}" alt=""><b>${monName(m)}</b><span>${m.nick ? SP[m.sp].name + ' · ' : ''}Lv.${m.lvl}</span><span class="trt">${spTypes(m.sp).map(t => `<i class="ty" style="background:${TYPE_COL[t]}">${t}</i>`).join(' ')}</span><span class="trm">${movesOf(m).map(x => x.name).join(', ')}</span><span class="trm">지닌 물건: ${m.held && ITEMS[m.held] ? ITEMS[m.held].name : '없음'}</span></div>`;
+  return `<div class="trc"><span class="trw">${who}</span><img src="${icon(m.sp)}" alt=""><b>${monName(m)}</b><span>${m.nick ? SP[m.sp].name + ' · ' : ''}Lv.${m.lvl}</span>${TRADE_EVO[m.sp] ? '<span class="tre">교환하면 진화해요!</span>' : ''}<span class="trt">${spTypes(m.sp).map(t => `<i class="ty" style="background:${TYPE_COL[t]}">${t}</i>`).join(' ')}</span><span class="trm">${movesOf(m).map(x => x.name).join(', ')}</span><span class="trm">지닌 물건: ${m.held && ITEMS[m.held] ? ITEMS[m.held].name : '없음'}</span></div>`;
 }
 function tradeConfirm(mine, theirs, name) {
   return new Promise(res => {
@@ -5182,7 +5187,7 @@ async function linkTrade(who, room) {
     if (out === 'no') { tradeDrop(); n++; await say(`${jo(name, '이가')} 교환을 취소했어요.\n포켓몬은 그대로 있어요.`); const r2 = await linkApi({ a: 'poll', code }); if (!r2 || !r2.room || r2.room.left[other]) return; continue; }
     const res = tradeApply(); done = n; n++;
     linkApi({ a: 'act', code, who, turn: 1, act: { n: done, s: 'yes', mon: pack, done } });
-    if (res) { await tradeShow(mine, res.got); SFX.catch(); await say(`${jo(monName(mine), '을를')} 보내고\n${name}의 ${jo(monName(res.got), '을를')} 받았다!`); if (res.first) await dexCard(res.got.sp); }
+    if (res) { await tradeShow(mine, res.got); SFX.catch(); await say(`${jo(monName(mine), '을를')} 보내고\n${name}의 ${jo(monName(res.got), '을를')} 받았다!`); if (res.first) await dexCard(res.got.sp); await checkEvolve(); hideTb(); }
     await say('또 교환할까?', { wait: false }); const more = await yesno(); hideTb();
     if (!more) { await leave(); return; }
   }
@@ -5190,17 +5195,19 @@ async function linkTrade(who, room) {
 const TRADE_RULES = [
   '통신 안내원: 포켓몬 교환은 한 명이 방을 만들고\n친구가 방 번호를 입력하면 시작돼!',
   '서로 한 마리씩 고르고, 둘 다 [교환하기]를 눌러야 바뀌어.\n레벨, 기술, 별명, 지닌 물건까지 함께 옮겨 가지.',
+  '윤겔라, 데구리, 고우스트, 롱스톤처럼\n교환해야만 진화하는 포켓몬도 있어!',
+  '야돈과 슈륙챙이는 교환하면\n레벨로 진화할 때와 다른 모습이 될 수 있지!',
   '받을 수 있는 레벨은 배지 수에 따라 달라.\n배지가 없으면 10, 하나 모을 때마다 5씩 올라가!',
   '챔피언이 되면 모든 레벨을 받을 수 있어.\n한 번 바꾸면 되돌릴 수 없으니 잘 생각하고 골라야 해!',
 ];
 async function tradeDesk() {
-  if (!S.flags.tradeRules) { await sayAll(TRADE_RULES); S.flags.tradeRules = 1; }
+  if (S.flags.tradeRules !== 2) { await sayAll(TRADE_RULES); S.flags.tradeRules = 2; }
   while (true) {
     await say(`포켓몬 교환 (지금은 ${capText(tradeCap())} 받을 수 있어)`, { wait: false });
     const c = await choose(['교환 방 만들기', '교환 방 들어가기', '교환 규칙 듣기', '돌아가기'], { cancel: true }); hideTb();
     if (c < 0 || c === 3) return;
     if (c === 2) { await sayAll(TRADE_RULES); continue; }
-    if (S.linkTrade) { await tradeResume(); if (S.linkTrade) { await say('아직 확인하지 못한 교환이 있어.\n연결을 확인하고 다시 와 줘!'); continue; } }
+    if (S.linkTrade) { await tradeResume(); await checkEvolve(); hideTb(); if (S.linkTrade) { await say('아직 확인하지 못한 교환이 있어.\n연결을 확인하고 다시 와 줘!'); continue; } }
     if (S.party.length < 2) { await say('통신 안내원: 동료가 두 마리 이상 있어야 교환할 수 있어.'); continue; }
     const me = { id: linkId(), name: S.name, team: { trade: 1, cap: tradeCap() } };
     let who, room;
@@ -5852,9 +5859,14 @@ async function blackout() {
 let EVO = null;
 async function checkEvolve() {
   for (const m of S.party) {
-    if (!m.evoReady) continue; m.evoReady = false;
-    let ev = SP[m.sp].evo; if (!ev || m.lvl < ev[0]) continue;
-    const from = m.sp, before = monName(m), forms = evoForms(m.sp);
+    const byTrade = m.tradeEvo && TRADE_EVO[m.sp]; if (!byTrade) delete m.tradeEvo;
+    if (!byTrade) { if (!m.evoReady) continue; m.evoReady = false; }
+    let ev = byTrade ? [0, byTrade] : SP[m.sp].evo; if (!ev || m.lvl < ev[0]) continue;
+    if (byTrade && levelForms(m.sp).length) { // 레벨로도 다른 모습이 되는 포켓몬은 물어본다
+      await say(`${jo(monName(m), '을를')} ${jo(SP[byTrade].name, '으로')} 진화시킬까?\n(그만두면 레벨을 올려 ${jo(SP[levelForms(m.sp)[0]].name, '이가')} 될 수 있어요)`, { wait: false });
+      const y = await yesno(); hideTb(); if (!y) { delete m.tradeEvo; continue; }
+    }
+    const from = m.sp, before = monName(m), forms = byTrade ? [byTrade] : levelForms(m.sp);
     if (forms.length > 1) { // 갈래 진화: 어떤 모습이 될지 고른다
       const i = await chooseList({ title: `${before}의 진화`, sub: '어떤 모습으로 진화할까요?', cancel: false, rows: forms.map(f => `<img src="${icon(f)}" alt=""><span class="grow">${SP[f].name}<br><span class="sm">${spTypes(f).join(' · ')}${S.caught[f] ? ' · 도감에 있음' : ''}</span></span>`) });
       ev = [ev[0], forms[Math.max(0, i)]];
@@ -5867,7 +5879,7 @@ async function checkEvolve() {
     const oldL = SP[m.sp].learn, newL = SP[ev[1]].learn;
     // 진화하면 같은 자리의 기술이 진화한 모습의 기술로 바뀐다
     if (!SP[ev[1]].goldId) m.moves = m.moves.map(n => { const k = oldL.findIndex(l => l.name === n); const nn = k >= 0 && newL[k] && newL[k].lv <= m.lvl ? newL[k].name : n; if (nn !== n && m.pp && m.pp[n] != null) { m.pp[nn] = Math.min(MOVES[nn].pp, m.pp[n]); delete m.pp[n]; } return nn; }).filter((n, i, arr) => arr.indexOf(n) === i);
-    m.sp = ev[1]; calcStats(m); EVO.done = true; SFX.badge();
+    m.sp = ev[1]; delete m.tradeEvo; calcStats(m); if (byTrade) { m.hp = m.maxhp; save(); } EVO.done = true; SFX.badge();
     await say(`축하합니다! ${jo(before, '은는')}\n${jo(SP[ev[1]].name, '으로')} 진화했다!`);
     const first = !S.caught[ev[1]]; S.caught[ev[1]] = 1; S.seen[ev[1]] = 1;
     if (first) await dexCard(ev[1]);
@@ -5893,13 +5905,20 @@ const DEX_ORDER = (() => {
   return out.concat(LEGENDS);
 })();
 // 빠져 있던 진화 채우기 (도감 번호·트레이너 팀은 그대로 두려고 지도와 도감 순서를 만든 뒤에 넣는다)
-// 돌·교환·친밀도로 진화하던 포켓몬도 레벨로 진화한다
+// 돌·친밀도로 진화하던 포켓몬도 레벨로 진화한다. 통신 교환으로 진화하던 포켓몬은 교환해야 진화한다 (TRADE_EVO)
+const TRADE_EVO = {};
 {
   const LV = { '1>2': 16, '2>3': 32, '4>5': 16, '5>6': 36, '7>8': 16, '8>9': 36, '10>11': 7, '11>12': 10, '13>14': 7, '14>15': 10, '16>17': 18, '17>18': 36, '19>20': 20, '21>22': 20, '23>24': 22, '172>25': 15, '25>26': 30, '27>28': 22, '29>30': 16, '30>31': 32, '32>33': 16, '33>34': 32, '173>35': 15, '35>36': 30, '37>38': 30, '174>39': 15, '39>40': 30, '41>42': 22, '42>169': 36, '43>44': 21, '44>45': 32, '46>47': 24, '48>49': 31, '50>51': 26, '52>53': 28, '54>55': 33, '56>57': 28, '58>59': 32, '60>61': 25, '61>62': 36, '63>64': 16, '64>65': 36, '66>67': 28, '67>68': 36, '69>70': 21, '70>71': 32, '72>73': 30, '74>75': 25, '75>76': 36, '77>78': 40, '79>80': 37, '81>82': 30, '84>85': 31, '86>87': 34, '88>89': 38, '90>91': 32, '92>93': 25, '93>94': 36, '95>208': 36, '96>97': 26, '98>99': 28, '100>101': 30, '102>103': 32, '104>105': 28, '109>110': 35, '111>112': 42, '113>242': 36, '116>117': 32, '117>230': 45, '118>119': 33, '120>121': 32, '123>212': 36, '129>130': 20, '133>134': 25, '137>233': 30, '138>139': 40, '140>141': 40, '147>148': 30, '148>149': 55, '175>176': 20, '191>192': 25, '236>106': 20 };
   const ALT = { 44: [182], 61: [186], 79: [199], 133: [135, 136, 196, 197], 236: [107, 237] };
   for (const [k, lv] of Object.entries(LV)) { const [a, b] = k.split('>').map(n => G2_KEY_BY_ID[n]); if (SP[a] && SP[b] && !SP[a].evo) SP[a].evo = [lv, b]; }
   for (const [a, bs] of Object.entries(ALT)) SP[G2_KEY_BY_ID[a]].evoAlt = bs.map(n => G2_KEY_BY_ID[n]);
 }
+for (const [a, b] of [[64, 65], [67, 68], [75, 76], [93, 94], [95, 208], [117, 230], [123, 212], [137, 233], [61, 186], [79, 199]]) {
+  const k = G2_KEY_BY_ID[a], t = G2_KEY_BY_ID[b]; TRADE_EVO[k] = t;
+  if (SP[k].evo[1] === t) SP[k].evo[0] = 999; // 레벨로는 진화하지 않는다 (야돈·슈륙챙이는 레벨로 다른 모습이 된다)
+}
+const levelForms = sp => evoForms(sp).filter(f => f !== TRADE_EVO[sp]);
+const evoText = sp => [SP[sp].evo && SP[sp].evo[0] <= 100 ? `Lv.${SP[sp].evo[0]} 진화` : '', TRADE_EVO[sp] ? '교환하면 진화' : ''].filter(Boolean).join(' · ');
 const evoForms = sp => SP[sp].evo ? [SP[sp].evo[1], ...(SP[sp].evoAlt || [])] : [];
 const dexNo = sp => String(DEX_ORDER.indexOf(sp) + 1).padStart(3, '0');
 function overlay(html, cls) {
@@ -5919,7 +5938,7 @@ function statusCard(m) {
   <div class="st-r"><div class="hpb"><span>HP</span><span class="bar"><i class="${r > .5 ? '' : r > .2 ? 'mid' : 'low'}" style="width:${r * 100}%"></i></span></div><div class="st-hp">${m.hp} / ${m.maxhp}</div>
   <div>상태 / <em>${m.hp <= 0 ? '기절' : m.status ? ST_NAME[m.status] : '보통'}</em></div><div>타입 / ${typeTags(m.sp)}</div>
   <div class="st-box"><div>경험치 <em>${totalXP(m.lvl, growthOf(m.sp)) + m.xp}</em></div><div>앞으로 <em>${need(m.lvl, m) - m.xp}</em></div><div>에서 <em>Lv.${m.lvl + 1}</em></div></div>
-  <div class="st-st">공격 ${m.atk} · 방어 ${m.def}${SP[m.sp].evo ? ` · Lv.${SP[m.sp].evo[0]} 진화` : ''} · 성장 ${GROWTH[growthOf(m.sp)]} · 지님 ${m.held && ITEMS[m.held] ? ITEMS[m.held].name : '없음'}</div>
+  <div class="st-st">공격 ${m.atk} · 방어 ${m.def}${evoText(m.sp) ? ` · ${evoText(m.sp)}` : ''} · 성장 ${GROWTH[growthOf(m.sp)]} · 지님 ${m.held && ITEMS[m.held] ? ITEMS[m.held].name : '없음'}</div>
   <div class="st-mv">${mv.map(x => `<div title="${x.type}${x.eff ? ' · ' + EFF_INFO[x.eff][0] : ''}"><i class="tdot" style="background:${TYPE_COL[x.type]}"></i>${x.name}${x.eff ? '<sup>✦</sup>' : ''} <em>${ppLeft(m, x)}/${x.pp}</em></div>`).join('')}</div></div>`, 'statcard');
 }
 // ---------- 메뉴 ----------
@@ -6403,7 +6422,7 @@ function worldMap() {
 }
 function startWorld() {
   for (const m of [...(S.party || []), ...(S.box || [])]) if (m && SP[m.sp] && m.lvl < 100 && m.xp >= need(m.lvl, m)) m.xp = need(m.lvl, m) - 1; // 성장 유형이 바뀐 포켓몬의 경험치 보정
-  if (S.linkTrade) setTimeout(tradeResume, 1500);
+  setTimeout(() => S.linkTrade ? tradeResume() : tradeEvoLater(), 1500);
   if (!S.keys.map && (S.flags.rival1 || S.badges.some(Boolean))) S.keys.map = 1; // 예전 저장: 지도 지급
   CUR = null; loadMap(S.map || 'home', S.x, S.y, S.dir || 'down');
   hideTb(); scene = 'world';
