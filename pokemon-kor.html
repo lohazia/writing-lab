@@ -2696,7 +2696,7 @@ house('harborH', '선원의 집', [{ id: 'sailor', kind: 'npc', x: 7, y: 4, dir:
 house('pharmacy', '진청시티 약국', [{ id: 'pharm', kind: 'pharm', x: 7, y: 4, dir: 'left', pal: 'prof' }], { floor: '#eaf4ea' });
 house('islandH', '진청시티 주민 집', [{ id: 'q3', kind: 'quest', q: 3, x: 7, y: 4, dir: 'left', pal: 'elder' }]);
 house('pitaShop', '기념품 가게', [{ id: 'souvenir', kind: 'souvenir', x: 7, y: 4, dir: 'left', pal: 'grunt' }, { id: 'inspector2', kind: 'inspector2', x: 2, y: 5, dir: 'down', pal: 'insp' }], { floor: '#efe2d0' });
-house('probH', '검은먹시티 주민 집', [{ id: 'probn', kind: 'npc', x: 7, y: 4, dir: 'left', pal: 'elder', lines: ['관장 운수는 꼭 용의굴에서 장로님의 시험을 받게 한다네.', '장로님 문제는 확률 단원에서만 나온다는구먼.'] }]);
+house('probH', '검은먹시티 주민 집', [{ id: 'probn', kind: 'npc', x: 7, y: 4, dir: 'left', pal: 'elder', lines: ['관장 이향은 꼭 용의굴에서 장로님의 시험을 받게 한다네.', '장로님 문제는 확률 단원에서만 나온다는구먼.'] }]);
 house('townH2', '이웃집', [{ id: 'neighbor', kind: 'npc', x: 7, y: 4, dir: 'left', pal: 't2', lines: ['너도 박사님한테 포켓몬 받으러 가니?', '내 동생은 포켓몬보다 국어 문제가 더 무섭대. 히히.'] }]);
 { // 기념품 가게 지하 계단 (아지트 발견 후)
   const s = API.pitaShop; s.set(1, 6, 'f');
@@ -2812,7 +2812,7 @@ routeGen('cave1', { name: '연결동굴', theme: 'cave', unit: '2a', w: 36, h: 2
 townGen('expo', { name: '고동마을', theme: 'town', unit: '2a', w: 22, h: 18, exits: ['W', 'S'], blds: [
   { x: 2, y: 2, w: 6, roof: 'G', d: 3, to: 'gym1', emblem: 'Ⅱ' }, { x: 14, y: 2, w: 4, roof: 'C', d: 2, to: 'center', ret: 1 },
   { x: 2, y: 11, w: 4, roof: 'M', d: 2, to: 'mart', ret: 1, arrive: [4, 6] }, { x: 13, y: 11, w: 4, roof: 'H', d: 1, to: 'expoH' }, { x: 7, y: 12, w: 3, roof: 'B', d: 1, to: 'well', emblem: '井' }] });
-gateGuard(API.expo, 5, 6, 4, 6, () => S.flags.wellClear, '로켓단 조무래기: 체육관 관장? 지금 우물에서 우리 일을 막으러 갔다가 혼쭐났지~\n덤비려면 우물로 와라! 히히!', '관장 지수가 체육관으로 돌아왔다!', 'grunt', 'expogrunt');
+gateGuard(API.expo, 5, 6, 4, 6, () => S.flags.wellClear, '로켓단 조무래기: 체육관 관장? 지금 우물에서 우리 일을 막으러 갔다가 혼쭐났지~\n덤비려면 우물로 와라! 히히!', '관장 호일이 체육관으로 돌아왔다!', 'grunt', 'expogrunt');
 gateGuard(API.expo, 11, 16, 12, 16, () => S.badges[1], '경비원: 남쪽 너도밤나무숲은 길이 험해. 지수 배지가 있어야 지나갈 수 있어!', '경비원: 지수 배지 확인! 숲의 작은 나무는 가위로 자르면 돼.', 'guard', 'expoS');
 API.expo.sign(9, 6, '고동마을\n거듭제곱으로 쑥쑥 크는 마을');
 // 지수 배지를 받고 남쪽(너도밤나무숲) 길로 나갈 때 라이벌을 만난다
@@ -2859,9 +2859,9 @@ townGen('pita', { name: '황토마을', theme: 'town', unit: '5b', w: 22, h: 18,
   { x: 2, y: 2, w: 6, roof: 'G', d: 3, to: 'gym6', emblem: 'Ⅴ' }, { x: 14, y: 2, w: 4, roof: 'C', d: 2, to: 'center', ret: 1 },
   { x: 2, y: 11, w: 4, roof: 'M', d: 2, to: 'mart', ret: 1, arrive: [4, 6] }, { x: 14, y: 11, w: 4, roof: 'H', d: 1, to: 'pitaShop', emblem: '기' }] });
 API.pita.sign(9, 6, '황토마을\na² + b² = c²가 새겨진 마을');
-gateGuard(API.pita, 5, 6, 4, 6, () => S.flags.hideClear, '체육관 관원: 관장님은 수상한 기념품 가게를 조사하러 가셨어.\n북쪽 직각호수에서 이상한 일이 생겼다는 소문도 있고…', '관장 피타가 돌아왔다!', 'guard', 'pitagym');
-gateGuard(API.pita, 20, 9, 19, 8, () => S.flags.radioClear, () => S.flags.takeover ? '경비원: 방송탑이 로켓단에게 점거됐대! 모두 비상이야.\n금빛시티 방송탑을 되찾기 전까지는 못 지나가!' : '경비원: 동쪽 얼음샛길은 위험해서 막아 두었어.\n먼저 이 마을 체육관 관장 피타에게 인정받고 오렴.', '경비원: 방송탑을 되찾았다며? 얼음샛길로 가도 좋아!', 'guard', 'pitaeast');
-API.pita.ent({ id: 'pitan', kind: 'npc', x: 8, y: 14, dir: 'down', pal: 'elder', wander: true, lines: ['북쪽 직각호수에 빨간 포켓몬이 나타났다더구먼.', '기념품 가게 주인이 요즘 수상해. 검은 옷을 입은 사람들이 드나들어.', '관장 피타님도 그 일을 조사하느라 체육관을 비우셨다네.\n먼저 북쪽 직각호수에 가 보게.'] });
+gateGuard(API.pita, 5, 6, 4, 6, () => S.flags.hideClear, '체육관 관원: 관장님은 수상한 기념품 가게를 조사하러 가셨어.\n북쪽 직각호수에서 이상한 일이 생겼다는 소문도 있고…', '관장 류옹이 돌아왔다!', 'guard', 'pitagym');
+gateGuard(API.pita, 20, 9, 19, 8, () => S.flags.radioClear, () => S.flags.takeover ? '경비원: 방송탑이 로켓단에게 점거됐대! 모두 비상이야.\n금빛시티 방송탑을 되찾기 전까지는 못 지나가!' : '경비원: 동쪽 얼음샛길은 위험해서 막아 두었어.\n먼저 이 마을 체육관 관장 류옹에게 인정받고 오렴.', '경비원: 방송탑을 되찾았다며? 얼음샛길로 가도 좋아!', 'guard', 'pitaeast');
+API.pita.ent({ id: 'pitan', kind: 'npc', x: 8, y: 14, dir: 'down', pal: 'elder', wander: true, lines: ['북쪽 직각호수에 빨간 포켓몬이 나타났다더구먼.', '기념품 가게 주인이 요즘 수상해. 검은 옷을 입은 사람들이 드나들어.', '관장 류옹님도 그 일을 조사하느라 체육관을 비우셨다네.\n먼저 북쪽 직각호수에 가 보게.'] });
 routeGen('lake', { old: 1, name: '직각호수', theme: 'lake', unit: '5b', w: 24, h: 24, wild: ['dino', 'sheep', 'fish'], waterWild: ['fish', 'fish2'], lv: [26, 29], ends: [['S', 11], ['N', 11]], trainers: 3, items: [['hpotion', 1]], hidden: [['revive', 1]], trees: 20, seed: 151 });
 { const a = API.lake; a.rect(4, 3, 19, 13, '~'); a.rect(10, 14, 12, 21, '='); a.ent({ id: 'redfish', kind: 'redfish', x: 11, y: 7, dir: 'down' }); a.ent({ id: 'inspector', kind: 'inspector', x: 13, y: 15, dir: 'left', pal: 'insp' }); a.m.ents.forEach(e => { if (e.kind === 'item' && a.get(e.x, e.y) === '~') { e.x = 3; e.y = 16; a.set(3, 16, '.'); } if (e.kind === 'trainer' && a.get(e.x, e.y) === '~') { e.x = e.hx = 18; e.y = e.hy = 16; a.set(18, 16, '.'); } }); }
 // 검은먹시티
@@ -4773,7 +4773,7 @@ H.leader = async e => {
   await sayAll(G.intro.map(l => `관장 ${G.name}: ${l}`));
   const r = await battle({ kind: 'leader', team: mkTeam(), trainer: tr, money: G.team[G.team.length - 1][1] * 120, unit: G.unit });
   if (r !== 'win') return;
-  if (n === 7) { S.flags.denTrial = 1; return sayAll(['관장 운수: …내가 졌어. 하지만 배지는 아직 못 줘!', '북쪽 용의굴에 계신 장로님의 시험을 통과하고 와.\n그게 이 마을의 전통이야!']); }
+  if (n === 7) { S.flags.denTrial = 1; return sayAll(['관장 이향: …내가 졌어. 하지만 배지는 아직 못 줘!', '북쪽 용의굴에 계신 장로님의 시험을 통과하고 와.\n그게 이 마을의 전통이야!']); }
   await awardBadge(n);
 };
 async function awardBadge(n) {
@@ -4787,15 +4787,15 @@ async function awardBadge(n) {
   if (n === 2) await sayAll([`관장 ${G.name}: 나눔학습노트는 '장착 아이템'이야. 포켓몬에게 지니게 하면 싸우지 않아도 경험치를 나눠 받지.`, '(메뉴 → 포켓몬 → 지닌 물건, 또는 가방에서 장착할 수 있다.)', '(부등호 백화점에서도 이제 장착 아이템을 팔기 시작했다!)']);
   if (n === 6) { S.flags.takeover = 1; }
   if (G.after) await say(`관장 ${G.name}: ${G.after}`);
-  if (n === 7) await sayAll(['관장 운수: 이제 연두마을 동쪽 242번 도로로 가 봐. 석영고원이 기다려!', '(공박사님이 연구소로 와 달라고 했다는 소식이 들린다.)']);
+  if (n === 7) await sayAll(['관장 이향: 이제 연두마을 동쪽 242번 도로로 가 봐. 석영고원이 기다려!', '(공박사님이 연구소로 와 달라고 했다는 소식이 들린다.)']);
 }
 H.shrine = async () => {
   if (S.badges[7]) return say('장로: 확률을 믿되, 계산을 믿어라. 언제나 정진하거라.');
-  if (!S.flags.denTrial) return say('장로: 용의굴에 온 것을 환영하네. 관장 운수를 먼저 이기고 오게.');
+  if (!S.flags.denTrial) return say('장로: 용의굴에 온 것을 환영하네. 관장 이향을 먼저 이기고 오게.');
   await sayAll(['장로: 운수를 이겼다고? 그럼 마지막 시험이다.', '확률 문제 3개를 연속으로 맞혀 보거라!']);
   for (let i = 1; i <= 3; i++) { const r = await quiz(6, { title: `장로의 시험 ${i}/3` }); if (!r.ok) return say('장로: 아직 수행이 부족하구나. 해설을 곱씹고 다시 오너라.'); }
   await say('장로: 훌륭하다! 운수에게 가서 내가 인정했다고 전하거라.');
-  await say('(관장 운수가 달려왔다!)\n관장 운수: 장로님이 인정하셨다고? 좋아, 이제 배지를 줄게!');
+  await say('(관장 이향이 달려왔다!)\n관장 이향: 장로님이 인정하셨다고? 좋아, 이제 배지를 줄게!');
   await awardBadge(7);
 };
 // 퀘스트·이벤트
@@ -4819,7 +4819,7 @@ H.welladmin = async () => {
   await sayAll(['로켓단 간부 대강: 뭐야, 꼬마? 우린 나옹 꼬리를 모아서 팔고 있지.', '꼬리를 반으로 자르면 ½! 나옹답지 않냐? 크크크!', '방해하면 혼내 주마!']);
   const r = await battle({ kind: 'boss', team: [['bat', 11], ['ghost', 11], ['rock', 12]].map(([s, l]) => mkMon(s, l, false, HPMUL.boss)), trainer: { title: '로켓단 간부', name: '대강', pal: 'grunt', lose: '대강 해서는 안 되는 거였나…' }, money: 1500, unit: '2a' });
   if (r !== 'win') return;
-  await sayAll(['대강: 크윽… 철수다! 로켓단 퇴각!', '(로켓단이 우물에서 도망쳤다! 나옹들이 기뻐한다.)', '(관장 지수가 체육관으로 돌아갔다고 한다.)']);
+  await sayAll(['대강: 크윽… 철수다! 로켓단 퇴각!', '(로켓단이 우물에서 도망쳤다! 나옹들이 기뻐한다.)', '(관장 호일이 체육관으로 돌아갔다고 한다.)']);
   S.flags.wellClear = 1;
 };
 H.kurt = async () => {
@@ -4935,7 +4935,7 @@ H.hadmin = async () => {
   await sayAll(['로켓단 간부 얼렁: 여기까지 왔다고?! 라디오파 실험을 들켰구나!', '이 실험만 성공하면 모든 포켓몬이 문제 없이 강해진다고! 공부 따윈 필요 없어!']);
   const r = await battle({ kind: 'boss', team: [['ghost2', 28], ['bat2', 29], ['croc', 29], ['dog2', 30]].map(([s, l]) => mkMon(s, l, false, HPMUL.boss)), trainer: { title: '로켓단 간부', name: '얼렁', pal: 'grunt', lose: '얼렁뚱땅으로는 안 되는구나…' }, money: 3000, unit: '5b' });
   if (r !== 'win') return;
-  await sayAll(['얼렁: 크윽… 하지만 우리 보스 대충님은 이미 다음 계획을 시작하셨다!', '(장학사 한빛이 계단을 뛰어 내려왔다!)', '장학사 한빛: 해냈구나! 라디오파 장치는 방금 내가 껐어.', '이제 억지로 진화당하는 포켓몬은 없을 거야.\n정말 고마워!', '아, 그리고 피타 관장님도 체육관으로 돌아가셨대.\n어서 도전해 봐!']);
+  await sayAll(['얼렁: 크윽… 하지만 우리 보스 대충님은 이미 다음 계획을 시작하셨다!', '(장학사 한빛이 계단을 뛰어 내려왔다!)', '장학사 한빛: 해냈구나! 라디오파 장치는 방금 내가 껐어.', '이제 억지로 진화당하는 포켓몬은 없을 거야.\n정말 고마워!', '아, 그리고 류옹 관장님도 체육관으로 돌아가셨대.\n어서 도전해 봐!']);
   S.flags.hideClear = 1;
 };
 H.beasts = async () => {
