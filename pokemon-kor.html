@@ -3416,7 +3416,7 @@ KGYMS.push(
     tr: [kT('도닥', 't2', [[49, 56], [24, 55]], '"너 때문이야!"를 "나는 속상했어."로 바꾸면 싸움이 반으로 줄어!', '도닥도닥, 나를 달래 줘…'), kT('새콤', 'kid', [[89, 56]], '내 말은 조금 시지만 독은 없어!', '시큼한 패배다…'), kT('사이', 't4', [[168, 56], [42, 56]], '좋은 사이는 다투지 않는 사이가 아니라 잘 푸는 사이래!', '우리 이제 좋은 사이지?')] },
   { label: '홍련마을', col: '#d8502a', floor: '#f6e2d4', name: '아궁', badge: '불씨배지', unit: 0, team: kTm([[219, 60], [78, 60], [38, 61], [59, 63]]), reward: [['candy', 3], ['hpotion', 5]],
     intro: ['하하하! 홍련마을 체육관 관장, 아궁이다!', '글만 있으면 장작만 쌓아 둔 거나 마찬가지야.\n알맞은 사진과 그래프를 넣어야 활활 타오르지!', '자료를 딱딱 골라낸 네 눈, 불꽃처럼 살아 있는데? 좋아, 덤벼!'],
-    win: '하하, 내 불이 꺼져 버렸네! 그래도 네 가슴에는 불씨가 붙었지?', after: '북쪽 21번 수로를 건너면 태초마을이야. 발전소 부품 이야기라면 우리 마을 연구소에 물어봐!',
+    win: '하하, 내 불이 꺼져 버렸네! 그래도 네 가슴에는 불씨가 붙었지?', after: '북쪽 21번 수로를 건너면 태초마을이야. 발전소 부품 이야기라면 우리 마을 연구소에 물어봐!\n참, 석영고원 아래 승리의길에 불꽃을 두른 새가 나타났다더라. 엄청 뜨겁겠지?',
     tr: [kT('장작', 't4', [[58, 58], [78, 59]], '사진 한 장이 열 문장보다 나을 때가 있지!', '다 타 버렸다…'), kT('그을', 't3', [[126, 59]], '그래프는 거짓말을 안 해. 만든 사람이 할 뿐이지!', '새까맣게 그을렸네.'), kT('노을', 't2', [[37, 58], [38, 59]], '빨간 노을을 글로만 쓰면 얼마나 빨간지 모르잖아?', '해가 졌다. 나도 졌다.')] },
   { label: '회색시티', col: '#8a8478', floor: '#e6e2da', name: '반석', badge: '디딤돌배지', unit: 0, team: kTm([[76, 63], [141, 63], [142, 64], [208, 66]]), reward: [['candy', 3], ['revive', 4]],
     intro: ['…왔군. 회색시티 체육관 관장, 반석이다.', '바위는 서두르지 않는다. 책을 읽을 때도 그렇다.\n막히면 멈추고, 돌아가고, 다시 읽는다.', '너는 바위 셋을 스스로 치웠다. 그 끈기를 보여 다오.'],
@@ -4555,8 +4555,8 @@ function onArrive() {
   if (ev) { run(async () => { if (ev.flag) S.flags[ev.flag] = 1; await ev.fn(); }); return; }
   if (S.keys.egg && S.egg > 0) { S.egg--; if (S.egg === 0) { run(hatchEgg); return; } }
   if (checkSight()) return;
-  const wild = t === ',' ? CUR.wild : (t === '~' ? CUR.water : null);
-  if (wild && S.party.length && Math.random() < (t === '~' ? .08 : .11)) run(() => wildBattle(wild));
+  const wild = t === ',' ? CUR.wild : (t === '~' ? CUR.water : CUR.wildFloor && (t === 'f' || t === '.') ? CUR.wild : null);
+  if (wild && S.party.length && Math.random() < (t === '~' ? .08 : t === ',' ? .11 : .05)) run(() => wildBattle(wild));
 }
 async function hatchEgg() {
   await sayAll(['……오잉!?', '수상한 알이 흔들리기 시작했다…!']);
@@ -4859,6 +4859,7 @@ H.faketree = async () => {
   const r = await battle({ kind: 'legend', team: [mkMon('tree', 20, false, HPMUL.legend)], unit: 3 });
   // 이기거나 잡았을 때만 길이 열린다 (지거나 도망치면 나무는 그대로 남는다)
   if (r === 'win') { S.flags.faketree = 1; await say('명제나무는 도망쳤다! 길이 열렸다.'); }
+  else if (r === 'caught') { S.flags.faketree = 1; await say('나무가 사라지고 길이 열렸다!'); }
   else if (r === 'caught') S.flags.faketree = 1;
 };
 H.host = async () => {
@@ -7827,6 +7828,24 @@ const KBLD = (() => {
     return cache[k] = build(b, d || 0, id);
   };
 })();
+// ================== 빠져 있던 야생 포켓몬 채우기 (뮤 151, 세레비 251 만 이벤트용으로 남겨 둔다) ==================
+// 지도와 트레이너를 다 만든 뒤에 넣는다. 그래서 트레이너 팀과 도감 번호는 그대로다. 숫자는 전국도감 번호
+{
+  const LAND = {
+    route2: [165], route3: [23], cave1: [50, 201, 206], forest: [172, 25, 165, 204, 173], route4: [190, 174], route5: [177, 203], dunes: [191, 175, 185], route6: [235, 239], route7: [228, 236],
+    mt3: [201], burn1: [240], burnB: [228, 218, 200], ice1: [238, 198], ice2: [238, 198], route27: [231], highland: [207, 227, 216], vroad: [213, 227, 207], silver: [213, 216],
+    kroute11: [88], kroute8: [200, 202], kroute13: [113], kroute2: [122], kroute10: [115, 25], kroute3: [111], kroute1: [174], kcave1: [202, 201] };
+  const WATER = { // 헤엄칠 물이 있는데 비어 있던 연못도 채운다
+    route2: [[60, 129], [3, 6]], meadow: [[60, 129], [2, 5]], route4: [[183, 118, 129], [10, 14]], route6: [[118, 129], [16, 20]], route7: [[118, 129, 183], [15, 22]], dunes: [[183, 60, 129], [12, 18]],
+    cape: [[223, 222]], sea: [[223, 222]], kroute19: [[222, 223]], kroute21: [[138, 140]] };
+  for (const [id, l] of Object.entries(LAND)) MAPS[id].wild.list = [...new Set(MAPS[id].wild.list.concat(l.map(g2sp)))];
+  for (const [id, [l, lv]] of Object.entries(WATER)) { const m = MAPS[id]; m.water = m.water ? { ...m.water, list: [...new Set(m.water.list.concat(l.map(g2sp)))] } : { list: l.map(g2sp), lv }; }
+  MAPS.forest.water = null; // 물이 없는 곳
+  // 풀숲이 없는 실내 던전은 바닥을 걸을 때 나온다 (보통 풀숲의 절반쯤)
+  for (const id of ['mt1', 'mt2', 'mt3', 'well', 'burn1', 'burnB', 'ice1', 'ice2', 'seacave']) MAPS[id].wildFloor = true;
+  // 불꽃의 새: 홍련마을 불씨배지를 얻은 뒤 승리의길 출구 옆
+  MAPS.vroad.ents.push({ id: 'kmol', kind: 'legend', sp: g2sp(146), lv: 65, x: 27, y: 2, dir: 'left', flag: 'kmol', need: () => (S.kbadges || [])[5] });
+}
 // ---------- 타이틀 & 엔딩 ----------
 function drawTitle(now) {
   const bands = ['#5a8ae0', '#6a9ae6', '#7aaaea', '#8abaee', '#9ac8f2', '#b0d6f6'];
