@@ -276,7 +276,7 @@ button:focus-visible{outline:3px solid #6ab0ff;outline-offset:2px}
 .tc-bt h4{display:flex;justify-content:space-between;align-items:center}
 .tc-k{display:inline-flex;align-items:center;gap:.5cqw}.tc-k img{width:3.4cqw;height:3.4cqw}.tc-k i{width:2.8cqw;height:2.8cqw;border:.3cqw dashed #b8b4a8;border-radius:50%}
 .wm-lb.soon{color:#a9b6d4;background:rgba(16,24,44,.6);font-weight:400}
-.wm-goal{background:#ffd21e;box-shadow:0 0 0 .6cqw rgba(255,210,30,.45);animation:wmgoal .9s steps(2,jump-none) infinite;z-index:4}.wm-goal b{top:50%;left:150%;transform:translateY(-50%);color:#3a2a00;background:#ffd21e}@keyframes wmgoal{0%{opacity:1}100%{opacity:.25}}</style>
+.submitbox textarea{font-family:inherit;font-size:2.7cqw;line-height:1.55;word-break:keep-all;overflow-wrap:anywhere}.wm-goal{background:#ffd21e;box-shadow:0 0 0 .6cqw rgba(255,210,30,.45);animation:wmgoal .9s steps(2,jump-none) infinite;z-index:4}.wm-goal b{top:50%;left:150%;transform:translateY(-50%);color:#3a2a00;background:#ffd21e}@keyframes wmgoal{0%{opacity:1}100%{opacity:.25}}</style>
 
 <div id="app">
   <div id="console">
@@ -7097,7 +7097,7 @@ async function startMenu() {
   grantPlane();
   let i = 0;
   while (true) {
-    const items = ['지금 할 일', '포켓몬', '가방', '도감'].concat(S.keys.map ? ['지도'] : [], ['트레이너 카드', '오답노트', '성적표']).concat(S.keys.plane ? ['날아가기'] : [], S.keys.bike ? [S.bike ? '자전거 내리기' : '자전거 타기'] : [], ['저장하기', '기록 옮기기', muted ? '소리 켜기' : '소리 끄기', '초기화', '닫기']);
+    const items = ['지금 할 일', '포켓몬', '가방', '도감'].concat(S.keys.map ? ['지도'] : [], ['트레이너 카드', '오답노트', '성적표', '학습 결과 제출']).concat(S.keys.plane ? ['날아가기'] : [], S.keys.bike ? [S.bike ? '자전거 내리기' : '자전거 타기'] : [], ['저장하기', '기록 옮기기', muted ? '소리 켜기' : '소리 끄기', '초기화', '닫기']);
     i = await choose(items, { cls: 'start two', cols: 2, start: Math.min(i, items.length - 1) });
     const it = items[i];
     if (i < 0 || it === '닫기') return;
@@ -7110,6 +7110,7 @@ async function startMenu() {
     if (it === '트레이너 카드') await trainerCard();
     if (it === '오답노트') await notesMenu();
     if (it === '성적표') await reportMenu();
+    if (it === '학습 결과 제출') await submitMenu();
     if (it.startsWith('자전거')) { if (CUR.indoor) { toast('실내에서는 탈 수 없어요'); continue; } S.bike = !S.bike; toast(S.bike ? '자전거를 탔다! 씽씽~' : '자전거에서 내렸다'); return; }
     if (it === '저장하기') save(false);
     if (it === '초기화') { await resetGame(); continue; }
@@ -7867,10 +7868,10 @@ const KBLD = (() => {
 const SUBJECTS = [
   { id: 'kor', name: '국어', units: [1, 2, 3, 4, 5, 6], reward: { id: 251, lv: 50 } },
 ];
-const QBOOK = (() => { // [{ key: 다섯 글자, u, i, sub }]
+const QBOOK = (() => { // [{ key: 다섯 글자, text: 문제, ans: 정답, u, i, sub }]
   const hash = s => { let h = 5381, g = 52711; for (let i = 0; i < s.length; i++) { const c = s.charCodeAt(i); h = Math.imul(h, 33) ^ c; g = Math.imul(g, 31) + c | 0; } return (((h >>> 0) * 4096 + (g >>> 20)) % 60466176).toString(36).padStart(5, '0'); };
   const out = [];
-  for (const sub of SUBJECTS) for (const u of sub.units) (GEN[u] || []).forEach((f, i) => { const a = f().q; out.push({ key: hash(f.qid || (a === f().q ? a : String(f))), u, i, sub: sub.id }); });
+  for (const sub of SUBJECTS) for (const u of sub.units) (GEN[u] || []).forEach((f, i) => { const o = f(), a = o.q; out.push({ text: a, ans: o.a, key: hash(f.qid || (a === f().q ? a : String(f))), u, i, sub: sub.id }); });
   return out;
 })();
 const QKEY = {}; QBOOK.forEach(q => { QKEY[q.u + ':' + q.i] = q; });
@@ -7878,6 +7879,7 @@ const qSolved = () => { const s = new Set(), d = (S && S.done) || ''; for (let i
 const qCount = sub => { const s = qSolved(), all = QBOOK.filter(q => q.sub === sub); return [all.filter(q => s.has(q.key)).length, all.length]; };
 // 맞힌 문제를 적는다. 처음 맞혔으면 화면에 보여 줄 글을 돌려준다
 function qMark(q, ok) {
+  missMark(q, ok);
   const b = ok && QKEY[q.u + ':' + q.i]; if (!b || qSolved().has(b.key)) return '';
   S.done = (S.done || '') + b.key; const sub = SUBJECTS.find(x => x.id === b.sub), [n, all] = qCount(b.sub);
   if (n === all) setTimeout(() => toast(`${sub.name} 문제를 모두 맞혔다! 공박사님께 가 보자!`), 900);
@@ -7912,6 +7914,62 @@ H.prof = async e => {
 const mythRows = () => SUBJECTS.map(s => { const [n, all] = qCount(s.id); return [`${s.name} 문제 모으기`, n, all, S.flags['myth_' + s.id] ? '보상을 받았어요!' : '한 번이라도 맞힌 문제 수. 다 모으면 공박사님께!']; })
   .concat([['도감 채우기', ...dexGoal(), S.flags.myth_dex ? '보상을 받았어요!' : '200종을 모으면 공박사님께!']])
   .map(([t, n, all, d]) => `<span class="grow">${t}<br><span class="sm">${d}</span></span><span class="hpb" style="width:26%"><span class="bar"><i style="width:${Math.min(100, n / all * 100)}%"></i></span></span><span style="width:18%;text-align:right">${n}/${all}</span>`);
+// ================== 학습 결과 제출 (클래스룸에 붙여 넣을 글) ==================
+// S.miss = { 문제 글자(QBOOK key): [틀린 횟수, 상태] }  상태 0: 아직 다시 못 맞힘, 1: 그 뒤 맞힘, 2: 모름(이 기능이 생기기 전 오답노트에서 옮긴 것)
+const MISS_SHOW = 5; // 글에 넣을 '자주 틀린 문제' 수
+function missBook() {
+  if (S.miss) return S.miss;
+  const byText = new Map(QBOOK.map(q => [q.text, q.key])); S.miss = {};
+  for (const n of S.notes || []) { const k = byText.get(n.q); if (k) S.miss[k] = [(S.miss[k] ? S.miss[k][0] : 0) + 1, 2]; }
+  return S.miss;
+}
+// 문제를 풀 때마다 qMark 가 부른다 (오답노트에 적기 전이라 두 번 세지 않는다)
+function missMark(q, ok) {
+  const b = QKEY[q.u + ':' + q.i]; if (!b) return; const m = missBook(), r = m[b.key];
+  if (!ok) m[b.key] = [(r ? r[0] : 0) + 1, 0]; else if (r) r[1] = 1;
+}
+function submitText(now = new Date()) {
+  const pct = (n, ok) => Math.round(ok / n * 100), line = s => String(s).replace(/\s*\n\s*/g, ' '), out = [];
+  const mins = Math.floor((S.playMs || 0) / 60000), all = Object.values(S.stats).reduce((a, [n, ok]) => [a[0] + n, a[1] + ok], [0, 0]);
+  out.push('[국어 포켓몬 학습 결과]', `게임 이름: ${S.name}`, `날짜: ${now.getFullYear()}년 ${now.getMonth() + 1}월 ${now.getDate()}일`,
+    `푼 문제: ${all[0]}개 (정답 ${all[1]}개, 정답률 ${all[0] ? pct(...all) : 0}%)`);
+  for (const s of SUBJECTS) { const [n, t] = qCount(s.id); out.push(`맞혀 본 ${s.name} 문제: ${t}개 중 ${n}개`); }
+  out.push(`플레이 시간: ${Math.floor(mins / 60)}시간 ${mins % 60}분`);
+  const units = [];
+  for (const s of SUBJECTS) {
+    out.push('', SUBJECTS.length > 1 ? `■ ${s.name} 단원별 정답률` : '■ 단원별 정답률');
+    for (const u of s.units) { const [n, ok] = S.stats[u] || [0, 0]; if (n) units.push([UNITS[u], pct(n, ok), n]); out.push(`- ${UNITS[u]}: ${n ? `${pct(n, ok)}% (${n}문제 중 ${ok}개 정답)` : '아직 안 풀었음'}`); }
+  }
+  const weak = units.filter(x => x[2] >= 5 && x[1] < 80).sort((a, b) => a[1] - b[1])[0]; // 다섯 문제는 풀어야 판단한다
+  if (weak) out.push(`→ 더 공부할 단원: ${weak[0]}`);
+  const m = missBook(), top = QBOOK.filter(q => m[q.key]).sort((a, b) => m[b.key][0] - m[a.key][0] || (m[a.key][1] === 1) - (m[b.key][1] === 1)).slice(0, MISS_SHOW);
+  out.push('', '■ 자주 틀린 문제');
+  if (!top.length) out.push('- 틀린 문제가 없음');
+  top.forEach((q, i) => {
+    const [n, st] = m[q.key], note = (S.notes || []).find(x => x.q === q.text);
+    out.push(`${i + 1}. ${line(q.text)}`, `   ${n}번 틀림${st === 1 ? ', 그 뒤 맞힘' : st === 0 ? ', 아직 다시 맞히지 못함' : ''}`);
+    if (note) out.push(`   내가 고른 답: ${line(note.mine)}`);
+    out.push(`   정답: ${line(q.ans)}`);
+  });
+  return out.join('\n');
+}
+async function submitMenu() {
+  if (!Object.values(S.stats).some(([n]) => n)) { toast('아직 푼 문제가 없어요. 문제를 풀고 다시 와요!', 2400); return; }
+  const text = submitText(); save();
+  return new Promise(res => {
+    const el = document.createElement('div'); el.className = 'panel box savecode submitbox';
+    el.innerHTML = '<h3><span>학습 결과 제출하기</span></h3><textarea spellcheck="false" readonly aria-label="학습 결과"></textarea><div class="sc-btns"></div><div class="foot">[글 복사]를 누르고, 클래스룸 과제에 붙여 넣은 뒤 제출하세요.</div>';
+    const ta = el.querySelector('textarea'), btns = el.querySelector('.sc-btns'); ta.value = text;
+    const mk = (label, fn) => { const b = document.createElement('button'); b.textContent = label; b.onclick = fn; btns.appendChild(b); };
+    const copy = async () => {
+      let ok = false; try { await navigator.clipboard.writeText(text); ok = true; } catch (e) { ta.focus(); ta.select(); try { ok = document.execCommand('copy'); } catch (e2) { } ta.blur(); }
+      toast(ok ? '복사했어요! 클래스룸에 붙여 넣어요 (Ctrl+V)' : '글을 길게 눌러 직접 복사해 주세요', 2600);
+    };
+    const done = () => { off(); el.remove(); SFX.sel(); res(); };
+    mk('글 복사', copy); mk('닫기', done); ui.appendChild(el);
+    const off = pushHandler(a => { if (a === 'a') copy(); else if (a === 'b') done(); else if (a === 'up' || a === 'down') ta.scrollTop += (a === 'up' ? -1 : 1) * ta.clientHeight / 3; });
+  });
+}
 // ================== 공박사 전화 도우미: 지금 할 일 안내 ==================
 // GUIDE: 이야기 순서대로 적은 표. done 이 아직 거짓인 첫 줄이 '지금 할 일'이다. [이름, 끝났는지, 지도 id, 목표, 장소, 방법]
 // 방향은 화면 기준(위·아래·왼쪽·오른쪽)으로 쓴다: 학생이 화면을 보고 바로 움직일 수 있다.
