@@ -273,6 +273,9 @@ button:focus-visible{outline:3px solid #6ab0ff;outline-offset:2px}
 .wm-lb.top{transform:translate(-50%,-115%)}
 .worldmap .wm-f{font-size:1.95cqw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .wm-h b,.wm-h span{white-space:nowrap}.wm-h span{font-size:2.5cqw}
+.tc-bt h4{display:flex;justify-content:space-between;align-items:center}
+.tc-k{display:inline-flex;align-items:center;gap:.5cqw}.tc-k img{width:3.4cqw;height:3.4cqw}.tc-k i{width:2.8cqw;height:2.8cqw;border:.3cqw dashed #b8b4a8;border-radius:50%}
+.wm-lb.soon{color:#a9b6d4;background:rgba(16,24,44,.6);font-weight:400}
 </style>
 
 <div id="app">
@@ -3036,6 +3039,91 @@ API.mt3.ent({ id: 'phiL', kind: 'legend', sp: 'phi', lv: 50, x: 6, y: 6, dir: 'd
 API.den.ent({ id: 'eulerL', kind: 'legend', sp: 'euler', lv: 52, x: 11, y: 3, dir: 'down', flag: 'euler', need: () => S.champ > 0 && S.badges[7] });
 API.summit.ent({ id: 'zeroL', kind: 'legend', sp: 'zeroking', lv: 60, x: 8, y: 5, dir: 'down', flag: 'zeroking', need: () => S.flags.master });
 
+// ================== 관동지방: 지도·체육관 데이터 (1-가: 갈색시티) ==================
+// 새 마을을 더할 때: 지도를 만들고 KANTO_POS 의 자리에 addKanto(id, 이름) 로 올린다.
+const KANTO_ORIGIN = [700, 0]; // 성도 지도와 겹치지 않게 멀리 띄운다
+const KANTO_POS = { '회색시티': [-5, -4], '블루시티': [0, -4], '무지개시티': [-3, -2], '노랑시티': [0, -2], '보라타운': [3, -2], '갈색시티': [0, 0], '상록시티': [-5, 0], '태초마을': [-5, 2], '홍련마을': [-5, 4], '연분홍시티': [-1, 3] };
+const KANTO_ROADS = [['회색시티', '블루시티'], ['블루시티', '노랑시티'], ['노랑시티', '무지개시티'], ['노랑시티', '보라타운'], ['노랑시티', '갈색시티'], ['연분홍시티', '보라타운'], ['홍련마을', '연분홍시티'], ['홍련마을', '태초마을'], ['태초마을', '상록시티'], ['상록시티', '회색시티']];
+const KANTO_DONE = {}; // 이미 만든 마을 이름 → 지도 id
+const kantoXY = n => [KANTO_ORIGIN[0] + KANTO_POS[n][0] * 34, KANTO_ORIGIN[1] + KANTO_POS[n][1] * 34]; // 마을 가운데 좌표
+const regionOf = id => (MAPS[id] && MAPS[id].region) || 'johto';
+function addKanto(id, name) {
+  const m = MAPS[id], [cx, cy] = kantoXY(name);
+  m.region = 'kanto'; m.world = true; KANTO_DONE[name] = id;
+  WORLD[id] = { x: cx - Math.round(m.w / 2), y: cy - Math.round(m.h / 2), w: m.w, h: m.h };
+}
+KEYS.kticket = { name: '승선권', desc: '담청시티 항구의 배를 타고 관동지방을 오갈 수 있다.' };
+
+// ---------- 관동 체육관 ----------
+const kT = (name, pal, team, line, lose) => ({ title: '체육관 관원', name, pal, team: team.map(([id, lv]) => [g2sp(id), lv]), line, lose });
+const KGYMS = [
+  { label: '갈색시티', floor: '#dfe4ee', name: '전하', badge: '번쩍배지', unit: 0, team: [[101, 46], [82, 47], [125, 48], [26, 50]].map(([id, lv]) => [g2sp(id), lv]), reward: [['candy', 2], ['hball', 5]],
+    intro: ['어서 와! 갈색시티 체육관 관장 전하야. 임금님 부르는 그 전하 말고, 전기의 전하!', '글자는 같아도 뜻이 다른 말, 동음이의어지. 헷갈리면 앞뒤 문맥을 봐!', '차단기를 순서대로 올린 걸 보니 글쓰기 과정은 잘 아는구나.\n그럼 실전에서도 침착한지 볼까?'],
+    win: '찌릿했어! 너, 급할 때도 문제를 끝까지 읽는구나.',
+    after: '북쪽과 동쪽 도로는 지금 정비하는 중이래. 길이 열리면 다음 체육관에 도전해 봐!',
+    tr: [kT('건전', 't4', [[100, 44], [81, 44]], '차단기 순서? 글을 쓰기 전에 뭘 먼저 하는지 떠올려 봐!', '내 배터리가 다 됐다…'), kT('나사', 't2', [[180, 45], [25, 45]], '고쳐쓰기를 맨 처음에 하는 사람은 없겠지?', '나사가 하나 풀렸나 봐…'), kT('용접', 't3', [[101, 45], [81, 45]], '글감을 모았으면 짜임새 있게 늘어놓아야지!', '불꽃 튀는 승부였어!')] },
+];
+// 글쓰기 과정 차단기: 바른 순서로 올려야 관장 앞의 전기 울타리가 꺼진다
+const KG0_STEPS = ['계획하기', '내용 생성·선정하기', '내용 조직하기', '표현하기', '고쳐쓰기'];
+GYM_MAP.K0 = `wwwwwwwwwwwwwwww
+wwwwwwwwwwwwwwww
+wqffffffZfffffqw
+wffffffffffffffw
+wffffffffffffffw
+wqqqqqqffqqqqqqw
+wffffffffffffffw
+wffffffffffffffw
+wfffffCffffffffw
+wqqffqqqqqqffqqw
+wffffffffffffffw
+wfffffffffBffffw
+wffffffffffffffw
+wqqqqqffffqqqqqw
+wffffffffffffffw
+wfffffAffffffffw
+wqffffffffffffqw
+wffffffffffffffw
+wwwwwwwMMwwwwwww`;
+{
+  const a = gymRoom('K0', KGYMS[0]); a.m.region = 'kanto'; a.m.gym = undefined;
+  const L = a.m.ents.find(e => e.kind === 'leader'); L.kind = 'kleader'; L.n = 0;
+  [[7, 5], [8, 5]].forEach(([x, y], i) => a.ent({ id: 'kbar0' + i, kind: 'kbar', x, y }));
+  [[13, 7, 0], [2, 15, 1], [13, 11, 2], [2, 7, 3], [2, 11, 4]].forEach(([x, y, k]) => a.ent({ id: 'ksw' + k, kind: 'kswitch', k, x, y }));
+}
+
+// ---------- 갈색시티 ----------
+{
+  const news = house('kvermNews', '항구 신문사', [
+    { id: 'keditor', kind: 'keditor', x: 6, y: 5, dir: 'left', pal: 'prof' },
+    { id: 'kreporter', kind: 'npc', x: 2, y: 4, dir: 'right', pal: 't1', lines: ['기자: "배가 늦었다"와 "배가 늦었다고 한다"는 달라요.', '기자: 뒤의 문장은 남에게 들은 말을 옮긴 간접 인용이거든요.\n누가 한 말인지 꼭 확인하고 쓴답니다!'] }]);
+  const inn = house('kvermInn', '갈색시티 여관', [
+    { id: 'kinn', kind: 'npc', x: 6, y: 5, dir: 'left', pal: 'mom', lines: ['여관 주인: 바다 건너 성도에서 왔다고? 먼 길 왔구나!', '여관 주인: 돌아가고 싶으면 항구의 선원에게 말하렴. 배는 언제든 다시 탈 수 있단다.'] },
+    { id: 'kguest', kind: 'npc', x: 2, y: 5, dir: 'right', pal: 'elder', lines: ['손님: 관동에는 마을이 열 곳이나 있다네.', '손님: 지도를 펴 보게. 흐릿하게 그려진 마을은 길이 열리면 갈 수 있을 걸세.'] }]);
+  const a = townGen('kverm', { name: '갈색시티', theme: 'lake', unit: 0, w: 26, h: 22, cx: 13, cy: 9, exits: [], pond: 0, deco: 6, blds: [
+    { x: 3, y: 2, w: 6, roof: 'G', d: 3, to: 'gymK0', emblem: '전' }, { x: 16, y: 2, w: 4, roof: 'C', d: 2, to: 'center', ret: 1 },
+    { x: 3, y: 11, w: 4, roof: 'M', d: 2, to: 'mart', ret: 1, arrive: [4, 6] }, { x: 8, y: 11, w: 4, roof: 'B', d: 1, to: 'kvermNews', emblem: '글' }, { x: 16, y: 11, w: 4, roof: 'H', d: 1, to: 'kvermInn' }] });
+  news.m.region = inn.m.region = 'kanto';
+  a.rect(2, 16, 23, 16, '=').rect(2, 17, 23, 20, '~');
+  a.sign(11, 8, '갈색시티\n노을빛 바다와 배가 드나드는 항구');
+  a.sign(2, 7, '갈색시티 체육관\n관장: 전하\n"막히면 앞 단계로 돌아가라!"');
+  a.ent({ id: 'kvN', kind: 'npc', x: 13, y: 1, dir: 'down', pal: 'guard', lines: ['경비원: 북쪽 도로는 정비 중이라 아직 지나갈 수 없어.', '경비원: "길이 막혔다"는 피동 표현이지. 막은 사람은… 바로 나야.'] });
+  a.ent({ id: 'kvE', kind: 'npc', x: 23, y: 9, dir: 'left', pal: 'guard', lines: ['경비원: 동쪽 도로도 정비 중이야. 공사가 끝나면 열어 줄게!'] });
+  a.ent({ id: 'kv1', kind: 'npc', x: 9, y: 9, dir: 'down', pal: 'kid', wander: 1, lines: ['꼬마: 체육관 차단기에는 글자가 적혀 있어!', '꼬마: 글을 쓰는 차례대로 올리면 울타리가 꺼진대.'] });
+  a.ent({ id: 'kv2', kind: 'npc', x: 18, y: 9, dir: 'down', pal: 't2', wander: 1, lines: ['아가씨: 친구랑 다퉜는데 "너 때문이야!" 대신\n"나는 그때 속상했어."라고 말해 봤어.', '아가씨: 그랬더니 친구도 자기 마음을 말해 주더라.'] });
+  a.ent({ id: 'kv3', kind: 'npc', x: 6, y: 16, dir: 'up', pal: 'swim', lines: ['낚시꾼: 출처를 모르는 소문은 물고기 크기 같아.\n전해질수록 점점 커지거든!'] });
+  a.ent({ id: 'ksailor2', kind: 'ksail', x: 17, y: 16, dir: 'up', pal: 'ksailor' });
+  a.hide(3, 9, 'hpotion', 2);
+  a.m.ship = { x: 14, y: 17, w: 6, h: 3 };
+  addKanto('kverm', '갈색시티');
+}
+// 담청시티 항구: 배와 선원 (지도 칸은 바꾸지 않는다)
+API.harbor.ent({ id: 'ksailor1', kind: 'ksail', x: 17, y: 16, dir: 'up', pal: 'ksailor' });
+MAPS.harbor.ship = { x: 14, y: 17, w: 6, h: 3 };
+
+// ---------- 관장 그림·배지 (자체 디자인) ----------
+PEOPLE.LK0 = { name: '전하', sex: 'f', skin: '#eab88a', hair: { style: 'bob', col: '#2a4a6a' }, eye: { style: 'bright', col: '#2a6a8a' }, mouth: 'grin', cap: '#f0c020', capGlyph: '電', vest: '#e8702a', top: '#f4f4f4', bottom: '#2e4a66', shoe: '#5a3a1a', pose: 'hips' };
+BADGE_ART[8] = K => { K.E('#1e2a5a', 10, 10, 9, 9); K.E('#3a5ab8', 10, 10, 7.4, 7.4); K.F('#a86a10', 'M12.4 2.4 L4.8 11.2 L9.2 11.2 L7.2 17.8 L15.4 8.6 L10.8 8.6 Z'); K.F('#ffe050', 'M11.4 4.4 L6.6 10.2 L10.4 10.2 L8.8 15 L13.6 9.6 L9.6 9.6 Z'); };
+
 // ================== 포켓몬 골드 · 중2 국어 모험 엔진 ==================
 const $ = s => document.querySelector(s);
 const cv = $('#cv'), ctx = cv.getContext('2d');
@@ -3535,6 +3623,7 @@ function entVisible(e) {
     case 'item': return !S.flags['item:' + e.id];
     case 'starter': return !S.party.length;
     case 'qdoor': return !S.flags['qd:' + e.id];
+    case 'kbar': return !S.flags.kgym0;
     case 'faketree': return !S.flags.faketree;
     case 'legend': return !S.flags[e.flag] && (e.sp !== 'dragon' || S.keys.gfeather) && (!e.need || e.need());
     case 'friday': return isFriday() && !S.flags.turtle;
@@ -3555,6 +3644,7 @@ function entVisible(e) {
 }
 function entAt(x, y, except) { return CUR.ents.find(e => e !== except && entVisible(e) && ((e.x === x && e.y === y) || (e.mv && e.mv.tx === x && e.mv.ty === y))); }
 function walkable(x, y) {
+  const sh = CUR.ship; if (sh && x >= sh.x && x < sh.x + sh.w && y >= sh.y && y < sh.y + sh.h) return false;
   const t = tileAt(x, y);
   if (t === '~') return !!S.keys.tube;
   return !SOLID.has(t);
@@ -3795,7 +3885,8 @@ H.prof = async () => {
     S.flags.profTalked = 1; return;
   }
   if (S.badges[7] && !S.flags.mball) { S.flags.mball = 1; await sayAll(['공박사: 배지 8개라니! 정말 장하구나.', '이건 내가 연구하던 특별한 볼이란다. 문제만 맞히면 무조건 잡히지!']); return giveItem('mball', 1); }
-  if (S.champ && !S.keys.sfeather) { await sayAll(['공박사: 챔피언이 되었다고? 이건 은빛 깃털이란다.', '바닷길 한가운데 동굴 깊은 곳에서 무언가가 기다린다는 전설이 있지.']); return giveKey('sfeather'); }
+  if (S.champ && !S.keys.sfeather) { await sayAll(['공박사: 챔피언이 되었다고? 이건 은빛 깃털이란다.', '바닷길 한가운데 동굴 깊은 곳에서 무언가가 기다린다는 전설이 있지.']); await giveKey('sfeather'); return kantoTicket(); }
+  if (S.champ && !S.keys.kticket) return kantoTicket();
   const n = Object.keys(S.caught).length;
   return sayAll([`공박사: 도감에 ${n}종이 등록됐구나!`, n < 20 ? '여러 지역의 풀숲과 물가를 돌아다니며 다양한 포켓몬을 만나 보렴.' : '훌륭해! 도감 연구가들이 너를 보면 기뻐할 거야.']);
 };
@@ -4497,7 +4588,7 @@ const F2 = (() => {
     if (t === 'L') return ledgeTile(th);
     if (t === 'F') return fenceTile(th);
     if (t === 'S') return signTile(th);
-    const gymCol = () => { const d = Object.values(CUR.warps).find(w => /^gym\d$/.test(w.to)); return GYM_COL[d ? +d.to.slice(3) : 0]; };
+    const gymCol = () => { const d = Object.values(CUR.warps).find(w => /^gym\d$/.test(w.to)); return CUR.region === 'kanto' ? '#e0a020' : GYM_COL[d ? +d.to.slice(3) : 0]; };
     const roofCol = n => ROOF[n] || (n === 'G' ? gymCol() : null);
     if (ROOF[t] || t === 'G') { const col = roofCol(t); return roofTile(col, nb(x, y, n => roofCol(n) === col)); }
     const wallish = n => n === 'W' || (n !== undefined && /\d/.test(n) && (CUR.warps[n] || {}).door);
@@ -4536,6 +4627,7 @@ function drawWorld(now) {
   ctx.fillStyle = '#101018'; ctx.fillRect(0, 0, 240, 160);
   const tx0 = Math.max(0, Math.floor(camX / 16)), ty0 = Math.max(0, Math.floor(camY / 16)), wf = Math.floor(now / 500) % 2;
   for (let ty = ty0; ty <= ty0 + 10 && ty < CUR.h; ty++) for (let tx = tx0; tx <= tx0 + 15 && tx < CUR.w; tx++) ctx.drawImage(tileFor(tileAt(tx, ty), tx, ty, wf), tx * 16 - camX, ty * 16 - camY);
+  if (CUR.ship) drawShip(CUR.ship.x * 16 - camX, CUR.ship.y * 16 - camY + Math.round(Math.sin(now / 700)));
   for (const b of CUR.blds) {
     const em = b.emblem || ({ C: '+', M: 'M' })[b.roof]; if (!em) continue;
     const x = (b.x + b.w / 2) * 16 - camX, y = (b.y + 1) * 16 - camY;
@@ -4564,6 +4656,8 @@ function drawWorld(now) {
     const e = o.e, [ex, ey] = pos(e), sx = Math.round(ex * 16 - camX), sy = Math.round(ey * 16 - camY);
     if (e.kind === 'item' || e.kind === 'starter') { drawBall(sx + 8, sy + 8, e.kind === 'starter' ? '#e04a4a' : '#f0c040'); continue; }
     if (e.kind === 'qdoor') { drawQdoor(sx, sy); continue; }
+    if (e.kind === 'kswitch') { drawKSwitch(sx, sy, e); continue; }
+    if (e.kind === 'kbar') { drawKBar(sx, sy, now); continue; }
     const bigSp = { faketree: 'tree', legend: e.sp, friday: 'turtle', redfish: 'fishr', beasts: e.sp || 'beastO', sick: 'sheep2' }[e.kind];
     if (bigSp) { const k = e.kind === 'faketree' ? 22 : 30; drawMon(bigSp, 'front', sx + 8 - k / 2, sy + 14 - k + (e.kind === 'faketree' ? Math.round(Math.sin(now / 150)) : Math.sin(now / 400) * 2), k); continue; }
     ctx.fillStyle = '#0003'; ctx.fillRect(sx + 3, sy + 13, 10, 2);
@@ -5958,7 +6052,7 @@ function flyTowns() {
 function grantPlane() { if (S && S.badges && S.badges[4] && !S.keys.plane) { S.keys.plane = 1; toast('좌표 종이비행기를 받았어요! (START 메뉴 → 날아가기)'); } }
 async function flyMenu() {
   if (!CUR.world || CUR.indoor || CUR.dark || CUR.cave || CUR.theme === 'cave') { toast('좌표 종이비행기는 탁 트인 바깥에서만 날릴 수 있어요'); return false; }
-  const list = flyTowns().filter(t => S.fog && S.fog[t.id]);
+  const list = flyTowns().filter(t => S.fog && S.fog[t.id] && regionOf(t.id) === regionOf(CUR.id)); // 다른 지방은 배로만 오간다
   if (!list.length) { toast('아직 가 본 마을이 없어요'); return false; }
   const i = await chooseList({ title: '날아가기', sub: '좌표 종이비행기 · 가 본 마을만 고를 수 있어요', rows: list.map(t => `<span class="grow">${t.name}${t.id === CUR.id ? ' <span class="sm">(지금 여기)</span>' : ''}</span>`), foot: 'A: 날아가기 · B: 취소' });
   if (i < 0) return false;
@@ -6165,7 +6259,7 @@ function trainerCard() {
     const has = !!S.badges[i];
     return `<div class="tc-b ${has ? '' : 'no'}"><span class="no1">${i + 1}</span><img class="face" src="${faceIcon('L' + i)}" alt="">${has ? `<img class="bd" src="${badgeIcon(i, 72)}" alt="">` : '<i class="slot"></i>'}<span class="n">${has ? G.badge : G.name}</span></div>`;
   }).join('');
-  return overlay(`<div class="tc-top"><div class="tc-info"><span class="nm">이름 / ${S.name}</span><span>ID No.</span><span class="v">${id}</span><span>소지금</span><span class="v">${S.money.toLocaleString()}원</span><span>도감</span><span class="v">만남 ${seen} · 잡음 ${caught}</span><span>모험 시간</span><span class="v">${Math.floor(mins / 60)}시간 ${mins % 60}분</span></div><img class="tc-hero" src="${personCanvas('hero').toDataURL()}" alt=""></div><div class="tc-bt"><h4>체육관 배지 ${S.badges.filter(Boolean).length} / 8</h4><div class="tc-badges">${cells}</div></div>`, 'tcard');
+  return overlay(`<div class="tc-top"><div class="tc-info"><span class="nm">이름 / ${S.name}</span><span>ID No.</span><span class="v">${id}</span><span>소지금</span><span class="v">${S.money.toLocaleString()}원</span><span>도감</span><span class="v">만남 ${seen} · 잡음 ${caught}</span><span>모험 시간</span><span class="v">${Math.floor(mins / 60)}시간 ${mins % 60}분</span></div><img class="tc-hero" src="${personCanvas('hero').toDataURL()}" alt=""></div><div class="tc-bt"><h4>체육관 배지 ${S.badges.filter(Boolean).length} / 8${kantoCard()}</h4><div class="tc-badges">${cells}</div></div>`, 'tcard');
 }
 async function reportMenu() {
   const rows = [1, 2, 3, 4, 5, 6].map(u => { const [n, ok] = S.stats[u]; const p = n ? Math.round(ok / n * 100) : 0; return `<span class="grow">${UNITS[u]}<br><span class="sm">${n ? `${n}문제 중 ${ok}개 정답` : '아직 안 풀었어요'}</span></span><span class="hpb" style="width:30%"><span class="bar"><i class="${p >= 70 ? '' : p >= 40 ? 'mid' : 'low'}" style="width:${p}%"></i></span></span><span style="width:12%;text-align:right">${n ? p + '%' : '-'}</span>`; });
@@ -6174,6 +6268,101 @@ async function reportMenu() {
   rows.unshift(`<span class="grow badgeicons">배지 ${S.badges.filter(Boolean).length}/8 ${GYMS.map((L, i) => S.badges[i] ? `<img src="${badgeIcon(i, 48)}" alt="${L.badge}">` : '<span style="color:#bbb">☆</span>').join('')}<br><span class="sm">전체 ${tot[0]}문제 · 정답률 ${tot[0] ? Math.round(tot[1] / tot[0] * 100) : 0}% · 도감 만남 ${Object.keys(S.seen).length}종 · 잡음 ${Object.keys(S.caught).length}종 · 플레이 ${Math.floor(mins / 60)}시간 ${mins % 60}분</span></span>`);
   await chooseList({ title: `${S.name}의 성적표`, sub: `소지금 ${S.money}원`, rows, foot: '정답률이 낮은 단원은 오답노트로 복습해요!' });
 }
+// ================== 관동지방: 이야기·행동 ==================
+PALS.ksailor = { h: '#f4f6fa', a: '#5a3a24', c: '#2a5a9a', p: '#f0f0f4' };
+PALS.LK0 = { h: '#f0c020', a: '#2a4a6a', c: '#e8702a', p: '#2e4a66' };
+const kBadges = () => S.kbadges || (S.kbadges = [0, 0, 0, 0, 0, 0, 0, 0]); // 성도 배지(S.badges)와 따로 둔다
+async function kantoTicket() {
+  await sayAll(['공박사: 챔피언에게 줄 소식이 하나 더 있단다.', '공박사: 바다 건너 관동지방에서 초대장이 왔어.\n그곳에도 체육관이 여덟 곳 있다는구나!', '공박사: 말이 통하는 곳이라도 사람마다 쓰는 표현은 다르지.\n많이 듣고, 많이 읽고 오렴.']);
+  await giveKey('kticket', '담청시티 항구의 선원에게 보여 주자!');
+}
+H.ksail = async () => {
+  const back = CUR.id === 'kverm';
+  if (!back && !S.keys.kticket) return sayAll(['선원: 이 배는 관동지방으로 가는 「한바다호」야!', S.champ ? '선원: 승선권이 있어야 탈 수 있어.\n연두마을 공박사님이 갖고 계신다던데?' : '선원: 승선권은 챔피언에게만 나온다더라.\n강해져서 다시 와!']);
+  await say(back ? '선원: 성도지방 담청시티로 돌아갈래?' : '선원: 승선권 확인! 관동지방 갈색시티로 떠날까?', { wait: false });
+  if (!await yesno()) return say('선원: 마음이 바뀌면 언제든 말해!');
+  await say('선원: 좋아, 출항이다! 뿌우우~');
+  hideTb(); S.bike = false;
+  fx = { kind: 'black', k: 0 }; await tween(200, k => fx.k = k);
+  KSAIL.k = 0; KSAIL.back = back; scene = 'ksail';
+  await tween(200, k => fx.k = 1 - k); fx = null;
+  try { await tween(2800, k => KSAIL.k = k); } finally { scene = 'world'; }
+  await warpTo(back ? 'harbor' : 'kverm', 16, 16, 'up');
+  if (!back && !S.flags.kantoIn) { S.flags.kantoIn = 1; await sayAll(['선원: 갈색시티에 도착했어! 여기가 관동지방의 바다 현관이지.', '선원: 체육관은 북서쪽이야. 먼저 보건실에 들러 두면 든든할걸?']); }
+};
+const KSAIL = { k: 0, back: false };
+function drawSail(now) {
+  ['#f8c890', '#fad8a4', '#fbe6bc', '#fdf0d4'].forEach((c, i) => { ctx.fillStyle = c; ctx.fillRect(0, i * 20, 240, 20); });
+  ctx.fillStyle = '#fff4d0'; ctx.beginPath(); ctx.arc(120, 78, 20, 0, 7); ctx.fill();
+  ctx.fillStyle = '#3a78c8'; ctx.fillRect(0, 80, 240, 80);
+  for (let y = 86; y < 160; y += 9) for (let i = 0; i < 9; i++) { const x = ((i * 31 + y * 7 + (KSAIL.back ? 1 : -1) * now / (190 - y)) % 270 + 270) % 270 - 20; ctx.fillStyle = y % 2 ? '#6aa8e8' : '#5494dc'; ctx.fillRect(x, y, 14, 2); }
+  const x = KSAIL.back ? 250 - KSAIL.k * 360 : -106 + KSAIL.k * 360;
+  drawShip(Math.round(x), 72 + Math.round(Math.sin(now / 260) * 2), KSAIL.back);
+  ctx.fillStyle = 'rgba(20,28,52,.8)'; ctx.fillRect(62, 8, 116, 18); ctx.fillStyle = '#fff'; ctx.font = 'bold 9px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText(KSAIL.back ? '관동 → 성도 항해 중' : '성도 → 관동 항해 중', 120, 17);
+}
+// 여객선 「한바다호」 (96×48, 자체 디자인)
+function drawShip(sx, sy, flip) {
+  const R = (x, y, w, h, c) => { ctx.fillStyle = c; ctx.fillRect(sx + (flip ? 96 - x - w : x), sy + y, w, h); };
+  R(38, 0, 10, 12, '#1c1c26'); R(39, 1, 8, 11, '#e8904a'); R(39, 4, 8, 3, '#fff4dc');
+  R(56, 2, 8, 10, '#1c1c26'); R(57, 3, 6, 9, '#e8904a'); R(57, 5, 6, 2, '#fff4dc');
+  R(26, 11, 48, 9, '#1c1c26'); R(27, 12, 46, 8, '#ffffff'); for (let x = 30; x < 70; x += 6) R(x, 14, 4, 3, '#4aa0c8');
+  R(14, 19, 68, 9, '#1c1c26'); R(15, 20, 66, 8, '#f0f2f6'); for (let x = 18; x < 78; x += 6) R(x, 22, 4, 3, '#4aa0c8');
+  for (let i = 0; i < 15; i++) { const l = Math.floor(i * .7), r = Math.floor(i * .9); R(2 + l, 27 + i, 92 - l - r, 1, '#1c1c26'); R(3 + l, 27 + i, 90 - l - r, 1, i < 2 ? '#ffffff' : i < 5 ? '#2a9a8a' : i < 12 ? '#1f5f78' : '#a83a3a'); }
+  for (let x = 16; x < 80; x += 9) R(x, 34, 3, 3, '#f8e8a0');
+  R(6, 42, 82, 1, '#eaf8ff'); R(12, 44, 70, 1, '#9cd4f8');
+}
+function drawKSwitch(sx, sy, e) {
+  const on = S.flags.kgym0 || (S.flags.kg0n || 0) > e.k, R = (x, y, w, h, c) => { ctx.fillStyle = c; ctx.fillRect(sx + x, sy + y, w, h); };
+  R(2, 14, 12, 2, '#0003'); R(2, 1, 12, 13, '#26263a'); R(3, 2, 10, 11, '#9aa4b8'); R(3, 2, 10, 1, '#d0d8e6'); R(6, 4, 4, 7, '#3a3a4a');
+  R(6, on ? 4 : 8, 4, 3, on ? '#5af07a' : '#e84a4a'); R(11, 3, 1, 1, on ? '#5af07a' : '#7a2a2a');
+}
+function drawKBar(sx, sy, now) {
+  const R = (x, y, w, h, c) => { ctx.fillStyle = c; ctx.fillRect(sx + x, sy + y, w, h); };
+  R(0, 0, 16, 16, 'rgba(255,230,90,.25)');
+  for (let r = 0; r < 3; r++) for (let x = 0; x < 16; x += 2) R(x, 3 + r * 5 + ((x / 2 + r + Math.floor(now / 90)) % 3) - 1, 2, 2, r % 2 ? '#fff6b0' : '#ffd020');
+}
+H.kbar = () => say('파지직! 전기 울타리가 길을 막고 있다.\n방 곳곳의 차단기 5개를 바른 순서로 올려야 꺼질 것 같다.\n(순서: 글을 쓰는 과정)');
+H.kswitch = async e => {
+  if (S.flags.kgym0) return say(`「${KG0_STEPS[e.k]}」 차단기다. 이미 전기 울타리가 꺼졌다.`);
+  const n = S.flags.kg0n || 0;
+  if (n > e.k) return say(`「${KG0_STEPS[e.k]}」 차단기는 이미 올라가 있다.\n(지금까지 ${n}개)`);
+  await say(`「${KG0_STEPS[e.k]}」라고 적힌 차단기다.\n글쓰기 과정의 ${n + 1}번째로 올릴까?`, { wait: false });
+  if (!await yesno()) return;
+  if (e.k !== n) { S.flags.kg0n = 0; SFX.no(); return say('찌릿! 순서가 틀렸다. 차단기가 모두 내려갔다.\n글을 쓸 때 무엇부터 하는지 다시 떠올려 보자.'); }
+  S.flags.kg0n = n + 1; SFX.lvl();
+  if (n + 1 < KG0_STEPS.length) return say(`철컥! ${n + 1}번째 차단기가 올라갔다.`);
+  S.flags.kgym0 = 1; await say('철컥! 다섯 과정이 모두 이어졌다.\n관장 앞의 전기 울타리가 꺼졌다!');
+};
+H.keditor = async () => {
+  if (S.flags.kNews) return say('편집장: 네 덕분에 이번 호는 틀린 곳이 하나도 없었어!');
+  await say('편집장: 마감이 코앞인데 확인할 문제가 세 개나 남았어!\n잇달아 맞혀 주면 사례할게. 도와줄래?', { wait: false });
+  if (!await yesno()) return say('편집장: 으으, 마감…');
+  for (let i = 1; i <= 3; i++) { const r = await quiz(0, { title: `신문사 교열 ${i}/3` }); if (!r.ok) return say('편집장: 아깝다! 해설을 읽고 다시 도와줘.'); }
+  S.flags.kNews = 1; await say('편집장: 완벽해! 이건 약속한 사례야.'); return giveItem('revive', 3);
+};
+H.kleader = async e => {
+  const n = e.n, G = KGYMS[n], B2 = kBadges(), mkTeam = () => G.team.map(([sp, lv]) => mkMon(sp, lv, false, HPMUL.leader));
+  const tr = { title: '관장', name: G.name, pal: 'LK' + n, lose: G.win };
+  if (B2[n]) {
+    await say(`관장 ${G.name}: 또 왔구나! 복습 삼아 한 번 더 붙어 볼래?`, { wait: false });
+    if (!await yesno()) return say(`관장 ${G.name}: ${G.after}`);
+    await battle({ kind: 'leader', team: mkTeam(), trainer: tr, money: 0, unit: G.unit }); return;
+  }
+  const left = MAPS['gymK' + n].ents.filter(t => t.kind === 'trainer' && !S.flags['tr:' + t.id]).length;
+  if (left) return say(`관장 ${G.name}: 먼저 우리 체육관 관원을 모두 이기고 와!\n(남은 관원 ${left}명)`);
+  await sayAll(G.intro.map(l => `관장 ${G.name}: ${l}`));
+  const r = await battle({ kind: 'leader', team: mkTeam(), trainer: tr, money: G.team[G.team.length - 1][1] * 120, unit: G.unit });
+  if (r !== 'win') return;
+  B2[n] = 1; SFX.badge();
+  const pop = document.createElement('div'); pop.className = 'badgepop'; pop.innerHTML = `<img src="${badgeIcon(8 + n, 120)}" alt="">${G.badge}`; ui.appendChild(pop);
+  await say(`${jo(S.name, '은는')} 관장 ${G.name}에게서\n${jo(G.badge, '을를')} 받았다! (관동 배지 ${B2.filter(Boolean).length}/8)`);
+  pop.remove();
+  for (const [it, k] of G.reward) await giveItem(it, k);
+  await say(`관장 ${G.name}: ${G.after}`);
+};
+const kantoCard = () => S.flags.kantoIn ? `<span class="tc-k">관동 ${kBadges().filter(Boolean).length} / 8 ${kBadges().map((v, i) => v ? `<img src="${badgeIcon(8 + i, 48)}" alt="${KGYMS[i].badge}">` : '<i></i>').join('')}</span>` : '';
+
 // ---------- 타이틀 & 엔딩 ----------
 function drawTitle(now) {
   const bands = ['#5a8ae0', '#6a9ae6', '#7aaaea', '#8abaee', '#9ac8f2', '#b0d6f6'];
@@ -6327,10 +6516,14 @@ function fogReach(id) {
     for (let yy = Math.max(0, y - 5); yy <= Math.min(M.h - 1, y + 5); yy++) for (let xx = Math.max(0, x - 7); xx <= Math.min(M.w - 1, x + 7); xx++) rev.add(Math.floor(yy / FOGC) * cw + Math.floor(xx / FOGC));
   return FOG_REACH[id] = rev;
 }
-function worldMap() {
+function worldMap(region) {
   return new Promise(res => {
-    const ids = Object.keys(WORLD);
+    const hereAll = CUR.world ? { map: CUR.id, x: P.x, y: P.y } : S.lastOut;
+    region = region || (hereAll ? regionOf(hereAll.map) : 'johto');
+    const kanto = region === 'kanto', canSwitch = !!S.flags.kantoIn;
+    const ids = Object.keys(WORLD).filter(id => regionOf(id) === region), glades = hiddenGlades().filter(q => regionOf(q.id) === region);
     let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; for (const id of ids) { const W2 = WORLD[id]; x0 = Math.min(x0, W2.x); y0 = Math.min(y0, W2.y); x1 = Math.max(x1, W2.x + W2.w); y1 = Math.max(y1, W2.y + W2.h); }
+    if (kanto) for (const n in KANTO_POS) { const [x, y] = kantoXY(n); x0 = Math.min(x0, x - 13); y0 = Math.min(y0, y - 11); x1 = Math.max(x1, x + 13); y1 = Math.max(y1, y + 11); }
     const PAD = 6, WW = x1 - x0 + PAD * 2, HH = y1 - y0 + PAD * 2, sc = 2;
     const TX = x => (x - x0 + PAD) * sc, TY = y => (y - y0 + PAD) * sc;
     const cv = document.createElement('canvas'); cv.width = WW * sc; cv.height = HH * sc; const g = cv.getContext('2d');
@@ -6340,8 +6533,15 @@ function worldMap() {
     const fogOf = id => (S.fog || {})[id] || '';
     const seenAt = (id, x, y) => { const f = fogOf(id), cw = Math.ceil(MAPS[id].w / FOGC); return f[Math.floor(y / FOGC) * cw + Math.floor(x / FOGC)] === '1'; };
     const visited = id => /1/.test(fogOf(id));
+    // 관동: 아직 열리지 않은 마을과 길은 흐릿한 밑그림으로 보여 준다
+    if (kanto) {
+      g.fillStyle = '#34496e';
+      for (const [a, b] of KANTO_ROADS) { const [ax, ay] = kantoXY(a), [bx, by] = kantoXY(b); g.fillRect(TX(Math.min(ax, bx)) - 2, TY(ay) - 2, Math.abs(bx - ax) * sc + 4, 4); g.fillRect(TX(bx) - 2, TY(Math.min(ay, by)) - 2, 4, Math.abs(by - ay) * sc + 4); }
+      for (const n in KANTO_POS) if (!KANTO_DONE[n]) { const [x, y] = kantoXY(n); g.fillStyle = '#4a628e'; g.fillRect(TX(x - 9), TY(y - 7), 18 * sc, 14 * sc); g.fillStyle = '#2c3f62'; g.fillRect(TX(x - 9) + 2, TY(y - 7) + 2, 18 * sc - 4, 14 * sc - 4); }
+    }
     // 길 먼저 (지역 그림이 길 끝을 덮도록)
     for (const P2 of WPATHS) {
+      if (regionOf(P2.a) !== region) continue;
       if (!seenAt(P2.a, ...P2.ea) && !seenAt(P2.b, ...P2.eb)) continue;
       g.fillStyle = P2.cave ? '#5a4632' : '#2e4a28'; for (const [cx, cy] of P2.cells) g.fillRect(TX(cx) - 2, TY(cy) - 2, sc + 4, sc + 4);
       g.fillStyle = P2.cave ? '#b89870' : '#e8d8a0'; for (const [cx, cy] of P2.cells) g.fillRect(TX(cx), TY(cy), sc, sc);
@@ -6356,18 +6556,19 @@ function worldMap() {
         g.fillStyle = tileCol(M, M.g[y][x]); g.fillRect(TX(W2.x + x), TY(W2.y + y), sc, sc);
       }
     }
-    const here = CUR.world ? { map: CUR.id, x: P.x, y: P.y } : S.lastOut;
+    const here = hereAll && regionOf(hereAll.map) === region ? hereAll : null;
     const labels = [];
     for (const id of ids) { if (!visited(id)) continue; const M = MAPS[id], W2 = WORLD[id]; const town = !M.wild && !M.cave; labels.push({ name: M.name, x: TX(W2.x + M.w / 2), y: town ? TY(W2.y) : TY(W2.y + M.h / 2), top: town, town, here: here && here.map === id }); }
-    for (const P2 of WPATHS) if (P2.cave && (seenAt(P2.a, ...P2.ea) || seenAt(P2.b, ...P2.eb))) { const c = P2.cells[Math.floor(P2.cells.length / 2)]; labels.push({ name: P2.name, x: TX(c[0]), y: TY(c[1]), town: false }); }
+    for (const P2 of WPATHS) if (P2.cave && regionOf(P2.a) === region && (seenAt(P2.a, ...P2.ea) || seenAt(P2.b, ...P2.eb))) { const c = P2.cells[Math.floor(P2.cells.length / 2)]; labels.push({ name: P2.name, x: TX(c[0]), y: TY(c[1]), town: false }); }
+    if (kanto) for (const n in KANTO_POS) if (!KANTO_DONE[n]) { const [x, y] = kantoXY(n); labels.push({ name: n, x: TX(x), y: TY(y), town: true, soon: true }); }
 
     const el = document.createElement('div'); el.className = 'worldmap';
-    el.innerHTML = `<div class="wm-h"><b>국어 지도</b><span>${here ? '<em>' + MAPS[here.map].name + '</em> · ' : ''}탐험 ${seenTiles >= allTiles ? 100 : Math.min(99, Math.round(seenTiles / allTiles * 100))}% · 숨은 빈터 ${hiddenGlades().filter(gladeFound).length}/${hiddenGlades().length}</span></div>
-      <div class="wm-box"><div class="wm-in"></div><div class="wm-zoom"><button data-z="in" title="확대">＋</button><button data-z="out" title="축소">－</button><button data-z="fit" class="wide">전체</button><button data-z="me" class="wide">나</button></div></div>
-      <div class="wm-f">방향키·끌기: 이동 · ＋/－·휠: 확대/축소 · A/B: 닫기 · 빈 곳: 안 가 본 곳·숨은 빈터</div>`;
+    el.innerHTML = `<div class="wm-h"><b>${canSwitch ? (kanto ? '관동 지도' : '성도 지도') : '국어 지도'}</b><span>${here ? '<em>' + MAPS[here.map].name + '</em> · ' : ''}탐험 ${seenTiles >= allTiles ? 100 : Math.min(99, Math.round(seenTiles / allTiles * 100))}%${glades.length ? ` · 숨은 빈터 ${glades.filter(gladeFound).length}/${glades.length}` : ''}</span></div>
+      <div class="wm-box"><div class="wm-in"></div><div class="wm-zoom"><button data-z="in" title="확대">＋</button><button data-z="out" title="축소">－</button><button data-z="fit" class="wide">전체</button><button data-z="me" class="wide">나</button>${canSwitch ? `<button data-z="reg" class="wide" title="다른 지방 지도 보기">${kanto ? '성도' : '관동'}</button>` : ''}</div></div>
+      <div class="wm-f">방향키·끌기: 이동 · ＋/－·휠: 확대/축소 · A/B: 닫기 · ${kanto ? '흐린 곳: 아직 길이 열리지 않은 마을' : '빈 곳: 안 가 본 곳·숨은 빈터'}${canSwitch ? ' · R: 지방 바꾸기' : ''}</div>`;
     const outer = el.querySelector('.wm-box'), box = el.querySelector('.wm-in');
     box.appendChild(cv);
-    const lbEls = labels.map(L2 => { const t = document.createElement('span'); t.className = 'wm-lb' + (L2.town ? ' town' : '') + (L2.here ? ' here' : '') + (L2.top ? ' top' : ''); t.textContent = L2.name; box.appendChild(t); return t; });
+    const lbEls = labels.map(L2 => { const t = document.createElement('span'); t.className = 'wm-lb' + (L2.town ? ' town' : '') + (L2.soon ? ' soon' : '') + (L2.here ? ' here' : '') + (L2.top ? ' top' : ''); t.textContent = L2.name; box.appendChild(t); return t; });
     let marker = null; if (here) { marker = document.createElement('i'); marker.className = 'wm-me'; marker.innerHTML = '<b>나</b>'; box.appendChild(marker); }
     ui.appendChild(el);
     const vw = () => outer.clientWidth, vh = () => outer.clientHeight;
@@ -6375,6 +6576,7 @@ function worldMap() {
     const LEVELS = [1, 1.5, 2.2, 3.2, 4.6, 6.5];
     let z = 2.2, cx = cv.width / 2, cy = cv.height / 2; // cx, cy: 화면 가운데에 오는 지도 좌표
     if (here) { const W2 = WORLD[here.map]; cx = TX(W2.x + here.x); cy = TY(W2.y + here.y); }
+    if (kanto || !here) z = 0; // 처음에는 지방 전체를 보여 준다
     function apply() {
       const fz = fitZ(); z = clamp(z, fz, 7);
       const w = cv.width * z, h = cv.height * z;
@@ -6401,16 +6603,18 @@ function worldMap() {
     el.querySelectorAll('.wm-zoom button').forEach(b => b.onclick = e => {
       e.stopPropagation(); const k = b.dataset.z;
       if (k === 'in') zoomBy(1); else if (k === 'out') zoomBy(-1);
+      else if (k === 'reg') swap();
       else if (k === 'fit') { z = fitZ(); apply(); SFX.mv(); }
       else if (k === 'me' && here) { const W2 = WORLD[here.map]; cx = TX(W2.x + here.x); cy = TY(W2.y + here.y); if (z < 3.2) z = 3.2; apply(); SFX.mv(); }
     });
     outer.addEventListener('wheel', e => { e.preventDefault(); const r = outer.getBoundingClientRect(); zoomBy(e.deltaY < 0 ? 1 : -1, e.clientX - r.left, e.clientY - r.top); }, { passive: false });
+    const swap = () => { off(); document.removeEventListener('keydown', kd, true); el.remove(); SFX.sel(); worldMap(kanto ? 'johto' : 'kanto').then(res); };
     let drag = null;
     outer.addEventListener('pointerdown', e => { if (e.target.closest('.wm-zoom')) return; drag = { x: e.clientX, y: e.clientY, cx, cy }; outer.setPointerCapture(e.pointerId); outer.classList.add('drag'); });
     outer.addEventListener('pointermove', e => { if (!drag) return; cx = drag.cx - (e.clientX - drag.x) / z; cy = drag.cy - (e.clientY - drag.y) / z; apply(); });
     const endDrag = () => { drag = null; outer.classList.remove('drag'); };
     outer.addEventListener('pointerup', endDrag); outer.addEventListener('pointercancel', endDrag);
-    const kd = e => { if (e.key === '+' || e.key === '=') { zoomBy(1); e.preventDefault(); e.stopPropagation(); } else if (e.key === '-' || e.key === '_') { zoomBy(-1); e.preventDefault(); e.stopPropagation(); } };
+    const kd = e => { if (canSwitch && e.code === 'KeyR') { swap(); e.preventDefault(); e.stopPropagation(); } else if (e.key === '+' || e.key === '=') { zoomBy(1); e.preventDefault(); e.stopPropagation(); } else if (e.key === '-' || e.key === '_') { zoomBy(-1); e.preventDefault(); e.stopPropagation(); } };
     document.addEventListener('keydown', kd, true);
     requestAnimationFrame(apply);
     const off = pushHandler(a => {
@@ -6422,6 +6626,7 @@ function worldMap() {
   });
 }
 function startWorld() {
+  kBadges(); if (S.champ && !S.keys.kticket) setTimeout(() => S.keys.kticket || scene !== 'world' || toast('공박사님이 찾고 있어요! (연두마을 연구소)'), 2600);
   for (const m of [...(S.party || []), ...(S.box || [])]) if (m && SP[m.sp] && m.lvl < 100 && m.xp >= need(m.lvl, m)) m.xp = need(m.lvl, m) - 1; // 성장 유형이 바뀐 포켓몬의 경험치 보정
   setTimeout(() => S.linkTrade ? tradeResume() : tradeEvoLater(), 1500);
   if (!S.keys.map && (S.flags.rival1 || S.badges.some(Boolean))) S.keys.map = 1; // 예전 저장: 지도 지급
@@ -6444,6 +6649,7 @@ function loop(now) {
     if (scene === 'world' && CUR) { updateWorld(dt); drawWorld(now); }
     else if (scene === 'battle' && B) drawBattle(now);
     else if (scene === 'title') drawTitle(now);
+    else if (scene === 'ksail') drawSail(now);
     else if (scene === 'evo' && EVO) drawEvo(now);
     drawFx();
   } catch (e) { console.error(e); }
