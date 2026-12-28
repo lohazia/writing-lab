@@ -276,7 +276,7 @@ button:focus-visible{outline:3px solid #6ab0ff;outline-offset:2px}
 .tc-bt h4{display:flex;justify-content:space-between;align-items:center}
 .tc-k{display:inline-flex;align-items:center;gap:.5cqw}.tc-k img{width:3.4cqw;height:3.4cqw}.tc-k i{width:2.8cqw;height:2.8cqw;border:.3cqw dashed #b8b4a8;border-radius:50%}
 .wm-lb.soon{color:#a9b6d4;background:rgba(16,24,44,.6);font-weight:400}
-</style>
+.wm-goal{background:#ffd21e;box-shadow:0 0 0 .6cqw rgba(255,210,30,.45);animation:wmgoal .9s steps(2,jump-none) infinite;z-index:4}.wm-goal b{top:auto;bottom:130%;color:#3a2a00;background:#ffd21e}@keyframes wmgoal{0%{opacity:1}100%{opacity:.25}}</style>
 
 <div id="app">
   <div id="console">
@@ -933,7 +933,7 @@ const SP = {
   // ── Ⅴ 지역 ──
   fish: { name: '닮음붕어', art: 'fish', type: '물', hp: 40, atk: 30, def: 50, moves: ['튀어오르기', '닮음비 물대포', '확대 축소 빔', 'SAS 소용돌이'], evo: [20, 'fish2'], dex: ['닮음몬', 0.9, 10, '작은 몸과 큰 몸이 꼭 닮았다. 넓이는 닮음비의 제곱으로 커진다.'] },
   fish2: { name: '닮음잉어왕', art: 'fish', v: 'deep', add: 'horns', big: 1.25, type: ['물', '비행'], hp: 76, atk: 80, def: 66, moves: ['물기', '닮음비 대해일', '확대 파괴광선', '닮음 소용돌이'], dex: ['닮음몬', 6.5, 235, '분노하면 몸이 닮음비 1 : 2로 커진다. 부피는 무려 8배.'] },
-  fishr: { name: '빨간 닮음잉어왕', art: 'fish', v: 'red', add: 'horns', big: 1.25, type: ['물', '비행'], hp: 80, atk: 84, def: 70, moves: ['물기', '닮음비 대해일', '확대 파괴광선', '닮음 소용돌이'], dex: ['닮음몬', 6.5, 235, '직각호수에 나타난 붉은 개체. 누군가 억지로 진화시켰다는 소문이 있다.'] },
+  fishr: { name: '빨간 닮음잉어왕', art: 'fish', v: 'red', add: 'horns', big: 1.25, type: ['물', '비행'], hp: 80, atk: 84, def: 70, moves: ['물기', '닮음비 대해일', '확대 파괴광선', '닮음 소용돌이'], dex: ['닮음몬', 6.5, 235, '분노의호수에 나타난 붉은 개체. 누군가 억지로 진화시켰다는 소문이 있다.'] },
   top: { name: '무게중심팽이', art: 'top', type: '에스퍼', hp: 48, atk: 54, def: 50, moves: ['회전 박치기', '중선 스핀', '2대1 분할', '무게중심 토네이도'], dex: ['무게중심몬', 0.6, 12, '무게중심 한 점으로만 서서 돈다. 중선을 2 : 1로 나누는 곳이 집이다.'] },
   dino: { name: '피타고라돈', art: 'dino', type: '바위', hp: 58, atk: 58, def: 52, moves: ['꼬리치기', '빗변 돌진', '직각 짓밟기', 'a²+b²=c² 브레스'], evo: [34, 'dino2'], dex: ['직각몬', 1.2, 59, '등의 판은 모두 직각삼각형이다. 3 : 4 : 5를 가장 좋아한다.'] },
   dino2: { name: '빗변룡', art: 'dino', v: 'cool', add: 'wings', big: 1.2, type: ['바위', '드래곤'], hp: 80, atk: 82, def: 72, moves: ['드래곤크루', '빗변 대돌진', '직각 대지진', '피타고라스 메테오'], dex: ['직각몬', 2.4, 180, '날개를 펼치면 직각삼각형 모양이 된다. 가장 긴 변은 늘 빗변이다.'] },
@@ -1001,7 +1001,7 @@ const KEYS = {
   water: { name: '물뿌리개', desc: '흔들리는 나무에 물을 뿌릴 수 있다.' },
   tube: { name: '수영 튜브', desc: '강과 바다 위를 지나갈 수 있다.' },
   medicine: { name: '비전약', desc: '아픈 포켓몬을 낫게 하는 약. 등대로 가져가자.' },
-  rscale: { name: '빨간 비늘', desc: '직각호수의 붉은 포켓몬이 떨어뜨린 비늘.' },
+  rscale: { name: '빨간 비늘', desc: '분노의호수의 붉은 포켓몬이 떨어뜨린 비늘.' },
   cardkey: { name: '카드 키', desc: '방송탑 3층 문을 여는 열쇠.' },
   gfeather: { name: '황금 깃털', desc: '인주시티 방울탑의 문을 연다고 한다.' },
   sfeather: { name: '은빛 깃털', desc: '바다 동굴 깊은 곳으로 이끈다고 한다.' },
@@ -2788,8 +2788,8 @@ API.hide1.m.warps[API.hide1.get(14, 1)].x = 13; API.hide1.m.warps[API.hide1.get(
   a.rect(14, 11, 16, 13, '~').set(13, 10, '*').set(17, 10, '*').rect(15, 14, 17, 14, '*');
   a.sign(12, 12, '연두마을\n모든 계산이 시작되는 곳');
   gateGuard(a, 10, 1, 11, 1, () => S.party.length > 0, '연구소 조수: 잠깐! 포켓몬 없이 풀숲에 들어가면 위험해!\n오른쪽 연구소의 공박사님께 먼저 가 봐.', '연구소 조수: 북쪽 29번 도로를 지나면 무궁시티이야. 조심해!', 'guard', 'aide');
-  gateGuard(a, 20, 7, 19, 6, () => S.badges.every(Boolean), '경비원: 동쪽은 석영고원으로 가는 242번 도로야.\n배지 8개를 모두 모은 트레이너만 갈 수 있어!', '경비원: 배지 8개! 석영고원으로 가는 길이 열렸다!');
-  a.ent({ id: 'tkid', kind: 'npc', x: 7, y: 11, dir: 'down', pal: 'kid', wander: true, lines: ['START(Shift 키)를 누르면 메뉴가 열려!', '"오답노트"에 틀린 문제가 다 모인대. 시험 전에 꼭 봐!', '29번 도로 중간에서 서쪽으로 빠지면 새싹 들판이 나와. 보물이 숨어 있대!', '턱이 진 언덕은 위에서 아래로 뛰어내릴 수만 있어. 돌아가는 길을 찾아봐!'] });
+  gateGuard(a, 20, 7, 19, 6, () => S.badges.every(Boolean), '경비원: 동쪽은 석영고원으로 가는 26·27번 도로야.\n배지 8개를 모두 모은 트레이너만 갈 수 있어!', '경비원: 배지 8개! 석영고원으로 가는 길이 열렸다!');
+  a.ent({ id: 'tkid', kind: 'npc', x: 7, y: 11, dir: 'down', pal: 'kid', wander: true, lines: ['START(Shift 키)를 누르면 메뉴가 열려!', '"오답노트"에 틀린 문제가 다 모인대. 시험 전에 꼭 봐!', '29번 도로 중간에서 서쪽으로 빠지면 46번 도로가 나와. 보물이 숨어 있대!', '턱이 진 언덕은 위에서 아래로 뛰어내릴 수만 있어. 돌아가는 길을 찾아봐!'] });
 }
 // 29번 도로 / 무궁시티 / 30번 도로
 routeGen('route1', { name: '29번 도로', theme: 'town', unit: 1, w: 24, h: 30, cx: 0, secret: 0, wild: ['bug', 'snake', 'bug', 'cat'], lv: [3, 5], ends: [['S', 10], ['N', 9], ['W', 15]], trainers: 3, items: [['potion', 2], ['ball', 2], ['potion', 1]], hidden: [['potion', 1]], flowers: 6, seed: 11 });
@@ -2803,9 +2803,9 @@ routeGen('route2', { name: '30번 도로', theme: 'forest', unit: 1, w: 26, h: 3
 townGen('cycle', { name: '도라지시티', theme: 'forest', unit: 1, w: 24, h: 20, exits: ['S', 'E'], blds: [
   { x: 2, y: 2, w: 6, roof: 'G', d: 3, to: 'gym0', emblem: 'Ⅰ' }, { x: 15, y: 2, w: 6, roof: 'B', d: 3, to: 'mt1', emblem: '탑' },
   { x: 2, y: 12, w: 4, roof: 'C', d: 2, to: 'center', ret: 1 }, { x: 15, y: 12, w: 4, roof: 'M', d: 2, to: 'mart', ret: 1, arrive: [4, 6] }, { x: 7, y: 12, w: 4, roof: 'H', d: 1, to: 'cycleH' }] });
-gateGuard(API.cycle, 22, 10, 21, 9, () => S.badges[0], '경비원: 동쪽 32번 도로부터는 포켓몬이 강해져.\n먼저 도라지시티 체육관에서 순환 배지를 따 와!', '경비원: 순환 배지! 동쪽으로 가도 좋아. 연결동굴은 어두우니 조심해!', 'guard', 'cycleE');
+gateGuard(API.cycle, 22, 10, 21, 9, () => S.badges[0], '경비원: 동쪽 32번 도로부터는 포켓몬이 강해져.\n먼저 도라지시티 체육관에서 윙배지를 따 와!', '경비원: 윙배지! 동쪽으로 가도 좋아. 연결동굴은 어두우니 조심해!', 'guard', 'cycleE');
 API.cycle.sign(9, 5, '도라지시티 체육관\n관장: 무한').sign(19, 9, '도라지탑\n수도승들이 수행하는 곳');
-API.cycle.ent({ id: 'cyn', kind: 'npc', x: 14, y: 16, dir: 'down', pal: 't1', wander: true, lines: ['0.333…은 분수로 3분의 1이야. 신기하지?', '동쪽 연결동굴은 너무 어두워. 도라지탑 장로님이 손전등을 갖고 계시대.', '30번 도로 동쪽 숲길 끝에 약수 숲이 있어. 깊이 들어가면 강한 포켓몬도 나온대.', '길가의 작은 나무는 가지치기 가위로 자를 수 있어. 그 뒤엔 대개 좋은 물건이 있지!'] });
+API.cycle.ent({ id: 'cyn', kind: 'npc', x: 14, y: 16, dir: 'down', pal: 't1', wander: true, lines: ['0.333…은 분수로 3분의 1이야. 신기하지?', '동쪽 연결동굴은 너무 어두워. 도라지탑 장로님이 손전등을 갖고 계시대.', '30번 도로 동쪽 숲길 끝에 31번 도로가 있어. 깊이 들어가면 강한 포켓몬도 나온대.', '길가의 작은 나무는 가지치기 가위로 자를 수 있어. 그 뒤엔 대개 좋은 물건이 있지!'] });
 routeGen('route3', { name: '32번 도로', theme: 'town', unit: '2a', w: 42, h: 21, cx: 1, pond: 1, wild: ['bird', 'bat', 'rock', 'mouse'], lv: [6, 9], ends: [['W', 10], ['E', 6]], trainers: 4, items: [['spotion', 1], ['sball', 1]], hidden: [['ether', 1]], flowers: 5, seed: 37 });
 routeGen('cave1', { name: '연결동굴', theme: 'cave', unit: '2a', w: 36, h: 21, fill: .65, cave: true, dark: true, wild: ['bat', 'rock', 'croc', 'bat'], lv: [7, 10], ends: [['W', 8], ['E', 9]], trainers: 3, items: [['potion', 2], ['revive', 1], ['ball', 3]], seed: 43 });
 { const a = API.cave1; a.rect(15, 1, 15, 13, '.'); a.rect(12, 14, 18, 16, '~'); a.rect(12, 13, 18, 13, '.'); a.ent({ id: 'turtleF', kind: 'friday', x: 15, y: 15, dir: 'up' }); a.sign(11, 13, '물가 안내판\n"금요일에만 이상한 그림자가 보인다"'); }
@@ -2814,9 +2814,9 @@ townGen('expo', { name: '고동마을', theme: 'town', unit: '2a', w: 22, h: 18,
   { x: 2, y: 2, w: 6, roof: 'G', d: 3, to: 'gym1', emblem: 'Ⅱ' }, { x: 14, y: 2, w: 4, roof: 'C', d: 2, to: 'center', ret: 1 },
   { x: 2, y: 11, w: 4, roof: 'M', d: 2, to: 'mart', ret: 1, arrive: [4, 6] }, { x: 13, y: 11, w: 4, roof: 'H', d: 1, to: 'expoH' }, { x: 7, y: 12, w: 3, roof: 'B', d: 1, to: 'well', emblem: '井' }] });
 gateGuard(API.expo, 5, 6, 4, 6, () => S.flags.wellClear, '로켓단 조무래기: 체육관 관장? 지금 우물에서 우리 일을 막으러 갔다가 혼쭐났지~\n덤비려면 우물로 와라! 히히!', '관장 호일이 체육관으로 돌아왔다!', 'grunt', 'expogrunt');
-gateGuard(API.expo, 11, 16, 12, 16, () => S.badges[1], '경비원: 남쪽 너도밤나무숲은 길이 험해. 지수 배지가 있어야 지나갈 수 있어!', '경비원: 지수 배지 확인! 숲의 작은 나무는 가위로 자르면 돼.', 'guard', 'expoS');
+gateGuard(API.expo, 11, 16, 12, 16, () => S.badges[1], '경비원: 남쪽 너도밤나무숲은 길이 험해. 인섹트배지가 있어야 지나갈 수 있어!', '경비원: 인섹트배지 확인! 숲의 작은 나무는 가위로 자르면 돼.', 'guard', 'expoS');
 API.expo.sign(9, 6, '고동마을\n거듭제곱으로 쑥쑥 크는 마을');
-// 지수 배지를 받고 남쪽(너도밤나무숲) 길로 나갈 때 라이벌을 만난다
+// 인섹트배지를 받고 남쪽(너도밤나무숲) 길로 나갈 때 라이벌을 만난다
 API.expo.ev(11, 16, 'rival2', () => rivalBattle(2), () => S.badges[1]);
 // 너도밤나무숲
 routeGen('forest', { name: '너도밤나무숲', theme: 'forest', unit: '2b', w: 32, h: 36, cell: 4, maze: 1, fill: .7, ledges: 0, wild: ['bug2', 'cat', 'bird', 'catpsy', 'snake', 'bug3'], lv: [10, 13], ends: [['N', 11], ['S', 14], ['E', 8]], trainers: 4, items: [['spotion', 2], ['candy', 1], ['sball', 2]], hidden: [['revive', 1]], trees: 90, seed: 59 });
@@ -2827,7 +2827,7 @@ townGen('ineq', { name: '금빛시티', theme: 'casino', unit: '2b', w: 30, h: 2
   { x: 2, y: 2, w: 6, roof: 'G', d: 3, to: 'gym2', emblem: 'Ⅱ' }, { x: 8, y: 2, w: 6, roof: 'B', d: 3, to: 'radio1', emblem: '탑' }, { x: 17, y: 2, w: 4, roof: 'C', d: 2, to: 'center', ret: 1 }, { x: 23, y: 2, w: 4, roof: 'H', d: 1, to: 'ineqFlower', emblem: '꽃' },
   { x: 2, y: 14, w: 6, roof: 'M', d: 3, to: 'dept', emblem: '백' }, { x: 8, y: 14, w: 4, roof: 'H', d: 1, to: 'ineqBike', emblem: '자' }, { x: 17, y: 14, w: 6, roof: 'B', d: 3, to: 'casino', emblem: '?' }, { x: 24, y: 14, w: 4, roof: 'H', d: 1, to: 'ineqH' }] });
 API.ineq.sign(13, 11, '금빛시티\n크고 작음이 분명한 대도시');
-API.ineq.ent({ id: 'ineqn', kind: 'npc', x: 20, y: 9, dir: 'down', pal: 't2', wander: true, lines: ['방송탑 1층에서 퀴즈를 5문제 연속으로 맞히면 라디오 카드를 준대!', '자전거 가게 아저씨가 공짜로 자전거를 빌려준다던데?', '너도밤나무숲 동쪽으로 빠지면 모래언덕을 돌아 34번 도로로 올 수 있대.', '튜브가 생기면 길가의 연못 한가운데 섬에도 가 봐. 물건이 놓여 있더라!'] });
+API.ineq.ent({ id: 'ineqn', kind: 'npc', x: 20, y: 9, dir: 'down', pal: 't2', wander: true, lines: ['방송탑 1층에서 퀴즈를 5문제 연속으로 맞히면 라디오 카드를 준대!', '자전거 가게 아저씨가 공짜로 자전거를 빌려준다던데?', '너도밤나무숲 동쪽으로 빠지면 36번 도로를 돌아 34번 도로로 올 수 있대.', '튜브가 생기면 길가의 연못 한가운데 섬에도 가 봐. 물건이 놓여 있더라!'] });
 routeGen('route5', { name: '35번 도로', theme: 'plain', unit: 3, w: 26, h: 36, cx: 2, wild: ['sheep', 'dog', 'bird', 'mouse'], lv: [14, 17], ends: [['N', 15], ['S', 13]], trainers: 4, items: [['hpotion', 1], ['hball', 1]], hidden: [['hball', 1]], flowers: 8, seed: 83 });
 { const a = API.route5, W = a.m.w; a.rect(2, 1, W - 3, 2, 'T'); a.set(15, 1, '=').set(15, 2, '=').set(15, 3, '='); a.ent({ id: 'fakeTree', kind: 'faketree', x: 15, y: 2, dir: 'down' }); relocate(a, 4); }
 // 인주시티
@@ -2836,7 +2836,7 @@ townGen('func', { name: '인주시티', theme: 'plain', unit: 3, w: 26, h: 20, e
   { x: 2, y: 12, w: 6, roof: 'B', d: 3, to: 'burn1', emblem: '탑' }, { x: 8, y: 12, w: 4, roof: 'H', d: 1, to: 'funcH' }, { x: 16, y: 12, w: 6, roof: 'B', d: 3, to: 'gold1', emblem: '金' }] });
 API.func.sign(14, 9, '인주시티\n모든 것이 대응하는 도시').sign(10, 16, '불탄 탑\n오래전 화재로 불탄 탑');
 gateGuard(API.func, 19, 16, 20, 16, () => S.keys.gfeather, '수행자: 이 방울탑은 황금 깃털을 가진 자만 오를 수 있다.', '수행자: 황금 깃털…! 올라가거라.', 'monk', 'goldguard');
-gateGuard(API.func, 24, 10, 23, 9, () => S.badges[5], '경비원: 동쪽 42번 도로는 위험해. 닮음 배지를 얻고 와!\n(서쪽 담청시티 → 남쪽 바다 → 진청시티 순서로 가 보렴)', '경비원: 닮음 배지! 동쪽으로 가도 좋아.');
+gateGuard(API.func, 24, 10, 23, 9, () => S.badges[5], '경비원: 동쪽 42번 도로는 위험해. 스틸배지를 얻고 와!\n(서쪽 담청시티 → 남쪽 바다 → 진청시티 순서로 가 보렴)', '경비원: 스틸배지! 동쪽으로 가도 좋아.');
 routeGen('route6', { name: '38번 도로', theme: 'plain', unit: 4, w: 44, h: 21, cx: 2, pond: 1, wild: ['tri', 'spider', 'fighter', 'owl'], lv: [18, 21], ends: [['E', 7], ['W', 6], ['S', 22]], trainers: 5, items: [['hpotion', 1], ['hball', 1]], hidden: [['ether', 1]], flowers: 5, seed: 97 });
 // 담청시티
 townGen('harbor', { name: '담청시티', theme: 'lake', unit: '5a', w: 24, h: 22, exits: ['E', 'S'], cy: 9, blds: [
@@ -2860,10 +2860,10 @@ townGen('pita', { name: '황토마을', theme: 'town', unit: '5b', w: 22, h: 18,
   { x: 2, y: 2, w: 6, roof: 'G', d: 3, to: 'gym6', emblem: 'Ⅴ' }, { x: 14, y: 2, w: 4, roof: 'C', d: 2, to: 'center', ret: 1 },
   { x: 2, y: 11, w: 4, roof: 'M', d: 2, to: 'mart', ret: 1, arrive: [4, 6] }, { x: 14, y: 11, w: 4, roof: 'H', d: 1, to: 'pitaShop', emblem: '기' }] });
 API.pita.sign(9, 6, '황토마을\na² + b² = c²가 새겨진 마을');
-gateGuard(API.pita, 5, 6, 4, 6, () => S.flags.hideClear, '체육관 관원: 관장님은 수상한 기념품 가게를 조사하러 가셨어.\n북쪽 직각호수에서 이상한 일이 생겼다는 소문도 있고…', '관장 류옹이 돌아왔다!', 'guard', 'pitagym');
+gateGuard(API.pita, 5, 6, 4, 6, () => S.flags.hideClear, '체육관 관원: 관장님은 수상한 기념품 가게를 조사하러 가셨어.\n북쪽 분노의호수에서 이상한 일이 생겼다는 소문도 있고…', '관장 류옹이 돌아왔다!', 'guard', 'pitagym');
 gateGuard(API.pita, 20, 9, 19, 8, () => S.flags.radioClear, () => S.flags.takeover ? '경비원: 방송탑이 로켓단에게 점거됐대! 모두 비상이야.\n금빛시티 방송탑을 되찾기 전까지는 못 지나가!' : '경비원: 동쪽 얼음샛길은 위험해서 막아 두었어.\n먼저 이 마을 체육관 관장 류옹에게 인정받고 오렴.', '경비원: 방송탑을 되찾았다며? 얼음샛길로 가도 좋아!', 'guard', 'pitaeast');
-API.pita.ent({ id: 'pitan', kind: 'npc', x: 8, y: 14, dir: 'down', pal: 'elder', wander: true, lines: ['북쪽 직각호수에 빨간 포켓몬이 나타났다더구먼.', '기념품 가게 주인이 요즘 수상해. 검은 옷을 입은 사람들이 드나들어.', '관장 류옹님도 그 일을 조사하느라 체육관을 비우셨다네.\n먼저 북쪽 직각호수에 가 보게.'] });
-routeGen('lake', { old: 1, name: '직각호수', theme: 'lake', unit: '5b', w: 24, h: 24, wild: ['dino', 'sheep', 'fish'], waterWild: ['fish', 'fish2'], lv: [26, 29], ends: [['S', 11], ['N', 11]], trainers: 3, items: [['hpotion', 1]], hidden: [['revive', 1]], trees: 20, seed: 151 });
+API.pita.ent({ id: 'pitan', kind: 'npc', x: 8, y: 14, dir: 'down', pal: 'elder', wander: true, lines: ['북쪽 분노의호수에 빨간 포켓몬이 나타났다더구먼.', '기념품 가게 주인이 요즘 수상해. 검은 옷을 입은 사람들이 드나들어.', '관장 류옹님도 그 일을 조사하느라 체육관을 비우셨다네.\n먼저 북쪽 분노의호수에 가 보게.'] });
+routeGen('lake', { old: 1, name: '분노의호수', theme: 'lake', unit: '5b', w: 24, h: 24, wild: ['dino', 'sheep', 'fish'], waterWild: ['fish', 'fish2'], lv: [26, 29], ends: [['S', 11], ['N', 11]], trainers: 3, items: [['hpotion', 1]], hidden: [['revive', 1]], trees: 20, seed: 151 });
 { const a = API.lake; a.rect(4, 3, 19, 13, '~'); a.rect(10, 14, 12, 21, '='); a.ent({ id: 'redfish', kind: 'redfish', x: 11, y: 7, dir: 'down' }); a.ent({ id: 'inspector', kind: 'inspector', x: 13, y: 15, dir: 'left', pal: 'insp' }); a.m.ents.forEach(e => { if (e.kind === 'item' && a.get(e.x, e.y) === '~') { e.x = 3; e.y = 16; a.set(3, 16, '.'); } if (e.kind === 'trainer' && a.get(e.x, e.y) === '~') { e.x = e.hx = 18; e.y = e.hy = 16; a.set(18, 16, '.'); } }); }
 // 검은먹시티
 townGen('prob', { name: '검은먹시티', theme: 'casino', unit: 6, w: 24, h: 20, exits: ['N', 'W'], blds: [
@@ -2871,8 +2871,8 @@ townGen('prob', { name: '검은먹시티', theme: 'casino', unit: 6, w: 24, h: 2
   { x: 2, y: 12, w: 4, roof: 'M', d: 2, to: 'mart', ret: 1, arrive: [4, 6] }, { x: 15, y: 12, w: 4, roof: 'H', d: 1, to: 'probH' }] });
 API.prob.sign(9, 6, '검은먹시티\n0과 1 사이에서 모든 것이 결정되는 도시');
 gateGuard(API.prob, 12, 1, 13, 1, () => S.badges[7] || S.flags.denTrial, '검은먹시티 사람: 북쪽 용의굴은 체육관 관장의 허락이 있어야 들어갈 수 있어.', '용의굴로 가는 길이 열려 있다.', 'elder', 'denguard');
-// 242번 도로 → 승리의길 → 석영고원 → 은빛산
-routeGen('route27', { name: '242번 도로', theme: 'lake', unit: 0, w: 46, h: 21, cx: 2, wild: ['bird2', 'croc2', 'dog2', 'fighter', 'octo'], waterWild: ['fish2', 'octo2'], lv: [31, 35], ends: [['W', 7], ['E', 8], ['N', 23]], trainers: 6, items: [['hpotion', 2], ['revive', 1]], hidden: [['revive', 1]], water: [[12, 1, 15, 14], [26, 1, 27, 14]], flowers: 5, seed: 173 });
+// 26·27번 도로 → 승리의길 → 석영고원 → 은빛산
+routeGen('route27', { name: '26·27번 도로', theme: 'lake', unit: 0, w: 46, h: 21, cx: 2, wild: ['bird2', 'croc2', 'dog2', 'fighter', 'octo'], waterWild: ['fish2', 'octo2'], lv: [31, 35], ends: [['W', 7], ['E', 8], ['N', 23]], trainers: 6, items: [['hpotion', 2], ['revive', 1]], hidden: [['revive', 1]], water: [[12, 1, 15, 14], [26, 1, 27, 14]], flowers: 5, seed: 173 });
 routeGen('vroad', { name: '승리의길', theme: 'cave', unit: 0, w: 32, h: 31, cave: true, wild: ['rock2', 'bat2', 'tri2', 'fighter2', 'ghost2'], lv: [34, 38], ends: [['S', 4], ['N', 25]], trainers: 6, items: [['hpotion', 2], ['revive', 2], ['candy', 1], ['hball', 2]], seed: 191 });
 API.vroad.ev(...API.vroad.path[10], 'rival5', () => rivalBattle(5));
 {
@@ -4307,7 +4307,7 @@ function chooseList({ title, sub = '', rows, cancel = true, start = 0, foot = ''
     upd();
   });
 }
-function toast(msg) { document.querySelectorAll('.toast').forEach(x => x.remove()); const t = document.createElement('div'); t.className = 'toast'; t.textContent = msg; ui.appendChild(t); setTimeout(() => t.remove(), 1600); }
+function toast(msg, ms = 1600) { document.querySelectorAll('.toast').forEach(x => x.remove()); const t = document.createElement('div'); t.className = 'toast'; t.textContent = msg; if (ms > 1600) t.style.cssText = 'width:max-content;max-width:94%;text-align:center;border-radius:2cqw'; ui.appendChild(t); setTimeout(() => t.remove(), ms); }
 function hpRow(m) { const r = m.hp / m.maxhp; return `<span class="hpb" style="width:34%"><span>HP</span><span class="bar"><i class="${r > .5 ? '' : r > .2 ? 'mid' : 'low'}" style="width:${r * 100}%"></i></span></span><span class="sm" style="width:16%;text-align:right;font-variant-numeric:tabular-nums">${m.hp}/${m.maxhp}</span>`; }
 function monRow(m, extra = '') { return `<img src="${icon(m.sp)}" alt=""><span class="grow">${monName(m)} <span class="sm">Lv.${m.lvl}${m.hp <= 0 ? ' · 기절' : m.status ? ' · ' + ST_NAME[m.status] : ''}${m.held && ITEMS[m.held] ? ' · ' + ITEMS[m.held].name : ''}${extra}</span></span>${hpRow(m)}`; }
 
@@ -4801,7 +4801,7 @@ async function awardBadge(n) {
   if (n === 2) await sayAll([`관장 ${G.name}: 나눔학습노트는 '장착 아이템'이야. 포켓몬에게 지니게 하면 싸우지 않아도 경험치를 나눠 받지.`, '(메뉴 → 포켓몬 → 지닌 물건, 또는 가방에서 장착할 수 있다.)', '(부등호 백화점에서도 이제 장착 아이템을 팔기 시작했다!)']);
   if (n === 6) { S.flags.takeover = 1; }
   if (G.after) await say(`관장 ${G.name}: ${G.after}`);
-  if (n === 7) await sayAll(['관장 이향: 이제 연두마을 동쪽 242번 도로로 가 봐. 석영고원이 기다려!', '(공박사님이 연구소로 와 달라고 했다는 소식이 들린다.)']);
+  if (n === 7) await sayAll(['관장 이향: 이제 연두마을 동쪽 26·27번 도로로 가 봐. 석영고원이 기다려!', '(공박사님이 연구소로 와 달라고 했다는 소식이 들린다.)']);
 }
 H.shrine = async () => {
   if (S.badges[7]) return say('장로: 확률을 믿되, 계산을 믿어라. 언제나 정진하거라.');
@@ -4848,8 +4848,8 @@ H.bike = async () => {
 };
 H.flower = async () => {
   if (S.keys.water) return say('꽃집: 흔들리는 나무에 물을 뿌려 봐. 깜짝 놀랄 거야!');
-  if (!S.badges[2]) return say('꽃집: 남쪽 길에 흔들리는 이상한 나무가 있대. 부등호 배지를 따면 좋은 걸 줄게!');
-  await say('꽃집: 부등호 배지를 땄구나! 이 물뿌리개를 줄게.');
+  if (!S.badges[2]) return say('꽃집: 남쪽 길에 흔들리는 이상한 나무가 있대. 레귤러배지를 따면 좋은 걸 줄게!');
+  await say('꽃집: 레귤러배지를 땄구나! 이 물뿌리개를 줄게.');
   return giveKey('water', KEYS.water.desc);
 };
 H.faketree = async () => {
@@ -7086,10 +7086,11 @@ async function startMenu() {
   grantPlane();
   let i = 0;
   while (true) {
-    const items = ['포켓몬', '가방', '도감'].concat(S.keys.map ? ['지도'] : [], ['트레이너 카드', '오답노트', '성적표']).concat(S.keys.plane ? ['날아가기'] : [], S.keys.bike ? [S.bike ? '자전거 내리기' : '자전거 타기'] : [], ['저장하기', '기록 옮기기', muted ? '소리 켜기' : '소리 끄기', '초기화', '닫기']);
+    const items = ['지금 할 일', '포켓몬', '가방', '도감'].concat(S.keys.map ? ['지도'] : [], ['트레이너 카드', '오답노트', '성적표']).concat(S.keys.plane ? ['날아가기'] : [], S.keys.bike ? [S.bike ? '자전거 내리기' : '자전거 타기'] : [], ['저장하기', '기록 옮기기', muted ? '소리 켜기' : '소리 끄기', '초기화', '닫기']);
     i = await choose(items, { cls: 'start two', cols: 2, start: Math.min(i, items.length - 1) });
     const it = items[i];
     if (i < 0 || it === '닫기') return;
+    if (it === '지금 할 일') await guideCall();
     if (it === '포켓몬') await partyMenu();
     if (it === '가방') { if (await fieldBag() === 'flew') return; }
     if (it === '도감') await dexMenu();
@@ -7900,6 +7901,132 @@ H.prof = async e => {
 const mythRows = () => SUBJECTS.map(s => { const [n, all] = qCount(s.id); return [`${s.name} 문제 모으기`, n, all, S.flags['myth_' + s.id] ? '보상을 받았어요!' : '한 번이라도 맞힌 문제 수. 다 모으면 공박사님께!']; })
   .concat([['도감 채우기', ...dexGoal(), S.flags.myth_dex ? '보상을 받았어요!' : '200종을 모으면 공박사님께!']])
   .map(([t, n, all, d]) => `<span class="grow">${t}<br><span class="sm">${d}</span></span><span class="hpb" style="width:26%"><span class="bar"><i style="width:${Math.min(100, n / all * 100)}%"></i></span></span><span style="width:18%;text-align:right">${n}/${all}</span>`);
+// ================== 공박사 전화 도우미: 지금 할 일 안내 ==================
+// GUIDE: 이야기 순서대로 적은 표. done 이 아직 거짓인 첫 줄이 '지금 할 일'이다. [이름, 끝났는지, 지도 id, 목표, 장소, 방법]
+// 방향은 화면 기준(위·아래·왼쪽·오른쪽)으로 쓴다: 성도 지도 그림의 배치가 실제 출구 방향과 달라 동서남북으로 쓰면 헷갈린다.
+// 순서를 바꿔 진행한 학생도 막히지 않게, 건너뛸 수 있는 일은 뒤 단계의 기록도 done 으로 친다.
+const GF = k => !!S.flags[k], GK = k => !!S.keys[k], GB = n => !!S.badges[n], GKB = n => !!kBadges()[n];
+const gParts = () => [0, 1, 2].filter(k => !GK('kpart' + k));
+const GUIDE = [
+  ['prof', () => GF('profTalked') || S.party.length, 'town', '공박사를 만나 인사하자.', '연두마을 공박사 연구소', '집에서 나와 마을 오른쪽 위의 큰 건물로 들어가, 나에게 말을 걸어 보렴.'],
+  ['starter', () => S.party.length, 'town', '함께 떠날 첫 포켓몬을 고르자.', '연두마을 공박사 연구소', '연구소 테이블 위에 있는 볼 세 개 가운데 하나를 골라 보렴.'],
+  ['map', () => GK('map') || GF('rival1') || GB(0), 'bunsu', '이웃 마을까지 가서 길잡이 할아버지에게 지도를 받자.', '무궁시티', '연두마을 위쪽 문으로 나가 29번 도로를 쭉 올라가렴. 마을에 들어서면 할아버지가 말을 걸 거야.'],
+  ['rival1', () => GF('rival1') || GB(0), 'bunsu', '내 손자 오답이와 첫 승부를 하자.', '무궁시티 위쪽 출구 앞', '무궁시티 큰길을 따라 위쪽으로 올라가면 오답이가 나타난단다. 먼저 보건실에서 쉬고 가렴.'],
+  ['b0', () => GB(0), 'cycle', '첫 번째 배지, 윙배지를 따자.', '도라지시티 체육관', '무궁시티 위쪽 30번 도로를 지나면 도라지시티야. 왼쪽 위 체육관에서 관원을 모두 이긴 뒤 관장 비상에게 말을 걸어 보렴.'],
+  ['lamp', () => GK('lamp') || GF('wellClear') || GB(1), 'cycle', '어두운 동굴을 밝힐 손전등을 얻자.', '도라지탑 3층', '도라지시티 오른쪽 위의 탑이야. 계단을 찾아 3층까지 올라가 장로님과 겨루어 이기면 손전등을 주신단다.'],
+  ['expo', () => kSeen('expo') || GF('wellClear') || GB(1), 'expo', '동굴을 지나 다음 마을로 가자.', '고동마을', '도라지시티 오른쪽으로 나가 32번 도로와 연결동굴을 차례로 지나렴.'],
+  ['well', () => GF('wellClear') || GB(1), 'expo', '우물에서 나쁜 짓을 하는 로켓단을 쫓아내자.', '고동마을 야돈우물', '고동마을 아래쪽 가운데에 있는 우물로 내려가 맨 안쪽의 간부 대강을 이기렴. 그러면 관장이 체육관으로 돌아온단다.'],
+  ['b1', () => GB(1), 'expo', '두 번째 배지, 인섹트배지를 따자.', '고동마을 체육관', '고동마을 왼쪽 위 체육관이야. 관원을 모두 이긴 뒤 관장 호일에게 도전하렴. 이기면 가지치기 가위도 준단다.'],
+  ['ineq', () => kSeen('ineq') || GB(2), 'ineq', '숲을 지나 큰 도시로 가자.', '금빛시티', '고동마을 아래쪽으로 나가렴(출구에서 오답이를 만난다). 너도밤나무숲에서 길을 막은 작은 나무는 A 버튼을 눌러 가위로 자르고, 34번 도로를 내려가면 돼.'],
+  ['b2', () => GB(2), 'ineq', '세 번째 배지, 레귤러배지를 따자.', '금빛시티 체육관', '금빛시티 왼쪽 위 체육관이야. 관원을 모두 이긴 뒤 관장 꼭두에게 도전하렴.'],
+  ['water', () => GK('water') || GF('faketree') || GB(3), 'ineq', '길을 막은 이상한 나무에 뿌릴 물뿌리개를 얻자.', '금빛시티 꽃집', '금빛시티 오른쪽 위 꽃집에 들어가 말을 걸면 물뿌리개를 준단다.'],
+  ['tree', () => GF('faketree') || GB(3), 'route5', '길을 막은 이상한 나무를 비키게 하자.', '35번 도로 입구', '금빛시티 아래쪽으로 나가면 바로 앞에 흔들리는 나무가 있어. A 버튼을 눌러 물을 뿌리고, 이기거나 잡으면 길이 열린단다.'],
+  ['b3', () => GB(3), 'func', '네 번째 배지, 팬텀배지를 따자.', '인주시티 체육관', '35번 도로를 쭉 내려가면 인주시티야. 왼쪽 위 체육관에서 관원을 모두 이긴 뒤 관장 유빈에게 도전하렴. 이기면 수영 튜브를 받는단다.'],
+  ['light', () => GF('lightSeen') || GK('medicine') || GF('cured') || GB(5), 'harbor', '등대 꼭대기에서 아픈 포켓몬을 만나 보자.', '담청시티 담청등대', '인주시티 왼쪽 38·39번 도로를 지나면 담청시티야. 오른쪽 아래 등대 꼭대기까지 올라가 누워 있는 등대양에게 말을 걸어 보렴.'],
+  ['b4', () => GB(4), 'island', '바다를 건너 쇼크배지를 따자.', '진청시티 체육관', '담청시티 아래쪽 물가에서 바다로 들어가면 튜브로 헤엄칠 수 있어. 아래쪽으로 쭉 내려가면 진청시티야. 왼쪽 위 체육관에서 관원을 모두 이긴 뒤 관장 사도에게 도전하렴.'],
+  ['pharm', () => GK('medicine') || GF('cured') || GB(5), 'island', '등대양을 낫게 할 약을 구하자.', '진청시티 약국', '진청시티 오른쪽 아래 약국에서 약사에게 말을 걸면 비전약을 지어 준단다.'],
+  ['cure', () => GF('cured') || GB(5), 'harbor', '등대양에게 약을 먹이자.', '담청시티 담청등대 꼭대기', '비전약을 가지고 담청등대 꼭대기로 돌아가 등대양에게 말을 걸어 보렴. 메뉴의 날아가기를 쓰면 금방이야.'],
+  ['b5', () => GB(5), 'harbor', '여섯 번째 배지, 스틸배지를 따자.', '담청시티 체육관', '등대에서 내려와 담청시티 왼쪽 위 체육관으로 가렴. 관원을 모두 이긴 뒤 관장 규리에게 도전하면 돼.'],
+  ['fish', () => GF('redfish') || GF('lakeTalk') || GF('lakeDone') || GF('hideClear') || GB(6), 'lake', '호수에서 날뛰는 붉은 포켓몬을 진정시키자.', '분노의호수', '인주시티 오른쪽 42번 도로를 지나면 황토마을이고, 그 위쪽이 분노의호수야. 튜브로 헤엄쳐 가운데의 붉은 포켓몬에게 다가가렴. 이기거나 잡으면 된단다.'],
+  ['insp', () => GF('lakeDone') || GF('hideClear') || GB(6), 'lake', '호숫가의 장학사 한빛과 이야기하자.', '분노의호수 물가', '호수 아래쪽 물가에 서 있는 장학사 한빛에게 말을 걸어 보렴.'],
+  ['hide', () => GF('hideClear') || GB(6), 'pita', '숨겨진 로켓단 아지트를 찾아 막아 내자.', '황토마을 기념품 가게', '황토마을 오른쪽 아래 기념품 가게로 들어가 왼쪽 아래 구석 바닥을 밟으면 계단이 나타나. 잠긴 문은 문제를 맞혀 열고, 지하 2층의 간부 얼렁을 이기렴.'],
+  ['b6', () => GB(6), 'pita', '일곱 번째 배지, 아이스배지를 따자.', '황토마을 체육관', '황토마을 왼쪽 위 체육관이야. 관원을 모두 이긴 뒤 관장 류옹에게 도전하렴.'],
+  ['radmin', () => GF('radmin') || GF('radioClear') || GB(7), 'ineq', '로켓단이 차지한 라디오타워로 달려가자.', '금빛시티 라디오타워 2층', '금빛시티 체육관 오른쪽의 높은 탑이야. 1층 오른쪽 위 계단으로 올라가 오답이와 겨루고, 간부 엉터리를 이기렴.'],
+  ['radio', () => GF('radioClear') || GB(7), 'ineq', '로켓단 보스를 물리치고 방송을 되찾자.', '금빛시티 라디오타워 3층', '2층 왼쪽 위 계단으로 올라가 보스 대충을 이기렴. 끝나면 옆에 있는 방송국장에게도 꼭 말을 걸어 보고!'],
+  ['prob', () => kSeen('prob') || GF('denTrial') || GB(7), 'prob', '얼음샛길을 지나 마지막 체육관 마을로 가자.', '검은먹시티', '황토마을 오른쪽 얼음샛길로 들어가렴. 얼음 위에서는 벽에 부딪칠 때까지 미끄러지니, 멈출 자리를 먼저 보고 움직여야 해.'],
+  ['trial', () => GF('denTrial') || GB(7), 'prob', '관장 이향에게 실력을 인정받자.', '검은먹시티 체육관', '검은먹시티 왼쪽 위 체육관이야. 관원을 모두 이긴 뒤 이향을 이기렴. 배지는 장로님의 시험까지 통과해야 받을 수 있단다.'],
+  ['b7', () => GB(7), 'den', '장로님의 시험을 통과하고 라이징배지를 받자.', '용의굴', '검은먹시티 위쪽 용의굴로 들어가 맨 위쪽 장로님에게 말을 걸어 보렴. 문제 세 개를 잇달아 맞히면 합격이야. 틀리면 해설을 읽고 다시 도전!'],
+  ['mball', () => GF('mball') || S.champ, 'town', '나에게 특별한 볼을 받으러 오렴.', '연두마을 공박사 연구소', '배지 8개를 모은 기념 선물이 있단다. 날아가기로 연두마을에 와서 연구소의 나에게 말을 걸어 보렴.'],
+  ['vroad', () => kSeen('plateau') || S.champ, 'plateau', '챔피언이 기다리는 석영고원으로 가자.', '석영고원', '연두마을 오른쪽 26·27번 도로를 지나 승리의길로 들어가 위쪽으로 빠져나오렴. 가는 길에 오답이가 기다리니 준비를 단단히 하고!'],
+  ['champ', () => S.champ, 'plateau', '사천왕과 챔피언을 이기자.', '석영고원 큰 건물', '석영고원 위쪽 큰 건물로 들어가렴. 네 명을 차례로 이기면 챔피언 만점이 나온단다. 회복약을 넉넉히 사고 보건실에 들른 뒤 도전하렴.'],
+  ['ticket', () => GK('kticket') || GF('kantoIn'), 'town', '나에게 깃털과 승선권을 받으러 오렴.', '연두마을 공박사 연구소', '챔피언에게 전할 소식이 있단다. 연구소로 와서 나에게 말을 걸어 보렴.'],
+  ['ship', () => GF('kantoIn'), 'harbor', '배를 타고 관동지방으로 떠나자.', '담청시티 항구', '담청시티 아래쪽 부두의 선원에게 말을 걸면 배를 탈 수 있단다. 날아가기로 담청시티에 가면 빨라.'],
+  ['k0', () => GKB(0), 'kverm', '관동의 첫 배지, 번쩍배지를 따자.', '갈색시티 체육관', '갈색시티 왼쪽 위 체육관이야. 차단기 다섯 개를 글쓰기 과정 순서대로 올리면 전기 울타리가 꺼진단다. 관원을 모두 이긴 뒤 관장 전하에게 도전하렴.'],
+  ['k1', () => GKB(1), 'ksaff', '공감배지를 따자.', '노랑시티 체육관', '갈색시티 위쪽 6번 도로를 지나면 노랑시티야. 왼쪽 위 체육관에서 길을 막은 사람들의 마음에 공감하는 말을 골라 주고, 관장 이심에게 도전하렴.'],
+  ['k2', () => GKB(2), 'kceru', '물결배지를 따자.', '블루시티 체육관', '노랑시티 위쪽 5번 도로를 지나면 블루시티야. 오른쪽 위 체육관에서 수문 장치의 자료를 살펴 문제점을 고르면 물이 멎는단다. 그다음 관장 여울에게 도전하렴.'],
+  ['k3', () => GKB(3), 'krain', '새싹배지를 따자.', '무지개시티 체육관', '노랑시티로 돌아와 왼쪽 7번 도로를 지나면 무지개시티야. 왼쪽 위 체육관에서 덩굴의 문장을 바른 피동 표현으로 바꾸고, 관장 새순에게 도전하렴.'],
+  ['flute', () => GK('kflute') || GF('ksnorUp') || GF('ksnorGet') || GKB(4), 'kviol', '잠든 포켓몬을 깨울 새벽피리를 얻자.', '보라타운 이야기 쉼터', '노랑시티 오른쪽 8번 도로를 지나면 보라타운이야. 왼쪽 위 쉼터의 할머니와 이야기한 뒤 종지기, 꼬마, 화가의 말을 듣고 돌아와 그대로 전해 드리렴.'],
+  ['snor', () => GF('ksnorUp') || GF('ksnorGet') || GKB(4), 'kroute11', '길 한복판에서 자는 포켓몬을 깨우자.', '11번 도로 오른쪽 끝', '갈색시티에서 오른쪽으로 나가 11번 도로를 쭉 가렴. 잠든 포켓몬 앞에서 A 버튼을 눌러 피리를 불고, 이기거나 잡으면 길이 열린단다.'],
+  ['k4', () => GKB(4), 'kfuch', '화해배지를 따자.', '연분홍시티 체육관', '11번 도로 오른쪽 끝에서 12번 도로로 나가 아래쪽 13번 도로를 지나면 연분홍시티야. 왼쪽 위 체육관에서 장애물을 문제로 풀고, 관장 도란에게 도전하렴.'],
+  ['kpow', () => GF('kPow') || GF('kPowOn'), 'kroute10', '멈춰 버린 발전소를 살펴보자.', '10번 도로 관동 발전소', '보라타운 위쪽이나 블루시티 오른쪽으로 나가면 10번 도로야. 발전소에 들어가 소장에게 말을 걸어 보렴.'],
+  ['part0', () => GK('kpart0') || GF('kPowOn'), 'kroute10', '발전소에 숨은 도둑에게서 「처음」 부품을 되찾자.', '관동 발전소 안', '발전소 안에 남아 있는 로켓단 잔당에게 말을 걸어 이기면 부품을 돌려준단다.'],
+  ['k5', () => GKB(5), 'kcinn', '불씨배지를 따자.', '홍련마을 체육관', '연분홍시티 왼쪽 19번 수로를 헤엄쳐 가면 홍련마을이야. 왼쪽 위 체육관에서 불길을 문제로 끄고, 관장 아궁에게 도전하렴.'],
+  ['part1', () => GK('kpart1') || GF('kPowOn'), 'kcinn', '홍련마을에서 「가운데」 부품을 찾자.', '홍련마을 연구소', '홍련마을 오른쪽 아래 연구소장에게 말을 걸고, 문제 세 개를 잇달아 맞히면 돌려준단다.'],
+  ['k6', () => GKB(6), 'kpewt', '디딤돌배지를 따자.', '회색시티 체육관', '홍련마을 위쪽 21번 수로를 올라가 태초마을, 1번 도로, 상록시티, 2번 도로를 차례로 지나면 회색시티야. 왼쪽 위 체육관에서 바위를 문제로 치우고, 관장 반석에게 도전하렴.'],
+  ['part2', () => GK('kpart2') || GF('kPowOn'), 'kpewt', '회색시티에서 「끝」 부품을 찾자.', '회색시티 이야기 박물관', '회색시티 오른쪽 아래 박물관의 박물관장에게 말을 걸어 보렴. 전시물에 담긴 시대를 알아맞히면 돌려준단다.'],
+  ['power', () => GF('kPowOn'), 'kroute10', '부품을 끼워 관동에 불을 켜자.', '10번 도로 관동 발전소', '회색시티 오른쪽 3번 도로를 지나 블루시티로 나온 뒤 오른쪽으로 가면 발전소야. 위쪽 발전기에 부품을 처음, 가운데, 끝의 차례로 끼우렴.'],
+  ['k7', () => GKB(7), 'kviri', '관동의 마지막 배지, 으뜸배지를 따자.', '상록시티 체육관', '이제 상록시티 오른쪽 위 체육관의 자동문이 열린단다. 안의 장애물을 문제로 풀고, 관장 비추에게 도전하렴.'],
+  ['end', () => GF('kEnd'), 'silver', '은빛산 정상에서 전설의 선배와 겨루자.', '은빛산 정상', '갈색시티 선원의 배를 타고 성도로 돌아가 석영고원으로 가렴. 왼쪽 문으로 나가면 은빛산이고, 위쪽 끝이 정상이야. 가장 강한 상대이니 회복약을 넉넉히 챙기렴.'],
+].map(([id, done, map, goal, where, how]) => ({ id, done, map, goal, where, how }));
+const GEND = { id: 'fin', map: null, goal: '큰 이야기는 모두 끝났단다. 이제 하고 싶은 일을 골라 보렴!' };
+const guideNow = () => GUIDE.find(g => !g.done()) || GEND;
+// 더 해 볼 일: [열리는 조건, 끝났는지, 제목, 방법]
+const GMORE = [
+  [() => GB(0), () => GF('eggGiven'), '포켓몬 알 받기', '보건실에 와 있는 연구소 조수에게 말을 걸면 포켓몬 알을 준단다.'],
+  [() => GF('wellClear'), () => GF('kurt'), '볼 장인의 감사 선물', '고동마을 오른쪽 아래 볼 장인의 집에 들러 보렴.'],
+  [() => kSeen('ineq'), () => GK('bike'), '자전거 빌리기', '금빛시티 아래쪽 자전거 가게에 말을 걸면 공짜로 빌려준단다. 빨리 다닐 수 있어!'],
+  [() => kSeen('ineq') && (!GF('takeover') || GF('radioClear')), () => GK('radio'), '라디오 퀴즈 5문제 연속 정답', '금빛시티 라디오타워 1층 아나운서에게 도전하면 라디오 카드를 준단다.'],
+  [() => kSeen('func'), () => GF('beasts'), '불탄탑 지하의 비밀', '인주시티 왼쪽 아래 불탄탑으로 들어가 계단으로 지하에 내려가 보렴.'],
+  [() => GF('radioClear'), () => GK('gfeather'), '방송국장의 감사 선물', '금빛시티 라디오타워 3층 방송국장에게 말을 걸어 보렴.'],
+  [() => GK('gfeather'), () => GF('hooh') && GF('dragon'), '방울탑 꼭대기의 전설', '황금 깃털이 있으니 인주시티 오른쪽 아래 방울탑에 오를 수 있단다.'],
+  [() => GK('sfeather'), () => GF('lugia') && GF('whale'), '소용돌이섬 깊은 곳의 전설', '담청시티 아래쪽 바다 한가운데 섬의 동굴이야. 은빛 깃털이 있으면 소용돌이가 잠잠해진단다.'],
+  [() => GF('kantoIn'), () => GF('kNews'), '항구 신문사 교열 돕기', '갈색시티 항구 신문사의 편집장을 도와 문제 세 개를 잇달아 맞혀 보렴.'],
+  [() => kSeen('ksaff'), () => GF('kDict'), '사전 편찬실 돕기', '노랑시티 사전 편찬실의 편찬실장이 찾는 포켓몬을 잡아서 보여 주렴.'],
+  [() => kSeen('kceru'), () => GF('kLib'), '블루시티 자료관 문제', '자료관 사서가 내는 문제 세 개를 잇달아 맞혀 보렴.'],
+  [() => kSeen('krain'), () => GF('kShow'), '복합양식 전시관 돕기', '무지개시티 전시관장이 내는 문제 세 개를 잇달아 맞혀 보렴.'],
+  [() => GF('ksnorUp'), () => GF('ksnorGet'), '잠꾸러기 포켓몬 잡기', '11번 도로 오른쪽 끝에서 새벽피리를 불면 다시 만날 수 있단다. 체력을 조금씩 깎아 잡아 보렴.'],
+  [() => kSeen('kfuch'), () => GF('kPeace'), '화해 상담소 돕기', '연분홍시티 상담소의 상담사를 도와 문제 세 개를 잇달아 맞혀 보렴.'],
+  [() => kSeen('kviri'), () => GF('kSchool'), '트레이너 학교 쪽지 시험', '상록시티 트레이너 학교 선생님의 문제 세 개를 잇달아 맞혀 보렴.'],
+  [() => GF('kantoIn') && kBadges().filter(Boolean).length >= 5, () => GF('kGift'), '글나무 박사의 포켓몬', '태초마을 오른쪽 아래 글나무 연구소에서 세 포켓몬 가운데 한 마리를 받을 수 있단다.'],
+  [() => GKB(5), () => GF('kmol'), '승리의길의 불꽃 새', '성도의 승리의길 오른쪽 위에서 뜨거운 기운이 느껴진다는구나.'],
+  [() => GF('kPowOn') && GKB(7), () => GF('kzap'), '발전소의 번개 새', '10번 도로 관동 발전소 안, 발전기 옆을 살펴보렴.'],
+  [() => GF('kEnd'), () => GF('kmew'), '생각의 동굴 가장 깊은 곳', '블루시티 위쪽 동굴이야. 수정의 물음에 답하며 끝까지 들어가 보렴. 아주 강한 포켓몬이 기다린단다.'],
+  [() => S.champ, () => GF('myth_dex'), () => `도감 ${dexGoal()[1]}종 채우기 (지금 ${dexGoal()[0]}종)`, '다 채우면 연구소로 오렴. 아주 특별한 포켓몬을 만나게 해 주마.'],
+  ...SUBJECTS.map(s => [() => S.champ, () => GF('myth_' + s.id), () => `${s.name} 문제 ${qCount(s.id)[1]}개 맞히기 (지금 ${qCount(s.id)[0]}개)`, '한 번이라도 맞힌 문제를 센단다. 다 모으면 연구소로 오렴. 특별한 포켓몬이 기다린단다.']),
+];
+const guideMore = () => GMORE.filter(([on, done]) => on() && !done()).map(([, , t, how]) => ({ t: typeof t === 'function' ? t() : t, how }));
+const guideHint = g => S.hint && S.hint.id === g.id ? S.hint.lv : 0; // 0: 목표만, 1: 장소까지, 2: 방법까지
+async function guideMoreMenu() {
+  let i = 0;
+  while (true) {
+    const L = guideMore();
+    if (!L.length) return say('공박사: 지금은 따로 권할 일이 없구나. 하던 일을 계속해 보렴!');
+    i = await chooseList({ title: '더 해 볼 일', sub: '꼭 하지 않아도 되는 일이에요', rows: L.map(q => `<span class="grow" style="padding-left:1.2em">${q.t}</span>`), start: Math.min(i, L.length - 1), foot: 'A: 자세히 듣기 · B: 돌아가기' });
+    if (i < 0) return;
+    await say(`공박사: ${q2(L[i].how)}`); hideTb();
+  }
+}
+const q2 = t => { // 대화창에 맞게 문장 단위로 줄을 바꾼다
+  const s = t.match(/[^.!?]+[.!?]+(\)?)\s*/g) || [t], out = ['']; for (const x of s) { if (out[out.length - 1] && (out[out.length - 1] + x).length > 44) out.push(''); out[out.length - 1] += x; } return out.map(x => x.trim()).join('\n'); };
+async function guideCall() {
+  const g = guideNow(); SFX.heal();
+  await say(`♪ 따르릉… (공박사님이 전화를 받았다!)\n공박사: ${g.goal}`); hideTb();
+  if (g === GEND) return guideMoreMenu();
+  let i = 0;
+  while (true) {
+    const lv = guideHint(g), row = (t, d, dim) => `<span class="grow" style="white-space:normal;padding-left:1.2em"><span class="sm">${t}</span><br>${dim ? `<span style="opacity:.6">${d}</span>` : d}</span>`;
+    const rows = [row('목표', g.goal)], act = ['none'];
+    rows.push(lv > 0 ? row('장소', g.where) : row('장소 힌트', '어디로 가야 하나요? (눌러서 열기)', 1)); act.push(lv > 0 ? 'none' : 'open');
+    if (lv > 0) { rows.push(lv > 1 ? row('방법', g.how) : row('방법 힌트', '어떻게 하나요? (눌러서 열기)', 1)); act.push(lv > 1 ? 'none' : 'open'); }
+    if (lv > 0 && S.keys.map) { rows.push(row('지도', '깜빡이는 목표 표시 보기')); act.push('map'); }
+    const n = guideMore().length; if (n) { rows.push(row('여유가 있다면', `더 해 볼 일 ${n}가지`)); act.push('more'); }
+    i = await chooseList({ title: '지금 할 일', sub: '공박사 전화 도우미', rows, start: lv ? i : 1, foot: 'A: 고르기 · B: 전화 끊기' });
+    if (i < 0) return;
+    if (act[i] === 'open') { S.hint = { id: g.id, lv: lv + 1 }; SFX.lvl(); i = Math.min(i + 1, 2); }
+    else if (act[i] === 'map') await worldMap(regionOf(g.map));
+    else if (act[i] === 'more') await guideMoreMenu();
+  }
+}
+// 이어서 할 때 한 줄로 알려 준다
+function guideToast() {
+  if (scene !== 'world' || !S) return; if (busy || handlers.length) { setTimeout(guideToast, 1500); return; }
+  toast(`지금 할 일: ${guideNow().goal}`, 5000);
+}
+// 지도에 깜빡이는 목표 표시 (장소 힌트를 연 뒤에만)
+function guideMark(region) {
+  const g = guideNow(); if (!g.map || guideHint(g) < 1 || !WORLD[g.map] || regionOf(g.map) !== region) return null;
+  const W2 = WORLD[g.map]; return { x: W2.x + W2.w / 2, y: W2.y + W2.h / 2, name: MAPS[g.map].name };
+}
 // ---------- 타이틀 & 엔딩 ----------
 function drawTitle(now) {
   const bands = ['#5a8ae0', '#6a9ae6', '#7aaaea', '#8abaee', '#9ac8f2', '#b0d6f6'];
@@ -7986,14 +8113,14 @@ async function titleFlow() {
   if (cl && (!saved || (cl.savedAt || 0) > (saved.savedAt || 0))) saved = cl;
   const items = saved ? ['이어서 하기', '처음부터 하기', '저장 코드로 불러오기'] : ['새 게임 시작', '저장 코드로 불러오기'];
   const i = await choose(items, { cancel: false, style: { left: '50%', transform: 'translateX(-50%)', bottom: '12%', zIndex: 10 } });
-  if (items[i] === '저장 코드로 불러오기') { const ok = await importFlow(false); if (ok) { $('#title').hidden = true; startWorld(); setTimeout(() => toast(`${S.name}, 다시 왔구나!`), 400); return; } return titleFlow(); }
+  if (items[i] === '저장 코드로 불러오기') { const ok = await importFlow(false); if (ok) { $('#title').hidden = true; startWorld(); setTimeout(() => toast(`${S.name}, 다시 왔구나!`), 400); setTimeout(guideToast, 2300); return; } return titleFlow(); }
   if (saved && i === 1) {
     await say('저장된 기록을 지우고 처음부터 할까요?', { wait: false });
     if (!await yesno()) { hideTb(); return titleFlow(); }
     hideTb(); try { localStorage.removeItem(SAVE_KEY); } catch (e) { } try { if (cloud.ok) await cloudDoc().delete(); } catch (e) { }
   }
   $('#title').hidden = true;
-  if (saved && i === 0) { S = saved; startWorld(); setTimeout(() => toast(`${S.name}, 다시 왔구나!`), 400); return; }
+  if (saved && i === 0) { S = saved; startWorld(); setTimeout(() => toast(`${S.name}, 다시 왔구나!`), 400); setTimeout(guideToast, 2300); return; }
   scene = 'evo'; EVO = { from: 'dragon', to: 'dragon', t0: performance.now(), done: true };
   await sayAll(['어서 와! 포켓몬스터의 세계에 온 걸 환영한다!', '나는 공박사. 성도 지방에는 포켓몬과 트레이너가 살고 있지.', '포켓몬은 트레이너가 문제를 맞혀야만 힘을 낸단다.\n틀리면… 공격도, 볼도, 아이템도 실패!', '체육관 8곳에서 중2 국어 전 단원을 복습하고,\n학기말 챔피언에 도전해 보렴!']);
   hideTb();
@@ -8107,13 +8234,14 @@ function worldMap(region) {
     box.appendChild(cv);
     const lbEls = labels.map(L2 => { const t = document.createElement('span'); t.className = 'wm-lb' + (L2.town ? ' town' : '') + (L2.soon ? ' soon' : '') + (L2.here ? ' here' : '') + (L2.top ? ' top' : ''); t.textContent = L2.name; box.appendChild(t); return t; });
     let marker = null; if (here) { marker = document.createElement('i'); marker.className = 'wm-me'; marker.innerHTML = '<b>나</b>'; box.appendChild(marker); }
+    const goal = guideMark(region); let goalEl = null; if (goal) { goalEl = document.createElement('i'); goalEl.className = 'wm-me wm-goal'; goalEl.innerHTML = `<b>목표: ${goal.name}</b>`; box.appendChild(goalEl); }
     ui.appendChild(el);
     const vw = () => outer.clientWidth, vh = () => outer.clientHeight;
     const fitZ = () => Math.min(vw() / cv.width, vh() / cv.height);
     const LEVELS = [1, 1.5, 2.2, 3.2, 4.6, 6.5];
     let z = 2.2, cx = cv.width / 2, cy = cv.height / 2; // cx, cy: 화면 가운데에 오는 지도 좌표
     if (here) { const W2 = WORLD[here.map]; cx = TX(W2.x + here.x); cy = TY(W2.y + here.y); }
-    if (kanto || !here) z = 0; // 처음에는 지방 전체를 보여 준다
+    if (kanto || !here || goal) z = 0; // 처음에는 지방 전체를 보여 준다
     function apply() {
       const fz = fitZ(); z = clamp(z, fz, 7);
       const w = cv.width * z, h = cv.height * z;
@@ -8127,6 +8255,7 @@ function worldMap(region) {
       const order = labels.map((L2, i) => i).sort((a, b) => (labels[b].here ? 2 : labels[b].town ? 1 : 0) - (labels[a].here ? 2 : labels[a].town ? 1 : 0));
       const placed = [];
       for (const i of order) { const t = lbEls[i]; if (t.style.display === 'none') continue; const r = t.getBoundingClientRect(); if (placed.some(q => r.left < q.right + 2 && r.right > q.left - 2 && r.top < q.bottom + 1 && r.bottom > q.top - 1)) t.style.display = 'none'; else placed.push(r); }
+      if (goalEl) { goalEl.style.left = (TX(goal.x) * z) + 'px'; goalEl.style.top = (TY(goal.y) * z) + 'px'; }
       if (marker) { const W2 = WORLD[here.map]; marker.style.left = (TX(W2.x + here.x + .5) * z) + 'px'; marker.style.top = (TY(W2.y + here.y + .5) * z) + 'px'; }
       el.querySelector('[data-z="in"]').disabled = z >= 6.9; el.querySelector('[data-z="out"]').disabled = z <= fz + 1e-6;
     }
@@ -8164,7 +8293,6 @@ function worldMap(region) {
 }
 function startWorld() {
   kBadges(); if (!S.flags.silverRule) { S.flags.silverRule = 1; if (S.champ) S.flags.silverOld = 1; } // 이미 챔피언이던 저장은 은빛산에 계속 들어갈 수 있다
-  if (S.champ && !S.keys.kticket) setTimeout(() => S.keys.kticket || scene !== 'world' || toast('공박사님이 찾고 있어요! (연두마을 연구소)'), 2600);
   for (const m of [...(S.party || []), ...(S.box || [])]) if (m && SP[m.sp] && m.lvl < 100 && m.xp >= need(m.lvl, m)) m.xp = need(m.lvl, m) - 1; // 성장 유형이 바뀐 포켓몬의 경험치 보정
   setTimeout(() => S.linkTrade ? tradeResume() : tradeEvoLater(), 1500);
   if (!S.keys.map && (S.flags.rival1 || S.badges.some(Boolean))) S.keys.map = 1; // 예전 저장: 지도 지급
