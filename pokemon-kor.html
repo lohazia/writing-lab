@@ -244,6 +244,17 @@ button:focus-visible{outline:3px solid #6ab0ff;outline-offset:2px}
 @keyframes ldot{0%{content:''}25%{content:'.'}50%{content:'..'}75%{content:'...'}}
 #ui .lwait .mi.cx{font:700 3cqw var(--f-ui);color:var(--ink);padding:1cqw 5cqw;border:.35cqw solid #1c1c26;border-radius:1cqw;background:#eee;cursor:pointer}
 .lkp h3,.lwait h3{flex-direction:column;align-items:center;gap:.6cqw;text-align:center}.lkp,.lwait{inset:4% 24%!important}.lkp .lkd b{width:6.5cqw;height:8cqw;font-size:5.4cqw}.lkp .lkd{margin:.6cqw 0 1.4cqw}
+.trade{inset:4% 6%!important;display:flex;flex-direction:column}
+.trr{display:grid;grid-template-columns:1fr auto 1fr;gap:1.5cqw;align-items:stretch;flex:1;min-height:0}.trr>em{align-self:center;font:700 5cqw var(--f-ui);color:#d79a18}
+.trc{display:flex;flex-direction:column;align-items:center;gap:.35cqw;background:#fff;border:.35cqw solid #c8c8d8;border-radius:1.2cqw;padding:1cqw;font-size:2.3cqw;text-align:center;overflow:hidden}
+.trc img{width:9cqw;height:9cqw;image-rendering:pixelated;object-fit:contain}.trc b{font-size:3cqw}.trw{color:#6a6a86;font-weight:700}.trm{font-size:2cqw;color:#5a5a74;line-height:1.3}.trt i{font-style:normal}
+.trade p{margin:1cqw 0;text-align:center;font-size:2.3cqw;color:#c02a3a;font-weight:700}
+.trb{display:grid;grid-template-columns:1fr 1fr;gap:2cqw}
+#ui .trb .mi{font:700 3cqw var(--f-ui);text-align:center;padding:1.2cqw 0;border:.35cqw solid #1c1c26;border-radius:1cqw;background:#eee}#ui .trb .mi.on{background:#ffe27a}
+.trwait{inset:32% 24%!important;display:flex;flex-direction:column;justify-content:center;align-items:center}
+.tranim{position:absolute;inset:0;background:#1d2a44;z-index:8}.tranim img{position:absolute;top:35%;width:20cqw;height:20cqw;object-fit:contain;image-rendering:pixelated;animation:tra 2.1s ease-in-out both}
+.tranim .a{left:12%}.tranim .b{right:12%;animation-name:trb}
+@keyframes tra{20%{transform:none;opacity:1}100%{transform:translate(55cqw,-8cqw) scale(.6);opacity:0}}@keyframes trb{20%{transform:none;opacity:1}100%{transform:translateX(-28cqw) scale(1.3);opacity:1}}
 .wm-box{flex:1;overflow:hidden;position:relative;touch-action:none;cursor:grab;background:#1d2a44}.wm-box.drag{cursor:grabbing}
 .wm-in{position:absolute;left:0;top:0}.wm-in canvas{display:block;image-rendering:pixelated}
 .wm-h em{font-style:normal;color:#ffe680}
@@ -4998,8 +5009,8 @@ function linkWaitRoom(code) {
 // ----- 통신 대전 안내원 -----
 const LINK_RULES = [
   '통신 대전 안내원: 어서 와! 여기는 친구와 실시간으로 겨루는\n통신 대전 센터야.',
-  '대전하는 방법을 알려 줄게.\n한 명이 [방 만들기]를 누르면 네 자리 방 번호가 나와.',
-  '그 번호를 친구에게 알려 주고, 친구는 [방 들어가기]에서\n번호를 입력하면 바로 대전이 시작돼!',
+  '대전하는 방법을 알려 줄게.\n한 명이 [대전 방 만들기]를 누르면 네 자리 방 번호가 나와.',
+  '그 번호를 친구에게 알려 주고, 친구는 [대전 방 들어가기]에서\n번호를 입력하면 바로 대전이 시작돼!',
   '그리고 통신 대전은 규칙이 조금 달라.\n기술을 쓸 때마다 국어 문제가 나오는데,',
   '10초 안에 정답을 골라야만 기술이 나가!\n틀리거나 10초가 지나면 그 턴의 기술은 실패야.',
   '대신 빨리 풀었을 때 터지던 급소(치명타)는 없어.\n오직 정확하고 빠른 국어 실력이 승부를 가르지!',
@@ -5010,13 +5021,15 @@ const LINK_RULES = [
 H.linkaide = async () => {
   if (!S.flags.linkRules) { await sayAll(LINK_RULES); S.flags.linkRules = 1; }
   else await say('통신 대전 안내원: 통신 대전 센터에 온 걸 환영해!\n오늘은 누구랑 겨뤄 볼까?');
+  if (S.linkTrade) await tradeResume();
   while (true) {
     await say('무엇을 할까?', { wait: false });
-    const c = await choose(['방 만들기', '방 들어가기', '규칙 다시 듣기', '그만두기'], { cancel: true }); hideTb();
-    if (c === 2) { await sayAll(LINK_RULES.slice(1)); continue; }
-    if (c < 0 || c === 3) return say('통신 대전 안내원: 또 와! 친구랑 겨루고 싶을 때 언제든!');
+    const c = await choose(['대전 방 만들기', '대전 방 들어가기', '포켓몬 교환', '대전 규칙 듣기', '그만두기'], { cancel: true }); hideTb();
+    if (c === 3) { await sayAll(LINK_RULES.slice(1)); continue; }
+    if (c < 0 || c === 4) return say('통신 대전 안내원: 또 와! 친구랑 겨루고 싶을 때 언제든!');
     if (!S.party.length) return say('통신 대전 안내원: 함께 싸울 포켓몬이 없구나.\n포켓몬을 데려오면 다시 와 줘!');
     if (!linkReady()) return say('통신 대전 안내원: 앗, 아직 통신 기계가 연결되지 않았어.\n선생님께 통신 대전 서버를 연결해 달라고 말씀드려 줘!');
+    if (c === 2) { await tradeDesk(); continue; }
     const me = { id: linkId(), name: S.name, team: linkTeam() };
     if (c === 0) {
       say('방을 만드는 중…', { wait: false });
@@ -5024,22 +5037,197 @@ H.linkaide = async () => {
       if (!r || !r.ok) { await say('통신 대전 안내원: 통신이 원활하지 않아.\n잠시 후에 다시 해 볼래?'); continue; }
       const room = await linkWaitRoom(r.code);
       if (!room || typeof room === 'string') { linkApi({ a: 'leave', code: r.code, who: 'h' }); await say(room === 'timeout' ? '10분 동안 아무도 들어오지 않아서 방을 닫았어.' : '방을 닫았어.'); continue; }
+      if (!Array.isArray(room.g.team)) { linkApi({ a: 'leave', code: r.code, who: 'h' }); await say('친구가 교환하러 들어왔어.\n친구에게 [대전 방 들어가기]로 들어오라고 해 줘!'); continue; }
       await say(`${jo(cleanName(room.g.name) || '친구', '이가')} 방에 들어왔다!\n대전을 시작합니다!`);
       await linkBattle('h', room);
       return say('통신 대전 안내원: 멋진 승부였어! 또 겨루러 와!');
     }
     if (c === 1) {
       const code = await linkKeypad(); if (!code) continue;
-      say('방을 찾는 중…', { wait: false });
-      const r = await linkApi({ a: 'join', code, ...me }); hideTb();
-      if (!r) { await say('통신 대전 안내원: 통신이 원활하지 않아.\n잠시 후에 다시 해 볼래?'); continue; }
-      if (!r.ok) { await say({ none: `${code}번 방이 없어. 번호를 다시 확인해 줘!`, full: '그 방은 이미 다른 친구가 들어가 있어!', self: '자기가 만든 방에는 들어갈 수 없어!', ended: '이미 끝난 대전이야.' }[r.err] || '방에 들어갈 수 없어.'); continue; }
-      await say(`${jo(cleanName(r.room.h.name) || '친구', '과와')} 연결되었다!\n대전을 시작합니다!`);
-      await linkBattle('g', r.room);
+      const room = await linkEnter(code, me, false); if (!room) continue;
+      await say(`${jo(cleanName(room.h.name) || '친구', '과와')} 연결되었다!\n대전을 시작합니다!`);
+      await linkBattle('g', room);
       return say('통신 대전 안내원: 멋진 승부였어! 또 겨루러 와!');
     }
   }
 };
+// ---------- 포켓몬 교환 (방 번호 · 둘 다 '교환하기'를 눌러야 성립) ----------
+// 두 사람의 act만으로 진행한다: { n: 회차, s: offer|yes|no, mon, done: 끝난 회차 }. 같은 회차에 둘 다 yes면 교환 성립
+const TRADE_CAPS = [10, 15, 20, 25, 30, 35, 40, 45, 50];
+const TRADE_WAIT = 180000;
+const tradeCap = () => S.champ > 0 ? 100 : TRADE_CAPS[Math.min(8, S.badges.filter(Boolean).length)];
+const capText = c => c >= 100 ? '모든 레벨' : `Lv.${c}까지`;
+function tradePack(m) { movesOf(m); return { sp: m.sp, lvl: m.lvl, xp: m.xp || 0, nick: m.nick || '', moves: m.moves.slice(0, 4), held: m.held || null }; }
+function tradeUnpack(x) { // 받은 정보는 그대로 믿지 않고 확인해서 만든다
+  if (!x || typeof x.sp !== 'string' || !Object.prototype.hasOwnProperty.call(SP, x.sp)) return null;
+  const lvl = Math.floor(+x.lvl); if (!(lvl >= 1 && lvl <= 100)) return null;
+  const m = mkMon(x.sp, lvl, true), nk = cleanName(x.nick); if (nk) m.nick = nk;
+  const mv = Array.isArray(x.moves) ? x.moves.filter((n, i, a) => typeof n === 'string' && Object.prototype.hasOwnProperty.call(MOVES, n) && a.indexOf(n) === i).slice(0, 4) : [];
+  if (mv.length) m.moves = mv; movesOf(m);
+  if (typeof x.held === 'string' && Object.prototype.hasOwnProperty.call(ITEMS, x.held)) m.held = x.held;
+  calcStats(m); m.xp = lvl < 100 ? clamp(Math.floor(+x.xp) || 0, 0, need(lvl, m) - 1) : 0; fullHeal(m);
+  return m;
+}
+// 이번 회차의 결과: 'ok' 성립, 'no' 취소, null 아직 모름
+function tradeOutcome(room, who, n) {
+  const o = who === 'h' ? 'g' : 'h', me = room.act[who], pe = room.act[o];
+  if (pe && pe.done >= n) return 'ok';
+  if (pe && pe.n === n && pe.s === 'yes' && me && me.n === n && me.s === 'yes') return 'ok';
+  if (pe && (pe.n > n || (pe.n === n && pe.s === 'no'))) return 'no';
+  if (room.left && room.left[o] && !(pe && pe.n === n && pe.s === 'yes')) return 'no';
+  return null;
+}
+function tradeApply() { // 보관해 둔 교환을 내 포켓몬에 적용하고 바로 저장
+  const t = S.linkTrade; if (!t) return null;
+  const got = tradeUnpack(t.get); delete S.linkTrade;
+  if (!got) { save(); return null; }
+  const swap = list => { const i = list.findIndex(m => m && m.uid === t.uid); if (i < 0) return false; list[i] = got; return true; };
+  if (!swap(S.party) && !swap(S.box)) (S.party.length < 6 ? S.party : S.box).push(got);
+  const first = !S.caught[got.sp]; S.caught[got.sp] = 1; S.seen[got.sp] = 1; S.trades = (S.trades || 0) + 1; save();
+  return { got, first, give: t.give };
+}
+function tradeDrop() { const t = S.linkTrade; if (!t) return; for (const m of [...S.party, ...S.box]) if (m && m.uid === t.uid) delete m.uid; delete S.linkTrade; save(); }
+// '교환하기'를 누른 뒤 답이 없을 때 거두어들인다. 그 사이 친구가 눌렀으면 성립으로 본다
+async function tradeRetract(t) {
+  let r = await linkApi({ a: 'poll', code: t.code });
+  if (!r) return null; if (!r.ok || !r.room) return 'no';
+  let out = tradeOutcome(r.room, t.who, t.n); if (out) return out;
+  r = await linkApi({ a: 'act', code: t.code, who: t.who, turn: 1, act: { n: t.n, s: 'no', done: t.n - 1 } });
+  if (!r) return null; if (!r.ok || !r.room) return 'no';
+  const pe = r.room.act[t.who === 'h' ? 'g' : 'h'];
+  if (pe && (pe.done >= t.n || (pe.n === t.n && pe.s === 'yes'))) { await linkApi({ a: 'act', code: t.code, who: t.who, turn: 1, act: { n: t.n, s: 'yes', done: t.n } }); return 'ok'; }
+  return 'no';
+}
+// 교환 도중 끊겼으면 다시 접속했을 때 마저 끝낸다
+let tradeFixing = false;
+async function tradeResume() {
+  if (!S || !S.linkTrade || tradeFixing || !linkReady()) return; tradeFixing = true;
+  const who = S;
+  try {
+    const out = await tradeRetract(S.linkTrade);
+    if (S !== who || !S.linkTrade || !out) return;
+    if (out === 'ok') { const nm = S.linkTrade.name, r = tradeApply(); if (r) toast(`끊겼던 교환을 마쳤어요! ${nm}의 ${monName(r.got)} 도착`); }
+    else { tradeDrop(); toast('끊겼던 교환은 취소됐어요. 포켓몬은 그대로 있어요'); }
+  } finally { tradeFixing = false; }
+}
+
+// ----- 화면 -----
+function tradeCard(m, who) {
+  return `<div class="trc"><span class="trw">${who}</span><img src="${icon(m.sp)}" alt=""><b>${monName(m)}</b><span>${m.nick ? SP[m.sp].name + ' · ' : ''}Lv.${m.lvl}</span><span class="trt">${spTypes(m.sp).map(t => `<i class="ty" style="background:${TYPE_COL[t]}">${t}</i>`).join(' ')}</span><span class="trm">${movesOf(m).map(x => x.name).join(', ')}</span><span class="trm">지닌 물건: ${m.held && ITEMS[m.held] ? ITEMS[m.held].name : '없음'}</span></div>`;
+}
+function tradeConfirm(mine, theirs, name) {
+  return new Promise(res => {
+    const el = document.createElement('div'); el.className = 'panel box trade';
+    el.innerHTML = `<h3><span>이대로 교환할까요?</span></h3><div class="trr">${tradeCard(mine, '내가 보내는 포켓몬')}<em>⇄</em>${tradeCard(theirs, `${name}의 포켓몬`)}</div><p>교환하면 되돌릴 수 없어요. 둘 다 눌러야 교환돼요.</p><div class="trb"><button class="mi">교환하기</button><button class="mi">취소</button></div>`;
+    const bs = [...el.querySelectorAll('button')]; let idx = 1, over = false;
+    const upd = () => bs.forEach((b, i) => b.classList.toggle('on', i === idx));
+    const fin = v => { if (over) return; over = true; off(); el.remove(); SFX.sel(); res(v); };
+    bs.forEach((b, i) => b.onclick = () => fin(i === 0));
+    const off = pushHandler(a => { if (a === 'left' || a === 'right' || a === 'up' || a === 'down') { idx = 1 - idx; upd(); SFX.mv(); } else if (a === 'a') fin(idx === 0); else if (a === 'b') fin(false); });
+    ui.appendChild(el); upd();
+  });
+}
+// check()가 값을 돌려줄 때까지 기다린다. quit 단추를 누르면 'quit', 연결이 오래 끊기면 'drop'
+function tradeWait(text, code, check, { quit = true, ms = TRADE_WAIT } = {}) {
+  return new Promise(res => {
+    const el = document.createElement('div'); el.className = 'panel box lwait trwait';
+    el.innerHTML = `<div class="lmsg">${text}<span class="ldots"></span></div>${quit ? '<button class="mi cx">그만두기</button>' : ''}`;
+    let over = false; const t0 = Date.now(); let seen = Date.now();
+    const fin = v => { if (over) return; over = true; off(); el.remove(); res(v); };
+    if (quit) el.querySelector('button').onclick = () => fin('quit');
+    const off = pushHandler(a => { if (quit && a === 'b') fin('quit'); });
+    ui.appendChild(el);
+    (async () => { while (!over) {
+      const r = await linkApi({ a: 'poll', code }); if (over) return;
+      if (r && r.room) { seen = Date.now(); const v = check(r.room); if (v) return fin(v); } else if (r && r.err === 'none') return fin('drop');
+      if (Date.now() - seen > LINK_DROP) return fin('drop'); if (Date.now() - t0 > ms) return fin('late');
+      await sleep(LINK_POLL); } })();
+  });
+}
+async function tradeShow(give, got) {
+  const el = document.createElement('div'); el.className = 'tranim';
+  el.innerHTML = `<img class="a" src="${icon(give.sp)}" alt=""><img class="b" src="${icon(got.sp)}" alt="">`; ui.appendChild(el); SFX.ball(); await sleep(2200); el.remove();
+}
+async function linkTrade(who, room) {
+  const other = who === 'h' ? 'g' : 'h', code = room.code, name = cleanName(room[other].name) || '친구';
+  const theirCap = clamp(Math.floor(+room[other].team.cap) || 10, 1, 100), myCap = tradeCap();
+  let n = 1, done = 0; const send = act => linkApi({ a: 'act', code, who, turn: 1, act: { n, done, ...act } });
+  const leave = () => linkApi({ a: 'leave', code, who });
+  await say(`${name}: ${capText(theirCap)} 받을 수 있음\n나: ${capText(myCap)} 받을 수 있음`);
+  while (true) {
+    let mine = null;
+    while (!mine) {
+      const i = await chooseList({ title: '교환할 포켓몬', sub: `${jo(name, '은는')} ${capText(theirCap)} 받을 수 있어요`, rows: S.party.map(m => monRow(m, m.lvl > theirCap ? ' · 레벨이 높아 보낼 수 없음' : '')) });
+      if (i < 0) { await leave(); await say('교환을 마쳤어요.'); return; }
+      if (S.party[i].lvl > theirCap) { toast(`친구는 ${capText(theirCap)} 받을 수 있어요`); continue; }
+      mine = S.party[i];
+    }
+    const pack = tradePack(mine), r0 = await send({ s: 'offer', mon: pack });
+    if (!r0 || !r0.ok) { await say('통신이 끊어졌어요. 포켓몬은 그대로 있어요.'); return; }
+    let theirs = null;
+    const w = await tradeWait(`${jo(name, '이가')} 포켓몬을 고르는 중`, code, rm => { const pe = rm.act[other]; if (pe && pe.n === n && pe.mon) { theirs = tradeUnpack(pe.mon); return theirs ? 'go' : 'bad'; } if (tradeOutcome(rm, who, n) === 'no') return rm.left[other] ? 'left' : 'no'; return null; });
+    if (w === 'no') { n++; continue; }
+    if (w !== 'go') { await leave(); await say(w === 'left' ? `${jo(name, '이가')} 교환을 그만두었어요.` : w === 'quit' ? '교환을 그만두었어요.' : '통신이 끊어졌어요. 포켓몬은 그대로 있어요.'); return; }
+    const getPack = tradePack(theirs);
+    if (theirs.lvl > myCap) { await send({ s: 'no' }); n++; await say(`${monName(theirs)}의 레벨이 너무 높아요.\n지금은 ${capText(myCap)} 받을 수 있어요.`); continue; }
+    const yes = await tradeConfirm(mine, theirs, name);
+    if (!yes) { await send({ s: 'no' }); n++; await say('이번 교환은 취소했어요. 다시 골라 볼까요?', { wait: false }); await sleep(700); hideTb(); continue; }
+    // 여기서부터는 끊겨도 이어서 끝낼 수 있게 먼저 저장해 둔다
+    mine.uid = 'm' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
+    S.linkTrade = { code, who, n, uid: mine.uid, give: pack, get: getPack, name }; save();
+    const r1 = await send({ s: 'yes', mon: pack });
+    let out = r1 && r1.room ? tradeOutcome(r1.room, who, n) : null;
+    if (!out) { out = await tradeWait(`${jo(name, '이가')} 확인하는 중`, code, rm => tradeOutcome(rm, who, n), { quit: false }); if (out !== 'ok' && out !== 'no') out = await tradeRetract(S.linkTrade); }
+    if (!out) { await say('통신이 끊어졌어요.\n연결되면 교환 결과를 다시 확인할게요.'); return; }
+    if (out === 'no') { tradeDrop(); n++; await say(`${jo(name, '이가')} 교환을 취소했어요.\n포켓몬은 그대로 있어요.`); const r2 = await linkApi({ a: 'poll', code }); if (!r2 || !r2.room || r2.room.left[other]) return; continue; }
+    const res = tradeApply(); done = n; n++;
+    linkApi({ a: 'act', code, who, turn: 1, act: { n: done, s: 'yes', mon: pack, done } });
+    if (res) { await tradeShow(mine, res.got); SFX.catch(); await say(`${jo(monName(mine), '을를')} 보내고\n${name}의 ${jo(monName(res.got), '을를')} 받았다!`); if (res.first) await dexCard(res.got.sp); }
+    await say('또 교환할까?', { wait: false }); const more = await yesno(); hideTb();
+    if (!more) { await leave(); return; }
+  }
+}
+const TRADE_RULES = [
+  '통신 안내원: 포켓몬 교환은 한 명이 방을 만들고\n친구가 방 번호를 입력하면 시작돼!',
+  '서로 한 마리씩 고르고, 둘 다 [교환하기]를 눌러야 바뀌어.\n레벨, 기술, 별명, 지닌 물건까지 함께 옮겨 가지.',
+  '받을 수 있는 레벨은 배지 수에 따라 달라.\n배지가 없으면 10, 하나 모을 때마다 5씩 올라가!',
+  '챔피언이 되면 모든 레벨을 받을 수 있어.\n한 번 바꾸면 되돌릴 수 없으니 잘 생각하고 골라야 해!',
+];
+async function tradeDesk() {
+  if (!S.flags.tradeRules) { await sayAll(TRADE_RULES); S.flags.tradeRules = 1; }
+  while (true) {
+    await say(`포켓몬 교환 (지금은 ${capText(tradeCap())} 받을 수 있어)`, { wait: false });
+    const c = await choose(['교환 방 만들기', '교환 방 들어가기', '교환 규칙 듣기', '돌아가기'], { cancel: true }); hideTb();
+    if (c < 0 || c === 3) return;
+    if (c === 2) { await sayAll(TRADE_RULES); continue; }
+    if (S.linkTrade) { await tradeResume(); if (S.linkTrade) { await say('아직 확인하지 못한 교환이 있어.\n연결을 확인하고 다시 와 줘!'); continue; } }
+    if (S.party.length < 2) { await say('통신 안내원: 동료가 두 마리 이상 있어야 교환할 수 있어.'); continue; }
+    const me = { id: linkId(), name: S.name, team: { trade: 1, cap: tradeCap() } };
+    let who, room;
+    if (c === 0) {
+      say('방을 만드는 중…', { wait: false }); const r = await linkApi({ a: 'create', ...me }); hideTb();
+      if (!r || !r.ok) { await say('통신 안내원: 통신이 원활하지 않아.\n잠시 후에 다시 해 볼래?'); continue; }
+      room = await linkWaitRoom(r.code); who = 'h';
+      if (!room || typeof room === 'string') { linkApi({ a: 'leave', code: r.code, who: 'h' }); await say('방을 닫았어.'); continue; }
+      if (!room.g.team || !room.g.team.trade) { linkApi({ a: 'leave', code: r.code, who: 'h' }); await say('친구가 대전으로 들어왔어.\n친구에게 [포켓몬 교환]으로 들어오라고 해 줘!'); continue; }
+    } else {
+      const code = await linkKeypad(); if (!code) continue;
+      room = await linkEnter(code, me, true); if (!room) continue; who = 'g';
+    }
+    await say(`${jo(cleanName(room[who === 'h' ? 'g' : 'h'].name) || '친구', '과와')} 연결되었다!`);
+    await linkTrade(who, room); return;
+  }
+}
+// 방에 들어가기 전에 대전 방인지 교환 방인지 먼저 확인한다
+async function linkEnter(code, me, trade) {
+  say('방을 찾는 중…', { wait: false });
+  const p = await linkApi({ a: 'poll', code });
+  if (p && p.ok && p.room && !!(p.room.h.team && p.room.h.team.trade) !== trade) { hideTb(); await say(trade ? '그 방은 대전 방이야. 교환 방 번호가 맞는지 확인해 줘!' : '그 방은 교환 방이야.\n[포켓몬 교환]에서 들어가 줘!'); return null; }
+  const r = await linkApi({ a: 'join', code, ...me }); hideTb();
+  if (!r) { await say('통신 안내원: 통신이 원활하지 않아.\n잠시 후에 다시 해 볼래?'); return null; }
+  if (!r.ok) { await say({ none: `${code}번 방이 없어. 번호를 다시 확인해 줘!`, full: '그 방은 이미 다른 친구가 들어가 있어!', self: '자기가 만든 방에는 들어갈 수 없어!', ended: '이미 끝난 방이야.' }[r.err] || '방에 들어갈 수 없어.'); return null; }
+  return r.room;
+}
 
 // ---------- 기술 효과 연출 ----------
 const FXPOS = { e: [180, 40], p: [62, 84] };
@@ -6215,6 +6403,7 @@ function worldMap() {
 }
 function startWorld() {
   for (const m of [...(S.party || []), ...(S.box || [])]) if (m && SP[m.sp] && m.lvl < 100 && m.xp >= need(m.lvl, m)) m.xp = need(m.lvl, m) - 1; // 성장 유형이 바뀐 포켓몬의 경험치 보정
+  if (S.linkTrade) setTimeout(tradeResume, 1500);
   if (!S.keys.map && (S.flags.rival1 || S.badges.some(Boolean))) S.keys.map = 1; // 예전 저장: 지도 지급
   CUR = null; loadMap(S.map || 'home', S.x, S.y, S.dir || 'down');
   hideTb(); scene = 'world';
