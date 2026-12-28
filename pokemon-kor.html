@@ -3613,6 +3613,36 @@ BADGE_ART[12] = K => { K.F('#6a2a6a', 'M10 18.6 L2 10 Q0.6 3 6 2.4 Q9 2.4 10 5 Q
 BADGE_ART[13] = K => { K.F('#7a1e0e', 'M10 1 Q17 7 16.6 12.4 Q16 19 10 19 Q4 19 3.4 12.4 Q3.4 9 6 6.6 Q7 8.6 8 8.6 Q10.6 6 10 1 Z'); K.F('#f0642a', 'M10.8 4.4 Q15.2 9 14.8 12.6 Q14.2 17.4 10 17.4 Q5.6 17.4 5.2 12.6 Q5.2 11 6 9.8 Q7.4 10.8 8.6 10.2 Q11 8.4 10.8 4.4 Z'); K.F('#ffd84a', 'M10.2 10.6 Q12.8 13 12.2 15 Q11.4 16.8 10 16.8 Q8 16.8 7.8 14.6 Q9.8 13.6 10.2 10.6 Z'); };
 BADGE_ART[14] = K => { K.F('#3e3a34', 'M4 3 L15 2 L19 9 L16 17 L6 18 L1 11 Z'); K.F('#a8a090', 'M5 4.6 L14 3.8 L17 9.2 L14.8 15.4 L6.8 16.2 L3 10.8 Z'); K.F('#d6d0c2', 'M5 4.6 L14 3.8 L11 8.4 L5.6 9.4 L3 10.8 Z'); K.S('#5a544a', 1.2, 'M5.6 9.4 L11 8.4 L14.8 15.4'); };
 BADGE_ART[15] = K => { K.F('#12402e', 'M10 0.6 L12.8 6.6 L19.4 7.4 L14.6 12 L15.8 18.6 L10 15.4 L4.2 18.6 L5.4 12 L0.6 7.4 L7.2 6.6 Z'); K.F('#3ec890', 'M10 3.6 L12 8 L16.6 8.6 L13.2 11.6 L14 16 L10 13.8 L6 16 L6.8 11.6 L3.4 8.6 L8 8 Z'); K.E('#eafff6', 10, 10, 2.6, 2.6); };
+// ---------- 뮤츠 동굴 「생각의 동굴」 (블루시티 북쪽, 은빛산 마지막 대결 뒤에 열린다) ----------
+// 큰 지도(WORLD)에는 올리지 않는다. 그래서 탐험률과 LINKS 에 영향이 없다.
+{
+  const cave = (id, w, h) => { const a = mkMap(id, w, h, 'T', { name: '생각의 동굴', theme: 'cave', unit: 0, cave: true, region: 'kanto', noswim: true }); API[id] = a; return a; };
+  const hall = (a, x1, y1, x2, y2) => { a.rect(x1, y1, x2, y2, '.'); [[x1, y1], [x2, y1], [x1, y2], [x2, y2]].forEach(([x, y]) => a.set(x, y, 'T')); };
+  const a = cave('kcave1', 26, 23);
+  hall(a, 8, 16, 17, 20); a.rect(12, 21, 12, 21, '.'); a.rect(12, 14, 12, 15, '.'); // 입구 방, 첫 수정
+  hall(a, 3, 10, 22, 13);                                                        // 갈림길
+  a.rect(5, 7, 6, 10, '.'); hall(a, 2, 2, 8, 6);                                  // 왼쪽 막다른 방
+  a.rect(19, 7, 20, 10, '.'); hall(a, 17, 2, 23, 6);                              // 오른쪽 막다른 방
+  a.rect(12, 8, 12, 9, '.'); hall(a, 10, 3, 15, 7); a.rect(12, 2, 12, 3, '.');     // 가운데 길, 둘째 수정
+  a.rect(9, 17, 10, 18, ',').rect(15, 18, 16, 19, ',').rect(7, 11, 9, 12, ',').rect(15, 11, 17, 12, ',').rect(3, 4, 4, 5, ',').rect(20, 3, 22, 4, ',').rect(13, 5, 14, 6, ',');
+  a.set(4, 12, 'T').set(11, 18, 'T').set(21, 11, 'T').set(14, 17, 'T');
+  a.sign(10, 16, '낡은 석판\n「생각이 깊은 이만 안으로 들라.\n수정은 바른 답에만 길을 비킨다.」');
+  a.sign(5, 2, '연구 일지 · 첫째 장\n「그 포켓몬은 사람의 손에서 태어났다.\n우리는 강한 힘만 바랐고, 마음은 묻지 않았다.」');
+  a.sign(20, 2, '연구 일지 · 둘째 장\n「오늘 그가 처음으로 물었다.\n나는 누구이고, 왜 태어났느냐고. 아무도 답하지 못했다.」');
+  a.ent({ id: 'kcry0', kind: 'kcry', k: 0, x: 12, y: 15 }); a.ent({ id: 'kcry1', kind: 'kcry', k: 1, x: 12, y: 9 });
+  [[7, 3, ['candy', 3]], [3, 3, ['revive', 3]], [18, 5, ['hpotion', 5]], [22, 5, ['hball', 5]]].forEach(([x, y, item], k) => a.ent({ id: 'kcavei' + k, kind: 'item', x, y, item }));
+  const b = cave('kcave2', 21, 18);
+  hall(b, 4, 12, 16, 15); b.rect(10, 16, 10, 16, '.'); b.rect(10, 11, 10, 11, '.'); // 앞방, 셋째 수정
+  b.rect(3, 2, 17, 10, '~'); [[3, 2], [17, 2], [3, 10], [17, 10], [4, 2], [16, 2]].forEach(([x, y]) => b.set(x, y, 'T'));
+  hall(b, 7, 3, 13, 7); b.rect(10, 8, 10, 10, '.');                                // 호수 가운데 섬
+  b.sign(7, 13, '연구 일지 · 마지막 장\n「그는 떠났다. 부디 언젠가,\n그의 물음을 함께 생각해 줄 사람을 만나기를.」');
+  b.ent({ id: 'kcry2', kind: 'kcry', k: 2, x: 10, y: 11 });
+  b.ent({ id: 'kmew', kind: 'legend', sp: g2sp(150), lv: 75, x: 10, y: 4, dir: 'down', flag: 'kmew' });
+  a.warp(12, 22, 'kceru', 13, 1); a.warp(12, 2, 'kcave2', 10, 15, { stairs: true }); b.warp(10, 16, 'kcave1', 12, 3, { stairs: true });
+  API.kceru.set(13, 1, '=').warp(13, 0, 'kcave1', 12, 21);
+  setG2Encounter('kcave1', [42, 64, 82, 47, 97, 112], null, [62, 66]);
+}
+kOpen('kceru', 'kcN', 12, 1, () => S.flags.kEnd, '경비원: 북쪽 「생각의 동굴」에서 엄청난 기운이 느껴져. 위험해!\n은빛산 꼭대기에서 마지막 승부를 이긴 사람만 들여보낼 수 있어.', '경비원: 은빛산의 선배를 이겼다고? 그럼 말리지 않을게.\n동굴 가장 깊은 곳에 무언가 있대. 준비를 단단히 하고 가!');
 // ---------- 관동 연결과 지도 배치 ----------
 link('kverm', 'N', 'kroute6', 'S'); link('kroute6', 'N', 'ksaff', 'S'); link('ksaff', 'N', 'kroute5', 'S'); link('kroute5', 'N', 'kceru', 'S'); link('kverm', 'E', 'kroute11', 'W');
 // 도로는 앞마을 출구와 반듯하게 이어지는 자리에 놓는다: placeRoad(도로, 도로 쪽 출구, 마을, 마을 쪽 출구, 간격)
@@ -4145,6 +4175,7 @@ function entVisible(e) {
     case 'ksnor': return !S.flags.ksnorGet;
     case 'kblk': return !S.flags['kb' + e.n + e.k];
     case 'kthief': return !S.flags.kThief;
+    case 'kcry': return !S.flags['kcry' + e.k];
     case 'faketree': return !S.flags.faketree;
     case 'legend': return !S.flags[e.flag] && (e.sp !== 'dragon' || S.keys.gfeather) && (!e.need || e.need());
     case 'friday': return isFriday() && !S.flags.turtle;
@@ -4945,6 +4976,9 @@ const F2 = (() => {
       ground(c, t, 0);
       P(c, 0, 0, t.path, 16, 16);
       [[3, 3], [10, 2], [6, 9], [13, 12], [2, 13], [11, 7]].forEach(([x, y]) => { P(c, x, y, s); P(c, x + 1, y, hl); });
+      if (t.pave === 'brick') { P(c, 0, 0, t.path, 16, 16); for (let y = 0; y < 16; y += 4) { P(c, 0, y + 3, s, 16, 1); for (let x = y / 4 % 2 * 4; x < 16; x += 8) { P(c, x, y, s, 1, 3); P(c, x + 1, y, hl, 5, 1); } } }
+      if (t.pave === 'slab') { P(c, 0, 0, t.path, 16, 16); for (const [x, y] of [[0, 0], [8, 0], [0, 8], [8, 8]]) { P(c, x, y, hl, 7, 1); P(c, x, y, hl, 1, 7); P(c, x + 7, y, s, 1, 8); P(c, x, y + 7, s, 8, 1); if (x === y) P(c, x + 1, y + 1, shade(t.path, -.04), 6, 6); } }
+      if (t.pave === 'cobble') { P(c, 0, 0, s, 16, 16); [[0, 0, 5], [6, 0, 4], [11, 0, 4], [2, 4, 6], [9, 4, 5], [0, 8, 4], [5, 8, 5], [11, 8, 4], [2, 12, 5], [8, 12, 6]].forEach(([x, y, w], i) => { P(c, x, y, i % 3 ? t.path : shade(t.path, -.05), w, 3); P(c, x, y, hl, w - 1, 1); }); }
       // 가장자리: 풀과 맞닿는 면에 테두리 + 풀 가장자리
       const g = t.g, gd = t.g2;
       if (!m.u) { P(c, 0, 0, g, 16, 1); P(c, 0, 1, e, 16, 1); }
@@ -5017,6 +5051,17 @@ const F2 = (() => {
       const t = TH[th];
       ground(c, t, 1);
       draw(c, TREE, { k: t.t1, h: shade(t.t3, .3), l: t.t3, m: t.t2, d: shade(t.t2, -.28), t: '#8a5a30', w: '#5c3a1c', s: 'rgba(0,0,0,.18)' });
+    });
+  }
+
+  // 뮤츠 동굴 바위벽: 아래가 트인 곳은 깎아지른 면이 보인다
+  function rockTile(th, m) {
+    return mk('rk' + th + mkey(m), c => {
+      const t = TH[th], top = t.t2, k = t.t1, l = t.t3;
+      P(c, 0, 0, top, 16, 16); [[2, 3, 4], [9, 1, 5], [5, 8, 5], [12, 10, 3], [1, 12, 4]].forEach(([x, y, w]) => { P(c, x, y, l, w, 1); P(c, x + 1, y + 1, shade(top, -.14), w, 1); });
+      if (!m.d) { P(c, 0, 6, l, 16, 1); P(c, 0, 7, shade(top, -.22), 16, 9); [0, 5, 11].forEach((x, i) => { P(c, x, 7, k, 1, 9); P(c, x + 1, 8, shade(top, -.05), 2, 5 - i); }); P(c, 0, 15, k, 16, 1); }
+      if (!m.u) { P(c, 0, 0, k, 16, 1); P(c, 0, 1, l, 16, 1); }
+      if (!m.l) P(c, 0, 0, k, 1, 16); if (!m.r) P(c, 15, 0, k, 1, 16);
     });
   }
 
@@ -5097,13 +5142,15 @@ const F2 = (() => {
   }
 
   function tile(t, x, y, wf) {
-    const th = CUR.theme, T = TH[th];
+    const th = CUR.look || CUR.theme, T = TH[th]; // look: 관동 마을 모습(kanto_look.js)
     const v = ((x * 7 + y * 13) % 4 + 4) % 4;
     if (CUR.indoor) return G2X.indoorTile(t, x, y);
     if (t === '.' ) return groundTile(th, v);
+    if (CUR.look && CUR.cave && /\d/.test(t) && !(CUR.warps[t] || {}).stairs) return groundTile(th, 0);
     if (t === '=' || (/\d/.test(t) && PATH_LIKE(t))) return pathTile(th, nb(x, y, PATH_LIKE));
     if (t === ',') return grassTile(th, 0);
     if (t === '~') return waterTile(nb(x, y, n => n === '~' || n === undefined || n === 'X'), wf);
+    if (t === 'T' && CUR.look && CUR.cave) return rockTile(th, nb(x, y, n => n === 'T' || n === undefined || n === 'X'));
     if (t === 'T' && T.blk === 'tree') return treeTile(th);
     if (t === '*') return flowerTile(th, wf);
     if (t === 'L') return ledgeTile(th);
@@ -5111,6 +5158,7 @@ const F2 = (() => {
     if (t === 'S') return signTile(th);
     const gymCol = () => { const d = Object.values(CUR.warps).find(w => /^gym\d$/.test(w.to)); return CUR.region === 'kanto' ? kGymCol() : GYM_COL[d ? +d.to.slice(3) : 0]; };
     const roofCol = n => ROOF[n] || (n === 'G' ? gymCol() : null);
+    if (CUR.look && (isRoof(t) || t === 'W')) return groundTile(th, v); // 건물은 KBLD 가 통째로 그린다
     if (ROOF[t] || t === 'G') { const col = roofCol(t); return roofTile(col, nb(x, y, n => roofCol(n) === col)); }
     const wallish = n => n === 'W' || (n !== undefined && /\d/.test(n) && (CUR.warps[n] || {}).door);
     if (t === 'W') return wallTile(x % 2 === 0 ? 1 : 0, nb(x, y, wallish));
@@ -5149,6 +5197,7 @@ function drawWorld(now) {
   const tx0 = Math.max(0, Math.floor(camX / 16)), ty0 = Math.max(0, Math.floor(camY / 16)), wf = Math.floor(now / 500) % 2;
   for (let ty = ty0; ty <= ty0 + 10 && ty < CUR.h; ty++) for (let tx = tx0; tx <= tx0 + 15 && tx < CUR.w; tx++) ctx.drawImage(tileFor(tileAt(tx, ty), tx, ty, wf), tx * 16 - camX, ty * 16 - camY);
   if (CUR.ship) drawShip(CUR.ship.x * 16 - camX, CUR.ship.y * 16 - camY + Math.round(Math.sin(now / 700)));
+  if (CUR.look) for (const b of CUR.blds) ctx.drawImage(KBLD(b), b.x * 16 - camX, b.y * 16 - camY);
   for (const b of CUR.blds) {
     const em = b.emblem || ({ C: '+', M: 'M' })[b.roof]; if (!em) continue;
     const x = (b.x + b.w / 2) * 16 - camX, y = (b.y + 1) * 16 - camY;
@@ -5185,6 +5234,7 @@ function drawWorld(now) {
     if (e.kind === 'ksnor') { drawKSnor(sx, sy, now); continue; }
     if (e.kind === 'kblk') { drawKBlk(sx, sy, e, now); continue; }
     if (e.kind === 'kgen') { drawKGen(sx, sy, now); continue; }
+    if (e.kind === 'kcry') { drawKCry(sx, sy, e, now); continue; }
     const bigSp = { faketree: 'tree', legend: e.sp, friday: 'turtle', redfish: 'fishr', beasts: e.sp || 'beastO', sick: 'sheep2' }[e.kind];
     if (bigSp) { const k = e.kind === 'faketree' ? 22 : 30; drawMon(bigSp, 'front', sx + 8 - k / 2, sy + 14 - k + (e.kind === 'faketree' ? Math.round(Math.sin(now / 150)) : Math.sin(now / 400) * 2), k); continue; }
     ctx.fillStyle = '#0003'; ctx.fillRect(sx + 3, sy + 13, 10, 2);
@@ -7128,7 +7178,7 @@ H.master = async e => {
   if (first) { await sayAll(['전설의 선배: 이제 이 산의 해돋이는 네 것이다.', '전설의 선배: 좋은 이야기는 끝나도, 읽은 사람 안에서 다시 시작된다.']); await giveItem('mball', 1); await giveItem('candy', 5); save(); }
   await kEnding();
   loadMap('home', 3, 5, 'down'); save();
-  if (first) await say('엄마: 어서 오렴! 텔레비전에서 봤단다. 정말 자랑스럽구나!\n(보고 싶은 곳이 있다면 모험은 언제든 계속할 수 있다.)');
+  if (first) await say('엄마: 어서 오렴! 텔레비전에서 봤단다. 정말 자랑스럽구나!\n(보고 싶은 곳이 있다면 모험은 언제든 계속할 수 있다.)\n(블루시티 북쪽 동굴에서 이상한 기운이 느껴진다는 소문도 들린다…)');
 };
 const KEND = { k: 0, lines: [] };
 async function kEnding() {
@@ -7164,6 +7214,143 @@ function drawKGen(sx, sy, now) {
   R(1, -8, 14, 24, '#1e2230'); R(2, -7, 12, 22, '#7a869e'); R(2, -7, 12, 2, '#b4c0d4'); R(4, -3, 8, 8, '#1e2230'); R(5, -2, 6, 6, on ? '#ffe070' : '#3a4256');
   if (on) { const f = Math.floor(now / 80) % 3; R(5 + f * 2, -2, 2, 6, '#fff8d0'); } R(4, 8, 3, 3, on ? '#5af07a' : '#e84a4a'); R(9, 8, 3, 5, '#3a4256');
 }
+// ================== 뮤츠 동굴: 수정 장벽 ==================
+H.kcry = async e => {
+  const n = e.k + 1;
+  await say(`커다란 수정이 길을 막고 있다. 안에서 목소리가 울린다.\n"${n > 1 ? `문제 ${n}개를 잇달아 맞혀라` : '문제 하나를 맞혀라'}. 그러면 길을 비켜 주마."`, { wait: false });
+  if (!await yesno()) return say('(준비가 되면 다시 오자.)');
+  for (let i = 1; i <= n; i++) { const r = await quiz(0, { title: `수정의 물음 ${i}/${n}` }); if (!r.ok) return say('수정이 차갑게 빛난다.\n"서두르지 말고 다시 생각해 보아라."'); }
+  S.flags['kcry' + e.k] = 1; SFX.lvl(); await say(e.k === 2 ? '쨍그랑! 마지막 수정이 빛으로 흩어졌다.\n호수 가운데에서 누군가 이쪽을 보고 있다…' : '쨍그랑! 수정이 빛으로 흩어지며 길이 열렸다!');
+};
+function drawKCry(sx, sy, e, now) {
+  const R = (x, y, w, h, c) => { ctx.fillStyle = c; ctx.fillRect(sx + x, sy + y, w, h); }, g = Math.floor(now / 350) % 4;
+  R(1, 14, 14, 2, '#0004');
+  const spike = (x, w, top, c) => { for (let y = top; y < 15; y++) { const s = Math.max(0, Math.ceil((w / 2 - 1) - (y - top) * .7)), q = w - s * 2; R(x + s, y, q, 1, '#2c2458'); if (q > 2) { R(x + s + 1, y, q - 2, 1, c); R(x + s + 1, y, Math.max(1, Math.floor((q - 2) / 3)), 1, '#e8dcff'); } } };
+  spike(0, 7, 5, '#8c78e0'); spike(9, 7, 4, '#7c68d4'); spike(4, 9, -4, '#a890f4');
+  R([3, 8, 12, 9][g], [8, 0, 7, 10][g], 1, 1, '#fff'); R([3, 8, 12, 9][g] - 1, [8, 0, 7, 10][g], 3, 1, '#ffffff88');
+}
+for (const id of ['kcave1', 'kcave2']) MAPS[id].look = 'look_kcave';
+TH.look_kcave = { ...TH.cave, g: '#8c88ac', g2: '#7874a0', tg: '#4c80a0', tgd: '#2c5478', tgl: '#74b4c8', t1: '#1c1838', t2: '#48426c', t3: '#6c6494', path: '#a4a0c0', path2: '#8884a8' };
+// ================== 관동 마을 모습: 마을마다 다른 땅·길·건물 (자체 제작 도트) ==================
+// 새 모습을 더할 때: KLOOK 에 마을 지도 id 를 넣는다. 여기에 없는 마을은 예전 모습 그대로 나온다.
+// 그림만 바꾼다. 지도 좌표·문 자리·부딪힘은 건드리지 않는다.
+//  ground: 땅·길·나무 색(TH 와 같은 이름, 빠진 값은 원래 테마 값) / pave: 길 무늬
+//  wall: 벽 재료, wc: 벽 색 / trim: 창틀·기둥 색 / base: 주춧돌 색 / roof: 건물 종류별 지붕 색(G 는 체육관 색)
+const KLOOK = {
+  kverm: { // 붉은 벽돌 항구 도시
+    ground: { g: '#b4d890', g2: '#98c078', path: '#d8c0a0', path2: '#bc9c7c', t1: '#1c4a3c', t2: '#2c7458', t3: '#58a47c' }, pave: 'brick',
+    wall: 'brick', wc: '#b8644a', trim: '#f4ead6', base: '#8c8c98', roof: { H: '#5c6c84', C: '#d84848', M: '#3468c8', B: '#2c4c78' }, deco: 'port' },
+  ksaff: { // 노란 외벽의 큰 도시, 회색 보도블록
+    ground: { g: '#c0dc8c', g2: '#a4c470', path: '#d6d6dc', path2: '#b2b2bc' }, pave: 'slab',
+    wall: 'panel', wc: '#eec44c', trim: '#fffaf0', base: '#84848e', roof: { H: '#7a5c44', C: '#d84848', M: '#3468c8', B: '#5c5c70' }, flat: 'H' },
+  kceru: { // 흰 벽과 하늘색 지붕의 물가 마을
+    ground: { g: '#a8e4c8', g2: '#8ccdb0', path: '#e2ecf4', path2: '#b4cce0', t1: '#12485a', t2: '#1f7484', t3: '#4aa8b0' }, pave: 'slab',
+    wall: 'plaster', wc: '#f2f8fc', trim: '#5a9cd4', base: '#7ca4c4', roof: { H: '#54b4e4', C: '#e05858', M: '#3468c8', B: '#2c80bc' }, deco: 'wave' },
+  krain: { // 집집마다 색이 다른 파스텔 마을, 무지개 깃발
+    ground: { g: '#b8ec98', g2: '#98d47c', path: '#f6dcd4', path2: '#dcb4ac', t3: '#80d468' }, pave: 'cobble',
+    wall: 'plaster', wc: '#fbe6a8', wcs: { G: '#d0ecc4', C: '#fbd4dc', M: '#c8e6f4', B: '#dcd0f6', H: '#fbe6a8' }, trim: '#ffffff', base: '#c89c90', roof: { H: '#f08850', C: '#e4506c', M: '#4078d8', B: '#9464c8' }, deco: 'flag' },
+  kviol: { // 보랏빛 땅, 불 켜진 창의 고요한 돌집 마을
+    ground: { g: '#b0a0c8', g2: '#9888b4', path: '#8c809c', path2: '#706484', t1: '#2a1e40', t2: '#4a3a6c', t3: '#705c98' }, pave: 'cobble',
+    wall: 'stone', wc: '#747090', trim: '#b4acc8', base: '#48445c', glass: ['#e8a838', '#ffe08c'], roof: { H: '#4c3c70', C: '#b03c50', M: '#34509c', B: '#383050' }, deco: 'lamp' },
+  kfuch: { // 분홍 지붕의 나무 전통 가옥, 벚나무
+    ground: { g: '#c0e094', g2: '#a4c87c', path: '#f0dcc4', path2: '#d8bc9c', t1: '#7c3454', t2: '#d8709c', t3: '#f4a8c4' },
+    wall: 'plank', wc: '#dcb084', trim: '#7a4c34', base: '#8c7468', roof: { H: '#e488a8', C: '#d84858', M: '#3c68c0', B: '#c05880' }, deco: 'beam' },
+  kcinn: { // 검은 화산석 벽, 붉은 흙길의 화산섬
+    ground: { g: '#ccb48c', g2: '#b49a72', path: '#bc6c4c', path2: '#985038', t1: '#2c3818', t2: '#566c30', t3: '#8aa04c' },
+    wall: 'stone', wc: '#504a54', trim: '#c4b4a4', base: '#342e38', glass: ['#e07028', '#ffc060'], roof: { H: '#a8442c', C: '#d84040', M: '#345cb0', B: '#6c3834' } },
+  kpall: { // 흰 나무 벽의 소박한 시골집
+    ground: { g: '#c0ec84', g2: '#a4d46c' },
+    wall: 'plank', wc: '#f8f6ec', trim: '#a07850', base: '#a89c88', roof: { H: '#bc6840', C: '#dc5050', M: '#3c70cc', B: '#588c60' } },
+  kviri: { // 통나무집과 짙은 초록 지붕의 숲 마을
+    ground: { g: '#8cc870', g2: '#74b058', path: '#ccb484', path2: '#ac9464', t1: '#0f3018', t2: '#1e5a2a', t3: '#3c8c40' },
+    wall: 'log', wc: '#a87444', trim: '#ecd4a4', base: '#6c6458', roof: { H: '#2e6c40', C: '#c84040', M: '#3460b4', B: '#4c7038' } },
+  kpewt: { // 회색 돌벽과 돌길의 바위 도시
+    ground: { g: '#b8c8a0', g2: '#a0b088', path: '#bcb8b0', path2: '#94908a', t1: '#2c4034', t2: '#4c6c54', t3: '#7c9c7c' }, pave: 'cobble',
+    wall: 'stone', wc: '#aca89e', trim: '#e6e2d6', base: '#6c6a68', roof: { H: '#706e78', C: '#cc4c4c', M: '#3c64b0', B: '#50545e' } },
+};
+for (const id in KLOOK) { TH['look_' + id] = { ...TH[MAPS[id].theme], ...KLOOK[id].ground, pave: KLOOK[id].pave }; MAPS[id].look = 'look_' + id; }
+
+const KBLD = (() => {
+  const cache = {};
+  const P = (c, x, y, col, w = 1, h = 1) => { c.fillStyle = col; c.fillRect(x, y, w, h); };
+  const draw = (c, rows, pal, ox, oy) => rows.forEach((r, y) => { for (let x = 0; x < r.length; x++) if (pal[r[x]]) P(c, ox + x, oy + y, pal[r[x]]); });
+  const WALLS = {
+    brick(c, x, y, w, h, col) {
+      P(c, x, y, col, w, h); const ln = shade(col, -.2), hi = shade(col, .13);
+      for (let j = 0; j < h; j += 4) { P(c, x, y + j + 3, ln, w, 1); for (let i = (j / 4 % 2) * 4; i < w; i += 8) { P(c, x + i, y + j, ln, 1, 3); if ((i * 5 + j * 3) % 7 < 3) P(c, x + i + 1, y + j, hi, Math.min(6, w - i - 1), 1); } }
+    },
+    panel(c, x, y, w, h, col) { P(c, x, y, col, w, h); P(c, x, y + 6, shade(col, .28), w, 1); P(c, x, y + 7, shade(col, -.16), w, 1); for (let i = 8; i < w; i += 16) P(c, x + i, y, shade(col, -.12), 1, h); },
+    plaster(c, x, y, w, h, col) { P(c, x, y, col, w, h); for (let i = 0; i < w; i++) if ((i * 7) % 11 < 2) P(c, x + i, y + 6 + (i * 13) % 18, shade(col, -.07), 2, 1); },
+    plank(c, x, y, w, h, col) { P(c, x, y, col, w, h); for (let j = 3; j < h; j += 4) { P(c, x, y + j, shade(col, -.17), w, 1); P(c, x + (j * 9) % w, y + j - 3, shade(col, -.17), 1, 3); } },
+    log(c, x, y, w, h, col) { for (let j = 0; j < h; j += 5) { P(c, x, y + j, col, w, 5); P(c, x, y + j, shade(col, .22), w, 1); P(c, x, y + j + 3, shade(col, -.15), w, 1); P(c, x, y + j + 4, shade(col, -.42), w, 1); } },
+    stone(c, x, y, w, h, col) { P(c, x, y, shade(col, -.3), w, h); for (let j = 0, r = 0; j < h; j += 6, r++) for (let i = -(r % 2) * 5, n = r; i < w; n++) { const bw = [10, 7, 9, 12][n % 4], a = Math.max(0, i), b = Math.min(w, i + bw - 1); if (b > a) { P(c, x + a, y + j, shade(col, [0, .08, -.08, .03][(n + r) % 4]), b - a, Math.min(5, h - j)); P(c, x + a, y + j, shade(col, .2), b - a, 1); } i += bw; } },
+  };
+  // 기와지붕: 위가 좁은 사다리꼴, 처마가 벽 앞으로 나온다
+  function roofHip(c, W, top, bot, col, inset) {
+    const k = shade(col, -.55), dk = shade(col, -.28), md = shade(col, -.12), lt = shade(col, .22), n = bot - top;
+    for (let j = 0; j < n; j++) {
+      const e = Math.max(0, Math.round(inset * (1 - j / (n * .72)))), y = top + j, w = W - e * 2;
+      P(c, e, y, j % 5 === 4 ? md : col, w, 1);
+      if (j % 5 < 4) for (let x = e + 2 + (Math.floor(j / 5) % 2) * 4; x < W - e - 1; x += 8) { P(c, x, y, dk); if (j % 5 === 0) P(c, x + 1, y, lt, Math.min(4, W - e - x - 2), 1); }
+      P(c, W - e - 5, y, dk, 4, 1); P(c, e + 1, y, lt, 1, 1); P(c, e, y, k); P(c, W - e - 1, y, k);
+    }
+    P(c, inset, top, k, W - inset * 2, 1); P(c, inset + 1, top + 1, lt, W - inset * 2 - 2, 2); P(c, inset + 1, top + 3, dk, W - inset * 2 - 2, 1);
+    P(c, 0, bot - 3, lt, W, 1); P(c, 0, bot - 2, dk, W, 2); P(c, 0, bot, k, W, 1);
+  }
+  // 평평한 지붕: 난간과 옥상 바닥
+  function roofFlat(c, W, top, bot, col) {
+    const k = shade(col, -.55), dk = shade(col, -.28), lt = shade(col, .25);
+    P(c, 0, top, k, W, bot - top + 1); P(c, 1, top + 1, col, W - 2, bot - top - 1); P(c, 1, top + 1, lt, W - 2, 1);
+    P(c, 4, top + 4, dk, W - 8, bot - top - 13); P(c, 5, top + 6, shade(col, -.16), W - 10, bot - top - 15);
+    P(c, 1, bot - 8, lt, W - 2, 1); P(c, 1, bot - 2, dk, W - 2, 2);
+    for (let x = 4; x < W - 4; x += 6) P(c, x, bot - 6, dk, 3, 3);
+  }
+  function win(c, x, y, L, box) {
+    const k = shade(L.wc, -.5);
+    P(c, x, y, k, 12, 13); P(c, x + 1, y + 1, L.trim, 10, 11); const [g1, g2] = L.glass || ['#5c9cc8', '#a8dcf4']; P(c, x + 2, y + 2, g1, 8, 9); P(c, x + 2, y + 2, g2, 8, 3); P(c, x + 3, y + 5, g2, 2, 2);
+    P(c, x + 5, y + 2, L.trim, 2, 9); P(c, x + 2, y + 6, L.trim, 8, 1);
+    if (box) { P(c, x, y + 11, '#6a4426', 12, 3); P(c, x + 1, y + 11, '#9a6a3c', 10, 1); for (let i = 0; i < 5; i++) { P(c, x + 1 + i * 2, y + 9 + i % 2, '#3c8a48', 2, 2); P(c, x + 1 + i * 2, y + 9 + i % 2, ['#f0607c', '#f8d048', '#ffffff'][i % 3]); } }
+    else P(c, x - 1, y + 12, shade(L.trim, -.12), 14, 2);
+  }
+  function door(c, x, y, L, kind) {
+    const k = shade(L.wc, -.55);
+    P(c, x + 1, y, k, 14, 16); P(c, x + 2, y + 1, L.trim, 12, 15);
+    if (kind === 'C' || kind === 'M' || kind === 'G') { // 유리문
+      P(c, x + 3, y + 2, '#34506c', 10, 14); P(c, x + 4, y + 3, '#7cc0e0', 4, 12); P(c, x + 9, y + 3, '#7cc0e0', 3, 12); P(c, x + 4, y + 3, '#c8ecf8', 2, 5); P(c, x + 9, y + 3, '#c8ecf8', 1, 5);
+    } else { const d = kind === 'B' ? '#3c5470' : '#8a5630'; P(c, x + 3, y + 2, shade(d, -.35), 10, 14); P(c, x + 4, y + 3, d, 8, 13); P(c, x + 5, y + 4, shade(d, .22), 6, 4); P(c, x + 5, y + 10, shade(d, .14), 6, 4); P(c, x + 10, y + 8, '#f4d048', 1, 2); }
+  }
+  function awning(c, x, y, w, col) {
+    for (let i = 0; i < w; i += 4) { const a = i / 4 % 2 ? '#fbf6ea' : col; P(c, x + i, y, a, Math.min(4, w - i), 6); P(c, x + i, y + 5, shade(a, -.2), Math.min(4, w - i), 1); P(c, x + i + 1, y + 6, a, Math.min(2, w - i - 1), 1); }
+    P(c, x, y, shade(col, -.4), w, 1);
+  }
+  function build(b, dx, id) {
+    const t = b.roof, L0 = KLOOK[id], L = L0.wcs ? { ...L0, wc: L0.wcs[t] } : L0, W = b.w * 16, cv = document.createElement('canvas'); cv.width = W; cv.height = 64; const c = cv.getContext('2d');
+    const col = t === 'G' ? kGymCol() : L.roof[t] || ROOF[t], dX = dx * 16;
+    (WALLS[L.wall] || WALLS.brick)(c, 2, 32, W - 4, 32, L.wc);
+    P(c, 2, 58, shade(L.base, -.4), W - 4, 1); P(c, 2, 59, L.base, W - 4, 5); for (let x = 7; x < W - 3; x += 9) P(c, x, 59, shade(L.base, -.22), 1, 5); P(c, 2, 59, shade(L.base, .25), W - 4, 1);
+    for (const x of [2, W - 6]) for (let y = 32; y < 58; y += 6) { P(c, x, y, L.trim, 4, 5); P(c, x, y + 5, shade(L.trim, -.3), 4, 1); } // 모서리 돌
+    P(c, 1, 32, shade(L.wc, -.55), 1, 32); P(c, W - 2, 32, shade(L.wc, -.55), 1, 32);
+    if (L.deco === 'wave') for (let x = 6; x < W - 6; x++) if (Math.abs(x - dX - 8) > 9) P(c, x, 55 + Math.round(Math.sin(x * Math.PI / 6)), '#6cbce8', 1, 2); // 물결 띠
+    for (let i = 0; i < b.w; i++) { const x = i * 16 + 2; if (i === dx) continue; if (i === 0 || i === b.w - 1 || t !== 'H') win(c, x + (i === 0 ? 4 : i === b.w - 1 ? -4 : 0), 42, L, t === 'H'); }
+    door(c, dX, 48, L, t);
+    if ((t === 'H' || t === 'C') && L.flat !== t) roofHip(c, W, 2, 35, col, 9); else roofFlat(c, W, 1, 35, col);
+    P(c, 2, 36, 'rgba(20,10,20,.28)', W - 4, 3); // 처마 그늘
+    if (t === 'H' && !L.flat) { const x = W - 20; P(c, x, 0, shade(L.wc, -.55), 9, 13); WALLS.brick(c, x + 1, 2, 7, 10, L.wc); P(c, x, 0, L.trim, 9, 2); P(c, x, 2, shade(L.trim, -.35), 9, 1); }
+    if (t === 'M') awning(c, 3, 37, W - 6, col);
+    if (t === 'C') awning(c, dX - 3, 41, 22, col);
+    if (t === 'G') { for (const x of [dX - 5, dX + 16]) { P(c, x, 38, shade(L.trim, -.5), 5, 26); P(c, x + 1, 38, L.trim, 3, 26); P(c, x + 3, 38, shade(L.trim, -.18), 1, 26); } P(c, dX - 7, 37, shade(L.trim, -.5), 30, 5); P(c, dX - 6, 38, L.trim, 28, 3); }
+    if (L.deco === 'port' && t === 'H') draw(c, ['..rwwr..', '.rrwwrr.', 'rr....rr', 'ww....ww', 'ww....ww', 'rr....rr', '.rrwwrr.', '..rwwr..'], { r: '#e04838', w: '#fbf6ea' }, dX + 19, 45); // 구명 튜브
+    if (L.deco === 'flag' && t !== 'M') for (let i = 0, x = 6; x < W - 8; x += 6, i++) { const col = ['#e8505c', '#f8a038', '#f8dc48', '#58b860', '#4898e0', '#9464d0'][i % 6]; P(c, x, 37, col, 5, 2); P(c, x + 1, 39, col, 3, 1); P(c, x + 2, 40, col); } // 무지개 깃발
+    if (L.deco === 'lamp') { const x = dX + 17; P(c, x - 1, 45, 'rgba(255,214,110,.35)', 7, 9); P(c, x, 45, '#241c34', 5, 1); P(c, x, 46, '#ffd870', 5, 5); P(c, x + 2, 46, '#241c34', 1, 5); P(c, x, 51, '#241c34', 5, 1); } // 등불
+    if (L.deco === 'beam' && t !== 'M') { P(c, 2, 39, shade(L.trim, -.2), W - 4, 2); P(c, 2, 39, L.trim, W - 4, 1); } // 들보
+    return cv;
+  }
+  return b => {
+    const id = CUR.id, k = id + b.x + ',' + b.y; if (cache[k]) return cache[k];
+    const d = Object.values(CUR.warps).length && [...Array(b.w).keys()].find(i => { const t = tileAt(b.x + i, b.y + 3); return /\d/.test(t) && (CUR.warps[t] || {}).door; });
+    return cache[k] = build(b, d || 0, id);
+  };
+})();
 // ---------- 타이틀 & 엔딩 ----------
 function drawTitle(now) {
   const bands = ['#5a8ae0', '#6a9ae6', '#7aaaea', '#8abaee', '#9ac8f2', '#b0d6f6'];
