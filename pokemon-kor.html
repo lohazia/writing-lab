@@ -6143,7 +6143,7 @@ function worldMap() {
     const el = document.createElement('div'); el.className = 'worldmap';
     el.innerHTML = `<div class="wm-h"><b>국어 지도</b><span>${here ? '<em>' + MAPS[here.map].name + '</em> · ' : ''}탐험 ${seenTiles >= allTiles ? 100 : Math.min(99, Math.round(seenTiles / allTiles * 100))}% · 숨은 빈터 ${hiddenGlades().filter(gladeFound).length}/${hiddenGlades().length}</span></div>
       <div class="wm-box"><div class="wm-in"></div><div class="wm-zoom"><button data-z="in" title="확대">＋</button><button data-z="out" title="축소">－</button><button data-z="fit" class="wide">전체</button><button data-z="me" class="wide">나</button></div></div>
-      <div class="wm-f">방향키·끌기: 이동 · ＋/－·휠: 확대/축소 · A/B: 닫기 · 빈 곳은 아직 안 가 본 곳이나 숨은 빈터</div>`;
+      <div class="wm-f">방향키·끌기: 이동 · ＋/－·휠: 확대/축소 · A/B: 닫기 · 빈 곳: 안 가 본 곳·숨은 빈터</div>`;
     const outer = el.querySelector('.wm-box'), box = el.querySelector('.wm-in');
     box.appendChild(cv);
     const lbEls = labels.map(L2 => { const t = document.createElement('span'); t.className = 'wm-lb' + (L2.town ? ' town' : '') + (L2.here ? ' here' : '') + (L2.top ? ' top' : ''); t.textContent = L2.name; box.appendChild(t); return t; });
