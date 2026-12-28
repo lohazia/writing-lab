@@ -259,6 +259,7 @@ button:focus-visible{outline:3px solid #6ab0ff;outline-offset:2px}
 #ui .wm-zoom button:disabled{opacity:.4}
 .wm-lb.top{transform:translate(-50%,-115%)}
 .worldmap .wm-f{font-size:1.95cqw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wm-h b,.wm-h span{white-space:nowrap}.wm-h span{font-size:2.5cqw}
 </style>
 
 <div id="app">
@@ -2879,6 +2880,11 @@ routeGen('meadow', { name: '새싹 들판', theme: 'town', unit: 1, w: 30, h: 21
 routeGen('grove', { name: '약수 숲', theme: 'forest', unit: 1, w: 30, h: 26, wild: ['bug2', 'cat', 'mouse', 'snake', 'bird'], lv: [6, 9], ends: [['W', 12]], trainers: 3, items: [['spotion', 2], ['sball', 2], ['revive', 1]], hidden: [['ether', 1]], cx: 1, seed: 613, signText: '약수 숲\n숲 깊은 곳까지 탐험해 보자!', secretItem: [['hball', 1], ['pencil', 1]] });
 routeGen('dunes', { name: '모래언덕', theme: 'plain', unit: '2b', w: 40, h: 23, wild: ['dog', 'croc', 'rock', 'fighter', 'bird'], lv: [13, 16], ends: [['W', 8], ['S', 20]], trainers: 5, items: [['hpotion', 1], ['sball', 2], ['revive', 1]], hidden: [['ether', 1], ['hball', 1]], cx: 2, pond: 1, seed: 627, signText: '모래언덕\n숲을 돌아 34번 도로로 이어지는 샛길', secretItem: [['hball', 1], ['ruler', 1]] });
 API.dunes.rect(3, 1, 3, API.dunes.m.h - 2, 'T').set(3, 8, 'x'); relocate(API.dunes, 1);
+{ // 꽃밭 안쪽의 숨은 빈터 (작은 나무를 한 그루 더 잘라야 들어간다)
+  const a = API.dunes; a.rect(32, 4, 37, 7, '.'); a.set(32, 10, 'x').set(32, 9, '.').set(32, 8, '.');
+  for (const [x, y] of [[32, 4], [34, 4], [37, 4], [33, 6], [36, 6], [35, 7], [37, 7]]) a.set(x, y, '*');
+  a.ent({ id: 'dunesglade0', kind: 'item', x: 35, y: 5, item: ['candy', 1] }); a.ent({ id: 'dunesglade1', kind: 'item', x: 37, y: 6, item: ['hball', 3] });
+}
 routeGen('cape', { name: '바람곶', theme: 'lake', unit: 4, w: 36, h: 21, wild: ['tri', 'spider', 'owl', 'fighter', 'bird2'], lv: [20, 23], ends: [['N', 18]], trainers: 4, items: [['hpotion', 2], ['hball', 2], ['revive', 1]], hidden: [['ether', 1]], cx: 2, pond: 1, seed: 641, signText: '바람곶\n바닷바람이 거센 곶. 강한 트레이너가 수련 중!', secretItem: [['hball', 1], ['protractor', 1]] });
 routeGen('highland', { name: '하늘 오솔길', theme: 'tower', unit: 0, w: 34, h: 26, wild: ['bird2', 'dog2', 'fighter2', 'ghost2', 'rock2'], lv: [33, 37], ends: [['S', 17]], trainers: 5, items: [['hpotion', 2], ['candy', 1], ['revive', 2]], hidden: [['ether', 1], ['hball', 2]], cx: 2, seed: 659, signText: '하늘 오솔길\n전 단원 복습의 길', secretItem: [['hball', 1], ['compass', 1]] });
 // 학기말 4인방 & 챔피언
@@ -2925,10 +2931,10 @@ const JOHTO_MAP_NAMES={town:'연두마을',route1:'29번 도로',bunsu:'무궁�
 for(const [id,name] of Object.entries(JOHTO_MAP_NAMES))if(MAPS[id])MAPS[id].name=name;
 function setG2Encounter(id,land,water,lv){const m=MAPS[id];if(!m)return;m.wild=land&&land.length?{list:land.map(g2sp),lv}:null;m.water=water&&water.length?{list:water.map(g2sp),lv}:null;}
 // Gold/Silver-route species and levels; all spawns are actual Gen II national-dex entries.
-setG2Encounter('route1',[16,19,161,163,167],null,[2,4]);
+setG2Encounter('route1',[16,19,161,163,167,52],null,[2,4]);
 setG2Encounter('meadow',[19,21,27,74],null,[2,5]);
 setG2Encounter('bunsu',[],null,[3,5]);
-setG2Encounter('route2',[16,19,10,13,163,167],null,[3,6]);
+setG2Encounter('route2',[16,19,10,13,163,167,52],null,[3,6]);
 setG2Encounter('grove',[16,19,69,92,163],null,[3,6]);
 setG2Encounter('mt1',[92,19,163],null,[3,7]);setG2Encounter('mt2',[92,19,163],null,[4,8]);setG2Encounter('mt3',[92,19,163],null,[5,10]);
 setG2Encounter('route3',[179,194,69,19,187,41],[194,60,129],[4,8]);
@@ -3007,7 +3013,7 @@ const WORLD = {}, WPATHS = [];
 // 기념품 가게 → 아지트 계단 (조건부)
 API.pitaShop.m.events.push({ x: 1, y: 6, flag: null, cond: () => S.flags.lakeDone, fn: async () => { await warpTo('hide1', 1, 3, 'down'); } });
 const QUESTS = {
-  1: { need: () => S.party.some(m => m.sp === 'cat' || m.sp === 'cat2'), ask: ['팬클럽 회장: 나는 나옹의 열혈 팬이란다!', '나옹을 잡아서 보여 주면 좋은 걸 주지! (1번·30번 도로 풀숲)'], done: '오오, 나옹이다! 이 귀여운 ½ 무늬! 고맙다, 선물이야!', reward: [['sball', 5]], after: '나옹은 레벨 20에 가나옹으로 진화한단다. 머리가 커지지!' },
+  1: { need: () => S.party.some(m => m.sp === 'cat' || m.sp === 'cat2'), ask: ['팬클럽 회장: 나는 나옹의 열혈 팬이란다!', '나옹을 잡아서 보여 주면 좋은 걸 주지! (29번·30번 도로 풀숲)'], done: '오오, 나옹이다! 이 귀여운 ½ 무늬! 고맙다, 선물이야!', reward: [['sball', 5]], after: '나옹은 둥근 물건만 보면 지칠 때까지 장난을 친단다. 참 귀엽지?' },
   2: { need: () => Object.keys(S.caught).length >= 15, ask: ['포켓몬 이름 연구가: 이 세상의 포켓몬 이름은 사실 수학 용어에서 왔지. 국어 시간에도 꼭 기억해 둬!', '서로 다른 포켓몬을 15종 이상 잡아 오면 공부사탕을 1개 주마!'], done: '15종! 훌륭한 도감이야. 공부사탕 1개를 주마!', reward: [['candy', 1]], after: '도감을 더 채워 보렴. 전설의 포켓몬도 있다더구나.' },
   3: { need: () => Object.keys(S.caught).length >= 30, ask: ['도감 연구가: 서로 다른 포켓몬 30종! 그걸 모으면 정말 대단한 거야.', '해내면 마스터매스볼 같은 귀한 걸 줄지도?'], done: '30종이라니! 이걸 받으렴. 하이퍼매스볼 10개와 공부사탕 2개!', reward: [['hball', 10], ['candy', 2]], after: '도감을 완성하는 그날까지! 응원할게.' },
 };
@@ -6057,6 +6063,32 @@ function tileCol(M, t) {
   if (M.cave) return t === 'T' ? '#5a4632' : t === '~' ? '#4a7ab0' : '#b89870';
   if (ROOF[t]) return ROOF[t]; if (t === 'G') return '#d0a020'; return MAPCOL[t] || '#8ccf6a';
 }
+// 숨은 빈터: 작은 나무를 잘라야만 들어갈 수 있는 공간. 나무를 자르면 '발견'으로 센다
+let GLADES = null;
+function hiddenGlades() {
+  if (GLADES) return GLADES;
+  GLADES = []; 
+  for (const id of Object.keys(WORLD)) {
+    const M = MAPS[id], N = M.w * M.h, t = (x, y) => (x < 0 || y < 0 || x >= M.w || y >= M.h) ? 'X' : M.g[y][x];
+    const pass = (x, y) => t(x, y) === '~' || t(x, y) === 'L' || !SOLID.has(t(x, y));
+    const mark = new Uint8Array(N);
+    const flood = st => { const q = [], trees = new Set(); let n = 0; const push = (x, y) => { if (t(x, y) === 'x') { trees.add(x + ',' + y); return; } if (pass(x, y) && !mark[y * M.w + x]) { mark[y * M.w + x] = 1; n++; q.push([x, y]); } }; st.forEach(p => push(...p)); while (q.length) { const [x, y] = q.pop(); push(x + 1, y); push(x - 1, y); push(x, y + 1); push(x, y - 1); } return { n, trees: [...trees] }; };
+    const st = Object.values(M.exits || {}).map(e => [e[0], e[1]]);
+    for (let y = 0; y < M.h; y++) for (let x = 0; x < M.w; x++) if (/\d/.test(t(x, y))) st.push([x, y]);
+    flood(st);
+    for (let y = 0; y < M.h; y++) for (let x = 0; x < M.w; x++) if (pass(x, y) && !mark[y * M.w + x]) { const r = flood([[x, y]]); if (r.trees.length) GLADES.push({ id, at: [x, y], n: r.n, trees: r.trees }); }
+  }
+  return GLADES;
+}
+const gladeFound = q => q.trees.some(k => S.flags[`cut:${q.id}:${k}`]);
+// 나무뿐인 칸은 옆 칸이 밝혀지면 함께 밝힌다 (지도에 빈 곳이 남지 않게)
+function fogFill(id, f) {
+  const M = MAPS[id], cw = Math.ceil(M.w / FOGC), ch = Math.ceil(M.h / FOGC), a = Array.from({ length: cw * ch }, (_, i) => f[i] === '1');
+  const woods = i => { const cx = i % cw, cy = (i - cx) / cw; for (let y = cy * FOGC; y < Math.min(M.h, cy * FOGC + FOGC); y++) for (let x = cx * FOGC; x < Math.min(M.w, cx * FOGC + FOGC); x++) if (M.g[y][x] !== 'T') return false; return true; };
+  const reach = fogReach(id), q = []; a.forEach((v, i) => { if (v) q.push(i); });
+  while (q.length) { const i = q.pop(), cx = i % cw, cy = (i - cx) / cw; for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const nx = cx + dx, ny = cy + dy, j = ny * cw + nx; if (nx < 0 || ny < 0 || nx >= cw || ny >= ch || a[j] || reach.has(j) || !woods(j)) continue; a[j] = true; q.push(j); } }
+  return a;
+}
 // 걸어서 닿을 수 있는(밝힐 수 있는) 칸만 탐험률에 넣는다
 const FOG_REACH = {};
 function fogReach(id) {
@@ -6095,11 +6127,11 @@ function worldMap() {
     }
     // 지역: 가 본 칸만 그리고, 가 본 지역은 테두리로 구분
     for (const id of ids) {
-      const M = MAPS[id], W2 = WORLD[id], f = fogOf(id), cw = Math.ceil(M.w / FOGC), reach = fogReach(id);
+      const M = MAPS[id], W2 = WORLD[id], f = fogOf(id), cw = Math.ceil(M.w / FOGC), reach = fogReach(id), lit = fogFill(id, f);
       if (visited(id)) { g.fillStyle = 'rgba(10,20,40,.7)'; g.fillRect(TX(W2.x) - 2, TY(W2.y) - 2, W2.w * sc + 4, W2.h * sc + 4); }
       for (let y = 0; y < M.h; y++) for (let x = 0; x < M.w; x++) {
         const ci = Math.floor(y / FOGC) * cw + Math.floor(x / FOGC), can = reach.has(ci);
-        if (can) allTiles++; if (f[ci] !== '1') continue; if (can) seenTiles++;
+        if (can) { allTiles++; if (f[ci] === '1') seenTiles++; } if (!lit[ci]) continue;
         g.fillStyle = tileCol(M, M.g[y][x]); g.fillRect(TX(W2.x + x), TY(W2.y + y), sc, sc);
       }
     }
@@ -6109,9 +6141,9 @@ function worldMap() {
     for (const P2 of WPATHS) if (P2.cave && (seenAt(P2.a, ...P2.ea) || seenAt(P2.b, ...P2.eb))) { const c = P2.cells[Math.floor(P2.cells.length / 2)]; labels.push({ name: P2.name, x: TX(c[0]), y: TY(c[1]), town: false }); }
 
     const el = document.createElement('div'); el.className = 'worldmap';
-    el.innerHTML = `<div class="wm-h"><b>국어 지도</b><span>${here ? '현재 위치: <em>' + MAPS[here.map].name + '</em> · ' : ''}탐험 ${seenTiles >= allTiles ? 100 : Math.min(99, Math.round(seenTiles / allTiles * 100))}%</span></div>
+    el.innerHTML = `<div class="wm-h"><b>국어 지도</b><span>${here ? '<em>' + MAPS[here.map].name + '</em> · ' : ''}탐험 ${seenTiles >= allTiles ? 100 : Math.min(99, Math.round(seenTiles / allTiles * 100))}% · 숨은 빈터 ${hiddenGlades().filter(gladeFound).length}/${hiddenGlades().length}</span></div>
       <div class="wm-box"><div class="wm-in"></div><div class="wm-zoom"><button data-z="in" title="확대">＋</button><button data-z="out" title="축소">－</button><button data-z="fit" class="wide">전체</button><button data-z="me" class="wide">나</button></div></div>
-      <div class="wm-f">방향키·끌기: 이동 · ＋/－·휠: 확대/축소 · A/B: 닫기 · 빈 곳은 아직 안 가 본 곳</div>`;
+      <div class="wm-f">방향키·끌기: 이동 · ＋/－·휠: 확대/축소 · A/B: 닫기 · 빈 곳은 아직 안 가 본 곳이나 숨은 빈터</div>`;
     const outer = el.querySelector('.wm-box'), box = el.querySelector('.wm-in');
     box.appendChild(cv);
     const lbEls = labels.map(L2 => { const t = document.createElement('span'); t.className = 'wm-lb' + (L2.town ? ' town' : '') + (L2.here ? ' here' : '') + (L2.top ? ' top' : ''); t.textContent = L2.name; box.appendChild(t); return t; });
