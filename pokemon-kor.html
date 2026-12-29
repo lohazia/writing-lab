@@ -276,7 +276,7 @@ button:focus-visible{outline:3px solid #6ab0ff;outline-offset:2px}
 .tc-bt h4{display:flex;justify-content:space-between;align-items:center}
 .tc-k{display:inline-flex;align-items:center;gap:.5cqw}.tc-k img{width:3.4cqw;height:3.4cqw}.tc-k i{width:2.8cqw;height:2.8cqw;border:.3cqw dashed #b8b4a8;border-radius:50%}
 .wm-lb.soon{color:#a9b6d4;background:rgba(16,24,44,.6);font-weight:400}
-.submitbox textarea{font-family:inherit;font-size:2.7cqw;line-height:1.55;word-break:keep-all;overflow-wrap:anywhere}.wm-goal{background:#ffd21e;box-shadow:0 0 0 .6cqw rgba(255,210,30,.45);animation:wmgoal .9s steps(2,jump-none) infinite;z-index:4}.wm-goal b{top:50%;left:150%;transform:translateY(-50%);color:#3a2a00;background:#ffd21e}@keyframes wmgoal{0%{opacity:1}100%{opacity:.25}}</style>
+.submitbox textarea{font-family:inherit;font-size:2.7cqw;line-height:1.55;word-break:keep-all;overflow-wrap:anywhere}.wm-goal{background:#ffd21e;box-shadow:0 0 0 .6cqw rgba(255,210,30,.45);animation:wmgoal .9s steps(2,jump-none) infinite;z-index:4}.wm-goal b{top:50%;left:150%;transform:translateY(-50%);color:#3a2a00;background:#ffd21e}@keyframes wmgoal{0%{opacity:1}100%{opacity:.25}}.en{font-family:'Noto Sans KR','Noto Sans CJK KR','Apple SD Gothic Neo','Malgun Gothic',Roboto,Arial,sans-serif;font-style:normal;word-spacing:normal;letter-spacing:0}.en u{text-underline-offset:.18em;text-decoration-thickness:.09em}</style>
 
 <div id="app">
   <div id="console">
@@ -856,13 +856,13 @@ function figFor(t) {
   return '';
 }
 function genQ(unit) {
-  let key = pick(UORDER); void unit;
+  const sub = qSubject(); let key = pick(sub.keys); void unit;
   let u, idxs;
   if (SUBS[key]) { [u, idxs] = SUBS[key]; } else { u = +key; idxs = GEN[u].map((_, i) => i); }
   let i, tries = 0;
   do { i = pick(idxs); tries++; } while (recentQ.includes(u + ':' + i) && tries < 20);
   recentQ.push(u + ':' + i); if (recentQ.length > 30) recentQ.shift();
-  const fresh = qPick(); if (fresh) { u = fresh.u; i = fresh.i; key = UORDER.find(k => SUBS[k] ? SUBS[k][0] === u && SUBS[k][1].includes(i) : +k === u) || key; recentQ[recentQ.length - 1] = u + ':' + i; }
+  const fresh = qPick(sub.id); if (fresh) { u = fresh.u; i = fresh.i; key = UORDER.find(k => SUBS[k] ? SUBS[k][0] === u && SUBS[k][1].includes(i) : +k === u) || key; recentQ[recentQ.length - 1] = u + ':' + i; }
   const q = GEN[u][i]();
   q.u = u; q.i = i;
   q.label = SUBLABEL[key] || UNITS[u];
@@ -1212,7 +1212,7 @@ for(const k of Object.keys(SP))delete SP[k].evo;
 const G2_CHILDREN={};for(const p of GOLD_DATA)if(p.evolves_from&&p.evo_level){(G2_CHILDREN[p.evolves_from]||(G2_CHILDREN[p.evolves_from]=[])).push(p);}
 for(const pid of Object.keys(G2_CHILDREN)){const kids=G2_CHILDREN[pid];if(kids.length!==1)continue;const parent=G2_KEY_BY_ID[pid],child=G2_KEY_BY_ID[kids[0].id];if(parent&&child)SP[parent].evo=[kids[0].evo_level,child];}
 // Keep the franchise starter progression exactly as in Gold/Silver.
-SP.wonju.evo=[16,'wonju2'];SP.wonju2.evo=[36,'wonju3'];SP.root.evo=[16,'root2'];SP.root2.evo=[32,'root3'];SP.inf.evo=[18,'inf2'];SP.inf2.evo=[30,'inf3'];
+SP.wonju.evo=[14,'wonju2'];SP.wonju2.evo=[36,'wonju3'];SP.root.evo=[16,'root2'];SP.root2.evo=[32,'root3'];SP.inf.evo=[18,'inf2'];SP.inf2.evo=[30,'inf3'];
 
 
 LEGENDS.splice(0,LEGENDS.length,'beastO','beastI','beastG','dragon',G2_KEY_BY_ID[249]);
@@ -1300,6 +1300,9 @@ function secOf(n, type) {
 
 // 레벨에 맞는 기본 기술 4개 (가장 최근에 배운 4개)
 for(const n of Object.keys(MOVES))if(!G2_MOVE_INFO[n]&&n!=='발버둥')delete MOVES[n];
+// ===== 수학판에서 옮겨 온 포켓몬이 쓰는 기술 129개 (우리 게임의 포켓몬은 배우지 않는다). build_moves.js 로 만든다 =====
+// [이름, 타입, 위력, PP, 명중률, 변화 효과, 추가 효과, 모으기, 반드시 맞음]
+for (const [name, type, power, pp, accuracy, eff, sec, charge, neverMiss] of [["씨폭탄","풀",80,15,100,0,0,0,0],["불꽃엄니","불",65,15,95,0,0,0,0],["드래곤클로","드래곤",80,15,100,0,0,0,0],["섀도클로","고스트",70,15,100,0,0,0,0],["에어슬래시","비행",75,15,95,0,0,0,0],["열풍","불",95,10,90,0,0,0,0],["플레어드라이브","불",120,15,100,0,0,0,0],["물의파동","물",60,20,100,0,0,0,0],["아쿠아테일","물",90,10,90,0,0,0,0],["철벽","강철",0,15,100,"defup"],["러스터캐논","강철",80,10,100,0,0,0,0],["벌레먹기","벌레",60,20,100,0,0,0,0],["은빛바람","벌레",60,5,100,0,0,0,0],["순풍","비행",0,15,100,"defup"],["벌레의야단법석","벌레",90,10,100,0,0,0,0],["승부굳히기","악",60,10,100,0,0,0,0],["독찌르기","독",80,20,100,0,0,0,0],["죽기살기","노말",50,5,100,0,0,0,0],["날개쉬기","비행",0,5,100,"heal"],["기습","악",70,5,100,0,0,0,0],["제비반환","비행",60,20,100,0,0,0,1],["쪼아대기","비행",60,20,100,0,0,0,0],["비축하기","노말",0,20,100,"defup"],["꿀꺽","노말",0,10,100,"heal"],["토해내기","노말",50,10,100,0,0,0,0],["진흙폭탄","땅",65,10,85,0,0,0,0],["더스트슈트","독",120,5,80,0,0,0,0],["얼음엄니","얼음",65,15,95,0,0,0,0],["번개엄니","전기",65,15,95,0,0,0,0],["페인트","노말",50,10,100,0,0,0,0],["방전","전기",80,15,100,0,0,0,0],["연속자르기","벌레",10,20,95,0,0,0,0],["모래지옥","땅",15,15,70,0,0,0,0],["자이로볼","강철",50,5,100,0,0,0,0],["브레이크클로","노말",75,10,95,0,0,0,0],["부추기기","악",0,15,100,"conf"],["맹독엄니","독",50,15,100,0,0,0,0],["대지의힘","땅",90,10,100,0,0,0,0],["엄청난힘","격투",120,5,100,0,0,0,0],["잠깨움뺨치기","격투",70,10,100,0,0,0,0],["코멧펀치","강철",90,10,90,0,0,0,0],["도깨비불","불",0,15,85,"burn"],["보복","악",50,10,100,0,0,0,0],["신통력","에스퍼",80,20,100,0,0,0,0],["나쁜음모","악",0,20,100,"atkup"],["하이퍼보이스","노말",90,10,100,0,0,0,0],["놀래키기","고스트",30,15,100,0,0,0,0],["에어커터","비행",60,25,95,0,0,0,0],["자연의은혜","노말",50,15,100,0,0,0,0],["아로마테라피","풀",0,5,100,"heal"],["시저크로스","벌레",80,15,100,0,0,0,0],["크로스포이즌","독",70,20,100,0,0,0,0],["시그널빔","벌레",75,15,100,0,0,0,0],["사념의박치기","에스퍼",80,15,90,0,0,0,0],["진흙뿌리기","땅",20,10,100,0,0,0,0],["깜짝베기","악",70,15,100,0,0,0,0],["속이기","노말",40,10,100,0,0,0,0],["파워젬","바위",80,20,100,0,0,0,0],["아쿠아제트","물",40,20,100,0,0,0,0],["탐내다","노말",40,25,100,0,0,0,0],["혼내기","악",50,5,100,0,0,0,0],["인파이트","격투",120,5,100,0,0,0,0],["내던지기","악",50,10,100,0,0,0,0],["머드샷","땅",55,15,95,0,0,0,0],["폭발펀치","격투",100,5,50,0,0,0,0],["사이코커터","에스퍼",70,20,100,0,0,0,0],["명상","에스퍼",0,20,100,"bulk"],["리벤지","격투",60,10,100,0,0,0,0],["탁쳐서떨구기","악",20,20,100,0,0,0,0],["쥐어짜기","노말",50,5,100,0,0,0,0],["리프스톰","풀",130,5,90,0,0,0,0],["리프블레이드","풀",90,15,100,0,0,0,0],["록블라스트","바위",25,10,80,0,0,0,0],["스톤에지","바위",100,5,80,0,0,0,0],["뛰어오르기","비행",85,5,85,0,0,1,0],["마그넷봄","강철",60,20,100,0,0,0,0],["미러샷","강철",65,10,85,0,0,0,0],["전자부유","전기",0,10,100,"defup"],["소란피기","노말",50,10,100,0,0,0,0],["경혈찌르기","노말",0,30,100,"bulk"],["더블어택","노말",35,10,90,0,0,0,0],["얼어붙은바람","얼음",55,15,95,0,0,0,0],["얼음뭉치","얼음",40,30,100,0,0,0,0],["아쿠아링","물",0,20,100,"heal"],["소금물","물",65,10,100,0,0,0,0],["다이빙","물",80,10,100,0,0,1,0],["절대영도","얼음",50,5,30,0,0,0,0],["고드름침","얼음",10,30,100,0,0,0,0],["바다회오리","물",15,15,70,0,0,0,0],["섀도볼","고스트",80,15,100,0,0,0,0],["악의파동","악",80,15,100,0,0,0,0],["섀도펀치","고스트",60,20,100,0,0,0,0],["암석봉인","바위",60,15,95,0,0,0,0],["용의숨결","드래곤",60,20,100,0,0,0,0],["아이언테일","강철",100,15,75,0,0,0,0],["차지빔","전기",50,10,90,0,0,0,0],["씨기관총","풀",10,30,100,0,0,0,0],["우드해머","풀",120,15,100,0,0,0,0],["깨뜨리다","격투",75,15,100,0,0,0,0],["블레이즈킥","불",85,10,90,0,0,0,0],["불릿펀치","강철",40,30,100,0,0,0,0],["진공파","격투",40,30,100,0,0,0,0],["스카이어퍼","격투",85,15,90,0,0,0,0],["리프레시","노말",0,20,100,"heal"],["파워휩","풀",120,10,85,0,0,0,0],["암해머","격투",100,10,90,0,0,0,0],["뿌리박기","풀",0,20,100,"heal"],["용의춤","드래곤",0,20,100,"atkup"],["용의파동","드래곤",85,10,100,0,0,0,0],["매지컬리프","풀",60,20,100,0,0,0,0],["칼바람","노말",80,10,100,0,0,1,0],["눈사태","얼음",60,10,100,0,0,0,0],["전격파","전기",60,20,100,0,0,0,0],["분연","불",80,15,100,0,0,0,0],["기가임팩트","노말",150,5,90,0,0,0,0],["비장의무기","노말",130,5,100,0,0,0,0],["마지막수단","노말",50,5,100,0,0,0,0],["탁류","물",90,10,85,0,0,0,0],["아이언헤드","강철",80,15,100,0,0,0,0],["드래곤다이브","드래곤",100,10,75,0,0,0,0],["파동탄","격투",80,20,100,0,0,0,0],["분화","불",150,5,100,0,0,0,0],["야습","고스트",40,30,100,0,0,0,0],["괴상한바람","고스트",60,5,100,0,0,0,0],["유턴","벌레",70,20,100,0,0,0,0],["멀리짖기","노말",0,40,100,"atkup"],["금제","악",0,15,100,"defdn"],["웨더볼","노말",50,10,100,0,0,0,0],["브레이브버드","비행",120,15,100,0,0,0,0]]) MOVES[name] = { name, type, power, pp, accuracy, neverMiss: !!neverMiss, eff: eff || null, sec: sec || null, charge: !!charge };
 const defaultMoves = (sp, lvl) => SP[sp].learn.filter(l => lvl >= l.lv).map(l => l.name).slice(-4);
 
 // ---------- 포켓몬 그림 ----------
@@ -1476,9 +1479,10 @@ const sprCache = {};
 function hexRGB(h) { if (h.length === 4) h = '#' + h[1] + h[1] + h[2] + h[2] + h[3] + h[3]; const n = parseInt(h.slice(1), 16); return [n >> 16, n >> 8 & 255, n & 255]; }
 // 골드버전 원본 도트 이미지가 동기적으로 표시되도록 작은 팔레트 데이터를 캔버스에 그린다.
 function makeSprite(sp, mode, P = 58) {
+  const star = sp.endsWith('*'); if (star) sp = sp.slice(0, -1);
   const rec = GOLD_BY_ID[GOLD_ID[sp]] || GOLD_BY_ID[152];
   const src = rec[mode === 'back' ? 'back' : 'front'];
-  const [w,h,palette,packed] = src, raw = atob(packed), cvs = document.createElement('canvas');
+  const [w,h,pal0,packed] = src, palette = star ? shinyPal(sp, pal0) : pal0, raw = atob(packed), cvs = document.createElement('canvas');
   cvs.width = cvs.height = P;
   const c = cvs.getContext('2d'), im = c.createImageData(w,h);
   for(let i=0;i<raw.length;i++){const ix=raw.charCodeAt(i);if(ix===0)continue;const col=palette[ix-1];if(!col)continue;const o=i*4;im.data[o]=mode==='sil'?44:col[0];im.data[o+1]=mode==='sil'?30:col[1];im.data[o+2]=mode==='sil'?22:col[2];im.data[o+3]=255;}
@@ -3698,6 +3702,7 @@ function jo(w, pair) {
   return w + (bat ? pair[0] : pair[1]);
 }
 function M(s) {
+  if (String(s)[0] === '\u2063') return enHtml(s); // 영어 문제
   s = String(s).replace(/</g, '\u0001').replace(/>/g, '\u0002');
   s = s.replace(/[A-Za-z]/g, '<i>$&</i>');
   s = s.replace(/⟨(\d+)⟩/g, (m, d) => d.split('').map((ch, i) => (i === 0 || i === d.length - 1) ? `<span class="dt">${ch}</span>` : ch).join(''));
@@ -3736,7 +3741,7 @@ const SFX = {
 };
 
 // ---------- 입력 ----------
-const KEYMAP = { ArrowUp: 'up', KeyW: 'up', ArrowDown: 'down', KeyS: 'down', ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right', KeyZ: 'a', Enter: 'a', NumpadEnter: 'a', Space: 'a', KeyX: 'b', Escape: 'b', Backspace: 'b', ShiftLeft: 'start', ShiftRight: 'start', KeyM: 'start', Digit1: '1', Digit2: '2', Digit3: '3', Digit4: '4', Numpad1: '1', Numpad2: '2', Numpad3: '3', Numpad4: '4' };
+const KEYMAP = { ArrowUp: 'up', KeyW: 'up', ArrowDown: 'down', KeyS: 'down', ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right', KeyZ: 'a', Enter: 'a', NumpadEnter: 'a', Space: 'a', KeyX: 'b', Escape: 'b', Backspace: 'b', ShiftLeft: 'start', ShiftRight: 'start', KeyM: 'start', Digit1: '1', Digit2: '2', Digit3: '3', Digit4: '4', Digit5: '5', Digit6: '6', Numpad5: '5', Numpad6: '6', KeyR: 'run', Numpad1: '1', Numpad2: '2', Numpad3: '3', Numpad4: '4' };
 const DIRS = ['up', 'down', 'left', 'right'];
 const DIRV = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
 const OPP = { up: 'down', down: 'up', left: 'right', right: 'left' };
@@ -4207,7 +4212,7 @@ function mkMon(sp, lvl, owned = false, hpMul = 1) { const m = { sp, lvl, owned, 
 const monName = m => m.nick || SP[m.sp].name;
 const cleanName = v => String(v || '').replace(/[<>&"'`]/g, '').trim().slice(0, 8);
 // 알고 있는 기술 (최대 4개). 예전 저장이나 상대 포켓몬은 레벨에 맞는 최근 기술 4개
-function movesOf(m) { if (!Array.isArray(m.moves) || !m.moves.length || m.moves.some(n => !MOVES[n])) m.moves = defaultMoves(m.sp, m.lvl); return m.moves.map(n => MOVES[n]); }
+function movesOf(m) { let L = Array.isArray(m.moves) ? m.moves.filter(n => MOVES[n]) : []; if (!L.length) L = defaultMoves(m.sp, m.lvl); if (!Array.isArray(m.moves) || L.length !== m.moves.length) m.moves = L; return m.moves.map(n => MOVES[n]); } // 모르는 기술만 뺀다
 const learnAt = (sp, lvl) => SP[sp].learn.filter(l => l.lv === lvl).map(l => l.name);
 // 사용 횟수(PP): m.pp[기술 이름] = 남은 횟수 (없으면 가득)
 const ppLeft = (m, mv) => m.pp && m.pp[mv.name] != null ? m.pp[mv.name] : mv.pp;
@@ -4312,7 +4317,7 @@ function chooseList({ title, sub = '', rows, cancel = true, start = 0, foot = ''
 }
 function toast(msg, ms = 1600) { document.querySelectorAll('.toast').forEach(x => x.remove()); const t = document.createElement('div'); t.className = 'toast'; t.textContent = msg; if (ms > 1600) t.style.cssText = 'width:max-content;max-width:94%;text-align:center;border-radius:2cqw'; ui.appendChild(t); setTimeout(() => t.remove(), ms); }
 function hpRow(m) { const r = m.hp / m.maxhp; return `<span class="hpb" style="width:34%"><span>HP</span><span class="bar"><i class="${r > .5 ? '' : r > .2 ? 'mid' : 'low'}" style="width:${r * 100}%"></i></span></span><span class="sm" style="width:16%;text-align:right;font-variant-numeric:tabular-nums">${m.hp}/${m.maxhp}</span>`; }
-function monRow(m, extra = '') { return `<img src="${icon(m.sp)}" alt=""><span class="grow">${monName(m)} <span class="sm">Lv.${m.lvl}${m.hp <= 0 ? ' · 기절' : m.status ? ' · ' + ST_NAME[m.status] : ''}${m.held && ITEMS[m.held] ? ' · ' + ITEMS[m.held].name : ''}${extra}</span></span>${hpRow(m)}`; }
+function monRow(m, extra = '') { return `<img src="${icon(skin(m))}" alt=""><span class="grow">${m.shiny ? '<b style="color:#d79a00">★</b> ' : ''}${monName(m)} <span class="sm">Lv.${m.lvl}${m.hp <= 0 ? ' · 기절' : m.status ? ' · ' + ST_NAME[m.status] : ''}${m.held && ITEMS[m.held] ? ' · ' + ITEMS[m.held].name : ''}${extra}</span></span>${hpRow(m)}`; }
 
 // ---------- 퀴즈 ----------
 let lastQ = null;
@@ -4333,25 +4338,25 @@ function quiz(unit, { title = '문제!', timed = false } = {}) {
   lastQ = { q, opts };
   return new Promise(res => {
     const el = document.createElement('div'); el.className = 'quiz box';
-    el.innerHTML = `<div class="qh"><span class="qu">${q.label}</span><span class="qt">${title}</span></div>${timed ? '<div class="tbar"><i></i><span>8초 안에 맞히면 급소에 맞는다!</span></div>' : ''}<div class="qrow"><div class="qq m">${M(q.q)}</div>${q.fig || ""}</div><div class="qo"></div><div class="qf m" hidden></div>`;
+    el.innerHTML = `<div class="qh"><span class="qu">${q.label}</span><span class="qt">${title}</span></div>${timed ? '<div class="tbar"><i></i><span>${subOf(q.u).sec}초 안에 맞히면 급소에 맞는다!</span></div>' : ''}<div class="qrow"><div class="qq m">${M(q.q)}</div>${q.fig || ""}</div><div class="qo"></div><div class="qf m" hidden></div>`;
     const qo = el.querySelector('.qo');
     const btns = opts.map((o, i) => { const b = document.createElement('button'); b.className = 'opt'; b.innerHTML = `<b>${'①②③④'[i]}</b><span class="m">${M(o)}</span>`; b.onclick = () => { if (!answered) { idx = i; render(); answer(i); } else if (ready) close(); }; qo.appendChild(b); return b; });
     ui.appendChild(el);
     const t0 = performance.now();
     // 남은 시간 막대: CSS 애니메이션 대신 매 프레임 직접 줄인다 (휴대폰 '애니메이션 줄이기' 설정에서도 보이도록)
-    if (timed) { const bar = el.querySelector('.tbar i'), lab = el.querySelector('.tbar span'); const tick = () => { if (!el.isConnected || answered) return; const left = Math.max(0, 8000 - (performance.now() - t0)); if (bar) bar.style.width = (left / 80) + '%'; if (lab) lab.textContent = left > 0 ? `${(left / 1000).toFixed(1)}초 안에 맞히면 급소에 맞는다!` : '시간 초과! (맞히면 보통 공격)'; if (left > 0) requestAnimationFrame(tick); }; requestAnimationFrame(tick); }
+    const SEC = subOf(q.u).sec; if (timed) { const bar = el.querySelector('.tbar i'), lab = el.querySelector('.tbar span'); const tick = () => { if (!el.isConnected || answered) return; const left = Math.max(0, SEC * 1000 - (performance.now() - t0)); if (bar) bar.style.width = (left / SEC / 10) + '%'; if (lab) lab.textContent = left > 0 ? `${(left / 1000).toFixed(1)}초 안에 맞히면 급소에 맞는다!` : '시간 초과! (맞히면 보통 공격)'; if (left > 0) requestAnimationFrame(tick); }; requestAnimationFrame(tick); }
     let idx = 0, answered = false, ready = false, result;
     function render() { btns.forEach((b, i) => b.classList.toggle('on', i === idx && !answered)); }
     function answer(i) {
-      answered = true; const ok = opts[i] === q.a, fast = timed && ok && performance.now() - t0 < 8000;
+      answered = true; const ok = opts[i] === q.a, fast = timed && ok && performance.now() - t0 < SEC * 1000;
       const ci = opts.indexOf(q.a); btns[ci].classList.add('ok'); if (!ok) btns[i].classList.add('ng');
       el.classList.add('done'); const bar = el.querySelector('.tbar'); if (bar) bar.remove();
       const st = S.stats[q.u] || (S.stats[q.u] = [0, 0]); st[0]++; if (ok) st[1]++; const fresh = qMark(q, ok);
-      if (!ok) { S.notes.unshift({ u: q.u, label: q.label, q: q.q, a: q.a, mine: opts[i], ex: q.ex }); if (S.notes.length > 80) S.notes.length = 80; }
+      if (!ok) { S.notes.unshift({ u: q.u, i: q.i, label: q.label, q: q.q, a: q.a, mine: opts[i], ex: q.ex }); if (S.notes.length > 80) S.notes.length = 80; }
       const f = el.querySelector('.qf'); f.hidden = false;
       f.innerHTML = ok ? `<span class="good">정답!</span> ${fresh}${fast ? '<b>번개 같은 풀이! 급소 찬스!</b>' : ''}<span class="go">▶ 계속</span><div class="ex">${M(q.ex)}</div>`
         : `<span class="bad">오답!</span> 정답은 <span class="ans">${M(q.a)}</span><span class="go">▶ 계속</span><div class="ex">${M(q.ex)}</div>`;
-      el.querySelector('.qq').style.fontSize = '3cqw';
+      el.querySelector('.qq').style.fontSize = '3cqw'; quizFit(el);
       ok ? SFX.ok() : SFX.no();
       result = { ok, fast };
       setTimeout(() => { ready = true; }, 350);
@@ -4367,6 +4372,7 @@ function quiz(unit, { title = '문제!', timed = false } = {}) {
       else if (['1', '2', '3', '4'].includes(a) && +a <= btns.length) { idx = +a - 1; render(); return answer(idx); }
       if (o !== idx) { SFX.mv(); render(); }
     });
+    quizFit(el);
     render();
   });
 }
@@ -4512,8 +4518,10 @@ function worldPress(a) {
   if (scene !== 'world' || busy || P.moving) return;
   if (a === 'a') interact();
   else if (a === 'start') run(startMenu);
+  else if (a === 'run') toggleRun();
+  else if (a === '5' || a === '6') run(() => quickUse(+a - 5));
 }
-function stepMs() { return P.jump ? 260 : P.slide ? 90 : S.bike ? 75 : runHeld ? 100 : 150; }
+function stepMs() { return P.jump ? 260 : P.slide ? 90 : S.bike ? 75 : runHeld || S.runToggle ? 100 : 150; }
 function updateWorld(dt) {
   syncGates();
   wanderStep(dt);
@@ -4677,7 +4685,7 @@ H.nurse = async () => {
 };
 // 기술 떠올리기 선생님 (보건실): 잊은 기술이나 예전에 배울 수 있던 기술을 다시 배우게 해 준다
 H.tutor = async () => {
-  await sayAll(['기술 떠올리기 선생님: 나는 잊어버린 기술을 다시 떠올리게 해 주는 선생님이란다.', '국어 문제 하나를 맞히면, 예전에 배웠던(배울 수 있었던) 기술을\n다시 떠올리게 도와주지!']);
+  await sayAll(['기술 떠올리기 선생님: 나는 잊어버린 기술을 다시 떠올리게 해 주는 선생님이란다.', '문제 하나를 맞히면, 예전에 배웠던(배울 수 있었던) 기술을\n다시 떠올리게 도와주지!']);
   const i = await chooseList({ title: '누구의 기술을 떠올릴까?', sub: '진화 전 모습의 기술도 떠올릴 수 있어요', rows: S.party.map(m => monRow(m)) });
   if (i < 0) return say('기술 떠올리기 선생님: 언제든 다시 오렴.');
   const m = S.party[i]; movesOf(m);
@@ -4767,9 +4775,9 @@ function rivalSpot() {
 }
 // 체육관
 H.qdoor = async e => {
-  await say('국어 자물쇠가 걸린 문이다.\n문제를 풀면 열릴 것 같다. 도전할까?', { wait: false });
+  await say('문제 자물쇠가 걸린 문이다.\n문제를 풀면 열릴 것 같다. 도전할까?', { wait: false });
   if (!await yesno()) return;
-  const r = await quiz(CUR.unit || 0, { title: '국어 자물쇠!' });
+  const r = await quiz(CUR.unit || 0, { title: '문제 자물쇠!' });
   if (r.ok) { S.flags['qd:' + e.id] = 1; SFX.lvl(); await say('철컥! 자물쇠가 열렸다!'); return; }
   // 틀리면 경보가 울리고 체육관 밖으로 쫓겨난다
   SFX.no(); await say('삐삐삐! 틀린 답에 경보가 울렸다!\n관원: 거기! 체육관 밖으로 나가서 다시 공부하고 와!');
@@ -5755,13 +5763,13 @@ function drawBattle(now) {
   if (a.eVis && B.e) {
     const bg = SP[B.e.sp].big || 1, k = a.eScale * bg;
     ctx.globalAlpha = a.eAlpha;
-    if (!(a.eBlink && Math.floor(now / 70) % 2)) drawMon(B.e.sp, 'front', 180 - 29 * k + a.eX, 70 - 58 * k + a.eY, 58 * k, 58 * bg);
+    if (!(a.eBlink && Math.floor(now / 70) % 2)) drawMon(skin(B.e), 'front', 180 - 29 * k + a.eX, 70 - 58 * k + a.eY, 58 * k, 58 * bg);
     ctx.globalAlpha = 1;
   }
   if (a.pVis && B.p) {
     const bg = 70 * (SP[B.p.sp].big || 1), k = a.pScale * bg;
     ctx.globalAlpha = a.pAlpha;
-    if (!(a.pBlink && Math.floor(now / 70) % 2)) drawMon(B.p.sp, 'back', 62 - k / 2 + a.pX, 116 - k + a.pY, k, bg);
+    if (!(a.pBlink && Math.floor(now / 70) % 2)) drawMon(skin(B.p), 'back', 62 - k / 2 + a.pX, 116 - k + a.pY, k, bg);
     ctx.globalAlpha = 1;
   }
   if (a.pop) { const [x, y, r] = a.pop; ctx.fillStyle = '#fff8c0'; for (let i = 0; i < 8; i++) { const ang = i / 8 * 6.28; ctx.fillRect(Math.round(x + Math.cos(ang) * r), Math.round(y + Math.sin(ang) * r), 3, 3); } }
@@ -5775,7 +5783,7 @@ function drawBattle(now) {
 }
 // ---------- 통신 대전 (방 번호 · 실시간 · 방장이 턴 계산) ----------
 const LINK_URL = 'https://script.google.com/macros/s/AKfycbyguiR9QTMz-GbUScZQCcb1ivm3jFpp9I_xzkiMFL1pb7Qb8QfJWXGiBb_smO3zeGXR/exec';
-const LINK_POLL = 1300, LINK_MENU_MS = 30000, LINK_QUIZ_MS = 10000, LINK_OPP_WAIT = 65000, LINK_DROP = 100000;
+const LINK_POLL = 1300, LINK_MENU_MS = 30000, LINK_OPP_WAIT = 65000, LINK_DROP = 100000;
 let L = null;
 function linkId() { try { let v = sessionStorage.getItem('pk-link-id'); if (!v) { v = 'u' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36); sessionStorage.setItem('pk-link-id', v); } return v; } catch (e) { return 'u' + Math.random().toString(36).slice(2); } }
 async function linkApi(o) {
@@ -5787,7 +5795,7 @@ async function linkApi(o) {
 }
 const linkReady = () => /^https:\/\//.test(LINK_URL);
 function linkTeam() {
-  return S.party.map(m => { movesOf(m); const c = JSON.parse(JSON.stringify(m)); fullHeal(c); return { sp: c.sp, lvl: c.lvl, nick: c.nick, maxhp: c.maxhp, hp: c.maxhp, atk: c.atk, def: c.def, moves: c.moves.slice(0, 4), held: c.held, xp: c.xp || 0, owned: true }; });
+  return S.party.map(m => { movesOf(m); const c = JSON.parse(JSON.stringify(m)); fullHeal(c); return { sp: c.sp, lvl: c.lvl, nick: c.nick, maxhp: c.maxhp, hp: c.maxhp, atk: c.atk, def: c.def, moves: c.moves.slice(0, 4), held: c.held, xp: c.xp || 0, owned: true, ...(c.shiny ? { shiny: 1 } : {}) }; });
 }
 
 // ----- 시간 제한이 있는 메뉴 -----
@@ -5841,32 +5849,32 @@ function chooseListT({ title, sub = '', rows, ms, cancel = true, start = 0 }) {
   });
 }
 
-// ----- 10초 국어 문제 -----
+// ----- 통신 대전 문제 (제한 시간은 과목마다 다르다: subject.js 의 link) -----
 function linkQuiz(mv) {
-  const q = genQ(0), opts = shuffle(q.opts.slice()); window._linkQ = { q, opts };
+  const q = genQ(0), LS = subOf(q.u).link, QMS = LS * 1000, opts = shuffle(q.opts.slice()); window._linkQ = { q, opts };
   return new Promise(res => {
     const el = document.createElement('div'); el.className = 'quiz box';
-    el.innerHTML = `<div class="qh"><span class="qu">${q.label}</span><span class="qt">${mv.name}! 10초 안에 맞혀야 기술이 나간다</span></div><div class="tbar"><i></i><span>10초</span></div><div class="qrow"><div class="qq m">${M(q.q)}</div>${q.fig || ''}</div><div class="qo"></div><div class="qf" hidden></div>`;
+    el.innerHTML = `<div class="qh"><span class="qu">${q.label}</span><span class="qt">${mv.name}! ${LS}초 안에 맞혀야 기술이 나간다</span></div><div class="tbar"><i></i><span>${LS}초</span></div><div class="qrow"><div class="qq m">${M(q.q)}</div>${q.fig || ''}</div><div class="qo"></div><div class="qf" hidden></div>`;
     const qo = el.querySelector('.qo');
     let idx = 0, answered = false, ready = false, result;
     const btns = opts.map((o, i) => { const b = document.createElement('button'); b.className = 'opt'; b.innerHTML = `<b>${'①②③④'[i]}</b><span class="m">${M(o)}</span>`; b.onclick = () => { if (!answered) { idx = i; render(); answer(i); } else if (ready) close(); }; qo.appendChild(b); return b; });
     ui.appendChild(el);
     const t0 = performance.now();
     const bar = el.querySelector('.tbar i'), lab = el.querySelector('.tbar span');
-    const tick = () => { if (!el.isConnected || answered) return; const left = Math.max(0, LINK_QUIZ_MS - (performance.now() - t0)); bar.style.width = (left / LINK_QUIZ_MS * 100) + '%'; lab.textContent = `${Math.ceil(left / 1000)}초`; if (left <= 0) answer(-1); else requestAnimationFrame(tick); };
+    const tick = () => { if (!el.isConnected || answered) return; const left = Math.max(0, QMS - (performance.now() - t0)); bar.style.width = (left / QMS * 100) + '%'; lab.textContent = `${Math.ceil(left / 1000)}초`; if (left <= 0) answer(-1); else requestAnimationFrame(tick); };
     requestAnimationFrame(tick);
     function render() { btns.forEach((b, i) => b.classList.toggle('on', i === idx && !answered)); }
     function answer(i) {
       if (answered) return; answered = true;
-      const late = i < 0 || performance.now() - t0 > LINK_QUIZ_MS, ok = !late && opts[i] === q.a;
+      const late = i < 0 || performance.now() - t0 > QMS, ok = !late && opts[i] === q.a;
       const ci = opts.indexOf(q.a); btns[ci].classList.add('ok'); if (i >= 0 && !ok) btns[i].classList.add('ng');
       el.classList.add('done'); const tb2 = el.querySelector('.tbar'); if (tb2) tb2.remove();
-      const st = S.stats[q.u]; if (st) { st[0]++; if (ok) st[1]++; } const fresh = qMark(q, ok);
-      if (!ok) { S.notes.unshift({ u: q.u, label: q.label, q: q.q, a: q.a, mine: i >= 0 ? opts[i] : '(시간 초과)', ex: q.ex }); if (S.notes.length > 80) S.notes.length = 80; }
+      const st = S.stats[q.u] || (S.stats[q.u] = [0, 0]); st[0]++; if (ok) st[1]++; const fresh = qMark(q, ok);
+      if (!ok) { S.notes.unshift({ u: q.u, i: q.i, label: q.label, q: q.q, a: q.a, mine: i >= 0 ? opts[i] : '(시간 초과)', ex: q.ex }); if (S.notes.length > 80) S.notes.length = 80; }
       const f = el.querySelector('.qf'); f.hidden = false;
       f.innerHTML = ok ? `<span class="good">정답!</span> ${fresh}<b>기술 발동!</b><span class="go">▶ 계속</span><div class="ex">${M(q.ex)}</div>`
         : `<span class="bad">${late ? '시간 초과!' : '오답!'}</span> 정답은 <span class="ans">${M(q.a)}</span><span class="go">▶ 계속</span><div class="ex">${M(q.ex)}</div>`;
-      el.querySelector('.qq').style.fontSize = '3cqw';
+      el.querySelector('.qq').style.fontSize = '3cqw'; quizFit(el);
       ok ? SFX.ok() : SFX.no();
       result = { ok, why: ok ? '' : late ? 'time' : 'wrong' };
       setTimeout(() => { ready = true; }, 350);
@@ -5883,6 +5891,7 @@ function linkQuiz(mv) {
       else if (['1', '2', '3', '4'].includes(a) && +a <= btns.length) { idx = +a - 1; render(); return answer(idx); }
       if (o !== idx) { SFX.mv(); render(); }
     });
+    quizFit(el);
     render();
   });
 }
@@ -5969,7 +5978,7 @@ async function linkPlay(ev) {
         hud(); await sleep(350); break;
       }
       case 'use': await say(`${nm}의 ${x.mv}!`, { wait: false }); await sleep(350); break;
-      case 'fail': SFX.no(); await say(x.why === 'time' ? '하지만 10초 안에 문제를 풀지 못해서\n기술이 나가지 않았다!' : '하지만 문제를 틀려서\n기술이 나가지 않았다!'); break;
+      case 'fail': SFX.no(); await say(x.why === 'time' ? '하지만 시간 안에 문제를 풀지 못해서\n기술이 나가지 않았다!' : '하지만 문제를 틀려서\n기술이 나가지 않았다!'); break;
       case 'sleep': m.slp = x.slp; await playFx('sleep', sd, sd, 600); await say(`${jo(nm, '은는')} 쿨쿨 잠들어 있다…`); break;
       case 'wake': delete m.status; hud(); await say(`${jo(nm, '은는')} 잠에서 깼다!`); break;
       case 'par': await playFx('par', sd, sd, 500); await say(`${jo(nm, '은는')} 몸이 저려서 움직일 수 없다!`); break;
@@ -6073,7 +6082,7 @@ async function linkBattle(who, room) {
   await tween(650, k => { a.eTrX = (1 - k) * -170; a.pTrX = (1 - k) * 160; });
   hud();
   await say(`통신 상대 ${jo(L.oppName, '이가')}\n승부를 걸어왔다!`);
-  await say('통신 대전 규칙: 기술마다 국어 문제!\n10초 안에 맞혀야 기술이 나간다!');
+  await say('통신 대전 규칙: 기술마다 문제가 나온다! (메뉴에서 고른 과목)\n10초, 수학은 20초 안에 맞혀야 기술이 나간다!');
   await tween(300, k => a.eTrX = k * 120); a.eTr = false; hud();
   say(`${jo(L.oppName, '은는')} ${jo(monName(B.e), '을를')} 내보냈다!`, { wait: false }); await popMon('e'); hud(); await sleep(450);
   await tween(300, k => a.pTrX = -k * 120); a.pTr = false;
@@ -6143,9 +6152,9 @@ const LINK_RULES = [
   '통신 대전 안내원: 어서 와! 여기는 친구와 실시간으로 겨루는\n통신 대전 센터야.',
   '대전하는 방법을 알려 줄게.\n한 명이 [대전 방 만들기]를 누르면 네 자리 방 번호가 나와.',
   '그 번호를 친구에게 알려 주고, 친구는 [대전 방 들어가기]에서\n번호를 입력하면 바로 대전이 시작돼!',
-  '그리고 통신 대전은 규칙이 조금 달라.\n기술을 쓸 때마다 국어 문제가 나오는데,',
-  '10초 안에 정답을 골라야만 기술이 나가!\n틀리거나 10초가 지나면 그 턴의 기술은 실패야.',
-  '대신 빨리 풀었을 때 터지던 급소(치명타)는 없어.\n오직 정확하고 빠른 국어 실력이 승부를 가르지!',
+  '그리고 통신 대전은 규칙이 조금 달라.\n기술을 쓸 때마다 네가 고른 과목의 문제가 나오는데,',
+  '10초(수학은 20초) 안에 정답을 골라야만 기술이 나가!\n틀리거나 시간이 지나면 그 턴의 기술은 실패야.',
+  '대신 빨리 풀었을 때 터지던 급소(치명타)는 없어.\n오직 정확하고 빠른 실력이 승부를 가르지!',
   '행동을 고르는 데도 30초 제한이 있어.\n시간이 지나면 그 턴은 기술이 실패한 것으로 처리돼.',
   '포켓몬은 네가 키운 레벨 그대로 나가.\n열심히 키운 만큼 강하다는 거지!',
   '대전이 끝나면 포켓몬 체력은 원래대로 돌아와.\n경험치는 없지만, 실력 자랑은 확실하지!',
@@ -6190,11 +6199,11 @@ const TRADE_CAPS = [10, 15, 20, 25, 30, 35, 40, 45, 50];
 const TRADE_WAIT = 180000;
 const tradeCap = () => S.champ > 0 ? 100 : TRADE_CAPS[Math.min(8, S.badges.filter(Boolean).length)];
 const capText = c => c >= 100 ? '모든 레벨' : `Lv.${c}까지`;
-function tradePack(m) { movesOf(m); return { sp: m.sp, lvl: m.lvl, xp: m.xp || 0, nick: m.nick || '', moves: m.moves.slice(0, 4), held: m.held || null }; }
+function tradePack(m) { movesOf(m); return { sp: m.sp, lvl: m.lvl, xp: m.xp || 0, nick: m.nick || '', moves: m.moves.slice(0, 4), held: m.held || null, ...(m.shiny ? { shiny: 1 } : {}) }; }
 function tradeUnpack(x) { // 받은 정보는 그대로 믿지 않고 확인해서 만든다
   if (!x || typeof x.sp !== 'string' || !Object.prototype.hasOwnProperty.call(SP, x.sp)) return null;
   const lvl = Math.floor(+x.lvl); if (!(lvl >= 1 && lvl <= 100)) return null;
-  const m = mkMon(x.sp, lvl, true), nk = cleanName(x.nick); if (nk) m.nick = nk;
+  const m = mkMon(x.sp, lvl, true), nk = cleanName(x.nick); if (nk) m.nick = nk; if (x.shiny && SP[x.sp + '*']) m.shiny = 1;
   const mv = Array.isArray(x.moves) ? x.moves.filter((n, i, a) => typeof n === 'string' && Object.prototype.hasOwnProperty.call(MOVES, n) && a.indexOf(n) === i).slice(0, 4) : [];
   if (mv.length) m.moves = mv; movesOf(m);
   if (typeof x.held === 'string' && Object.prototype.hasOwnProperty.call(ITEMS, x.held)) m.held = x.held;
@@ -6249,7 +6258,7 @@ async function tradeResume() {
 
 // ----- 화면 -----
 function tradeCard(m, who) {
-  return `<div class="trc"><span class="trw">${who}</span><img src="${icon(m.sp)}" alt=""><b>${monName(m)}</b><span>${m.nick ? SP[m.sp].name + ' · ' : ''}Lv.${m.lvl} <em class="trt">${spTypes(m.sp).map(t => `<i class="ty" style="background:${TYPE_COL[t]}">${t}</i>`).join(' ')}</em></span>${TRADE_EVO[m.sp] ? '<span class="tre">교환하면 진화해요!</span>' : ''}<span class="trm">${movesOf(m).map(x => x.name).join(', ')}</span><span class="trm">지닌 물건: ${m.held && ITEMS[m.held] ? ITEMS[m.held].name : '없음'}</span></div>`;
+  return `<div class="trc"><span class="trw">${who}</span><img src="${icon(skin(m))}" alt=""><b>${monName(m)}</b><span>${m.nick ? SP[m.sp].name + ' · ' : ''}Lv.${m.lvl} <em class="trt">${spTypes(m.sp).map(t => `<i class="ty" style="background:${TYPE_COL[t]}">${t}</i>`).join(' ')}</em></span>${TRADE_EVO[m.sp] ? '<span class="tre">교환하면 진화해요!</span>' : ''}<span class="trm">${movesOf(m).map(x => x.name).join(', ')}</span><span class="trm">지닌 물건: ${m.held && ITEMS[m.held] ? ITEMS[m.held].name : '없음'}</span></div>`;
 }
 function tradeConfirm(mine, theirs, name) {
   return new Promise(res => {
@@ -6282,7 +6291,7 @@ function tradeWait(text, code, check, { quit = true, ms = TRADE_WAIT } = {}) {
 }
 async function tradeShow(give, got) {
   const el = document.createElement('div'); el.className = 'tranim';
-  el.innerHTML = `<img class="a" src="${icon(give.sp)}" alt=""><img class="b" src="${icon(got.sp)}" alt="">`; ui.appendChild(el); SFX.ball(); await sleep(2200); el.remove();
+  el.innerHTML = `<img class="a" src="${icon(skin(give))}" alt=""><img class="b" src="${icon(skin(got))}" alt="">`; ui.appendChild(el); SFX.ball(); await sleep(2200); el.remove();
 }
 async function linkTrade(who, room) {
   const other = who === 'h' ? 'g' : 'h', code = room.code, name = cleanName(room[other].name) || '친구';
@@ -7066,7 +7075,7 @@ function dexCard(sp) {
 }
 function statusCard(m) {
   const mv = movesOf(m), r = m.hp / m.maxhp;
-  return overlay(`<div class="st-l"><span class="st-no">No.${dexNo(m.sp)}</span><img src="${icon(m.sp)}" alt=""><b>Lv.${m.lvl}</b><b class="st-nm">${monName(m)}</b>${m.nick ? `<span>${SP[m.sp].name}</span>` : ''}</div>
+  return overlay(`<div class="st-l"><span class="st-no">No.${dexNo(m.sp)}</span><img src="${icon(skin(m))}" alt=""><b>Lv.${m.lvl}</b><b class="st-nm">${monName(m)}</b>${m.nick ? `<span>${SP[m.sp].name}</span>` : ''}</div>
   <div class="st-r"><div class="hpb"><span>HP</span><span class="bar"><i class="${r > .5 ? '' : r > .2 ? 'mid' : 'low'}" style="width:${r * 100}%"></i></span></div><div class="st-hp">${m.hp} / ${m.maxhp}</div>
   <div>상태 / <em>${m.hp <= 0 ? '기절' : m.status ? ST_NAME[m.status] : '보통'}</em></div><div>타입 / ${typeTags(m.sp)}</div>
   <div class="st-box"><div>경험치 <em>${totalXP(m.lvl, growthOf(m.sp)) + m.xp}</em></div><div>앞으로 <em>${need(m.lvl, m) - m.xp}</em></div><div>에서 <em>Lv.${m.lvl + 1}</em></div></div>
@@ -7106,7 +7115,7 @@ async function startMenu() {
   grantPlane();
   let i = 0;
   while (true) {
-    const items = ['지금 할 일', '포켓몬', '가방', '도감'].concat(S.keys.map ? ['지도'] : [], ['트레이너 카드', '오답노트', '성적표', '학습 결과 제출']).concat(S.keys.plane ? ['날아가기'] : [], S.keys.bike ? [S.bike ? '자전거 내리기' : '자전거 타기'] : [], ['저장하기', '기록 옮기기', muted ? '소리 켜기' : '소리 끄기', '초기화', '닫기']);
+    const items = ['지금 할 일', '포켓몬', '가방', '도감'].concat(S.keys.map ? ['지도'] : [], ['트레이너 카드', '오답노트', '성적표', '학습 결과 제출', `과목: ${modeName()}`]).concat(S.keys.plane ? ['날아가기'] : [], S.keys.bike ? [S.bike ? '자전거 내리기' : '자전거 타기'] : [], ['편의 기능', '저장하기', '기록 옮기기', muted ? '소리 켜기' : '소리 끄기', '초기화', '닫기']);
     i = await choose(items, { cls: 'start two', cols: 2, start: Math.min(i, items.length - 1) });
     const it = items[i];
     if (i < 0 || it === '닫기') return;
@@ -7118,6 +7127,8 @@ async function startMenu() {
     if (it === '날아가기') { if (await flyMenu()) return; continue; }
     if (it === '트레이너 카드') await trainerCard();
     if (it === '오답노트') await notesMenu();
+    if (it.startsWith('과목:')) await subjectMenu();
+    if (it === '편의 기능') await handyMenu();
     if (it === '성적표') await reportMenu();
     if (it === '학습 결과 제출') await submitMenu();
     if (it.startsWith('자전거')) { if (CUR.indoor) { toast('실내에서는 탈 수 없어요'); continue; } S.bike = !S.bike; toast(S.bike ? '자전거를 탔다! 씽씽~' : '자전거에서 내렸다'); return; }
@@ -7233,6 +7244,22 @@ async function heldMenu(m) {
   if (j >= ids.length) { const old = m.held; equip(m, null); SFX.ball(); toast(`${jo(ITEMS[old].name, '을를')} 가방에 넣었어요`); return; }
   equip(m, ids[j]); SFX.lvl(); toast(`${monName(m)}에게 ${jo(ITEMS[ids[j]].name, '을를')} 지니게 했어요!`);
 }
+// 걸어 다닐 때 회복 도구 쓰기 (가방과 빠른 도구가 함께 쓴다)
+async function useItem(id) {
+    const it = ITEMS[id];
+    const targets = S.party.filter(m => it.kind === 'candy' ? m.lvl < 100 : itemTarget(it, m));
+    if (!targets.length) { toast(it.kind === 'revive' ? '기절한 포켓몬이 없어요' : it.kind === 'cure' ? '이 약이 필요한 포켓몬이 없어요' : it.kind === 'pp' ? 'PP가 줄어든 포켓몬이 없어요' : '모두 HP가 가득해요'); return; }
+    const t = await chooseList({ title: `${it.name} 사용`, sub: '누구에게 쓸까요?', rows: targets.map(m => monRow(m)) });
+    if (t < 0) return;
+    const m = targets[t];
+    const r = await quiz(pickUnit(), { title: `${it.name}! 맞히면 사용 성공` });
+    if (!r.ok) { toast('실패! 아이템은 그대로 있어요'); return; }
+    S.bag[id]--; SFX.heal();
+    if (it.kind === 'candy') { await gainXP(m, need(m.lvl, m) - m.xp); hideTb(); await checkEvolve(); hideTb(); return; }
+    if (it.kind === 'cure' || it.kind === 'pp') { await useCare(it, m); hideTb(); return; }
+    if (it.kind === 'revive') m.hp = Math.floor(m.maxhp / 2); else m.hp = Math.min(m.maxhp, m.hp + it.amt);
+    toast(`${monName(m)} HP ${m.hp}/${m.maxhp}`);
+}
 async function fieldBag() {
   while (true) {
     const held = HELD_ORDER.filter(id => S.bag[id] > 0);
@@ -7243,18 +7270,7 @@ async function fieldBag() {
     const id = ids[i], it = ITEMS[id];
     if (it.kind === 'ball') { toast('지금은 쓸 수 없어요'); continue; }
     if (it.kind === 'held') { const t = await chooseList({ title: `${it.name} 장착`, sub: '누구에게 지니게 할까요?', rows: S.party.map(m => monRow(m)) }); if (t < 0) continue; const m = S.party[t]; equip(m, id); SFX.lvl(); toast(`${monName(m)}에게 ${jo(it.name, '을를')} 지니게 했어요!`); continue; }
-    const targets = S.party.filter(m => it.kind === 'candy' ? m.lvl < 100 : itemTarget(it, m));
-    if (!targets.length) { toast(it.kind === 'revive' ? '기절한 포켓몬이 없어요' : it.kind === 'cure' ? '이 약이 필요한 포켓몬이 없어요' : it.kind === 'pp' ? 'PP가 줄어든 포켓몬이 없어요' : '모두 HP가 가득해요'); continue; }
-    const t = await chooseList({ title: `${it.name} 사용`, sub: '누구에게 쓸까요?', rows: targets.map(m => monRow(m)) });
-    if (t < 0) continue;
-    const m = targets[t];
-    const r = await quiz(pickUnit(), { title: `${it.name}! 맞히면 사용 성공` });
-    if (!r.ok) { toast('실패! 아이템은 그대로 있어요'); continue; }
-    S.bag[id]--; SFX.heal();
-    if (it.kind === 'candy') { await gainXP(m, need(m.lvl, m) - m.xp); hideTb(); await checkEvolve(); hideTb(); continue; }
-    if (it.kind === 'cure' || it.kind === 'pp') { await useCare(it, m); hideTb(); continue; }
-    if (it.kind === 'revive') m.hp = Math.floor(m.maxhp / 2); else m.hp = Math.min(m.maxhp, m.hp + it.amt);
-    toast(`${monName(m)} HP ${m.hp}/${m.maxhp}`);
+    await useItem(id);
   }
 }
 function shopStock(kind) {
@@ -7301,7 +7317,7 @@ function trainerCard() {
   return overlay(`<div class="tc-top"><div class="tc-info"><span class="nm">이름 / ${S.name}</span><span>ID No.</span><span class="v">${id}</span><span>소지금</span><span class="v">${S.money.toLocaleString()}원</span><span>도감</span><span class="v">만남 ${seen} · 잡음 ${caught}</span><span>모험 시간</span><span class="v">${Math.floor(mins / 60)}시간 ${mins % 60}분</span></div><img class="tc-hero" src="${HERO_IMG.front}" alt=""></div><div class="tc-bt"><h4>체육관 배지 ${S.badges.filter(Boolean).length} / 8${kantoCard()}</h4><div class="tc-badges">${cells}</div></div>`, 'tcard');
 }
 async function reportMenu() {
-  const rows = [1, 2, 3, 4, 5, 6].map(u => { const [n, ok] = S.stats[u]; const p = n ? Math.round(ok / n * 100) : 0; return `<span class="grow">${UNITS[u]}<br><span class="sm">${n ? `${n}문제 중 ${ok}개 정답` : '아직 안 풀었어요'}</span></span><span class="hpb" style="width:30%"><span class="bar"><i class="${p >= 70 ? '' : p >= 40 ? 'mid' : 'low'}" style="width:${p}%"></i></span></span><span style="width:12%;text-align:right">${n ? p + '%' : '-'}</span>`; });
+  const rows = unitRows();
   const tot = Object.values(S.stats).reduce((a, [n, ok]) => [a[0] + n, a[1] + ok], [0, 0]);
   const mins = Math.floor((S.playMs || 0) / 60000);
   rows.unshift(`<span class="grow badgeicons">배지 ${S.badges.filter(Boolean).length}/8 ${GYMS.map((L, i) => S.badges[i] ? `<img src="${badgeIcon(i, 48)}" alt="${L.badge}">` : '<span style="color:#bbb">☆</span>').join('')}<br><span class="sm">전체 ${tot[0]}문제 · 정답률 ${tot[0] ? Math.round(tot[1] / tot[0] * 100) : 0}% · 도감 만남 ${Object.keys(S.seen).length}종 · 잡음 ${Object.keys(S.caught).length}종 · 플레이 ${Math.floor(mins / 60)}시간 ${mins % 60}분</span></span>`);
@@ -7660,7 +7676,7 @@ function drawKEnd(now) { // 은빛산 해돋이 위로 기록이 올라간다
   const hill = (c, pts) => { ctx.fillStyle = c; ctx.beginPath(); ctx.moveTo(0, 160); pts.forEach(p => ctx.lineTo(...p)); ctx.lineTo(240, 160); ctx.fill(); };
   hill('#5a6a96', [[0, 112], [40, 92], [74, 114], [120, 84], [160, 112], [206, 96], [240, 116]]); ctx.fillStyle = '#e8eefc'; ctx.beginPath(); [[106, 93], [120, 84], [134, 94], [126, 92], [120, 97], [114, 92]].forEach(p => ctx.lineTo(...p)); ctx.fill();
   hill('#2e3a5e', [[0, 134], [60, 126], [130, 136], [240, 128]]);
-  S.party.forEach((m, i) => drawMon(m.sp, 'front', 6 + i * 25, 128 - Math.abs(Math.sin(now / 260 + i)) * 3, 28)); ctx.drawImage(chSprite('player', 'right', Math.floor(now / 180) % 2 + 1), 162, 138, 16, 16);
+  S.party.forEach((m, i) => drawMon(skin(m), 'front', 6 + i * 25, 128 - Math.abs(Math.sin(now / 260 + i)) * 3, 28)); ctx.drawImage(chSprite('player', 'right', Math.floor(now / 180) % 2 + 1), 162, 138, 16, 16);
   ctx.save(); ctx.beginPath(); ctx.rect(0, 0, 240, 122); ctx.clip(); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
   const H1 = 15, total = KEND.lines.length * H1 + 70; KEND.lines.forEach((l, i) => { const y = 130 + i * H1 - k * total; if (y < -12 || y > 134 || !l) return; const [t, z] = Array.isArray(l) ? l : [l, 9]; ctx.font = `${z > 9 ? 'bold ' : ''}${z}px sans-serif`; ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(16,22,48,.85)'; ctx.strokeText(t, 120, y); ctx.fillStyle = z > 9 ? '#ffe9a0' : '#ffffff'; ctx.fillText(t, 120, y); });
   ctx.restore();
@@ -8129,17 +8145,761 @@ const drawPosts = (() => {
   // 불꽃의 새: 홍련마을 불씨배지를 얻은 뒤 승리의길 출구 옆
   MAPS.vroad.ents.push({ id: 'kmol', kind: 'legend', sp: g2sp(146), lv: 65, x: 27, y: 2, dir: 'left', flag: 'kmol', need: () => (S.kbadges || [])[5] });
 }
+// ===== 중2 영어 문제 300개 (윤정미 교과서의 문법·단어·내용을 바탕으로 새 문장으로 만듦). 고칠 때는 eng/*.txt 를 고치고 python3 build_eng.py =====
+const EQ = (q, a, ds, ex) => () => mk('\u2063' + q, '\u2063' + a, shuffle(ds.map(d => '\u2063' + d)), '\u2063' + ex); // 맨 앞의 보이지 않는 글자는 영어 문제라는 표시 (글꼴과 밑줄)
+GEN[13] = []; UNITS[13] = '영어 기초. 품사·격·문장 구조';
+GEN[13].push(EQ("\"My cat {sleeps} on the chair.\"에서 밑줄 친 단어의 품사는?", "동사", ["명사", "형용사", "부사"], "sleeps(자다)는 주어의 행동을 나타내는 동사야."));
+GEN[13].push(EQ("\"She has a {beautiful} voice.\"에서 밑줄 친 단어의 품사는?", "형용사", ["부사", "명사", "동사"], "beautiful(아름다운)은 명사 voice를 꾸며 주는 형용사야."));
+GEN[13].push(EQ("\"He speaks English {well}.\"에서 밑줄 친 단어의 품사는?", "부사", ["형용사", "전치사", "명사"], "well(잘)은 동사 speaks를 꾸며 주는 부사야."));
+GEN[13].push(EQ("\"The keys are {under} the bag.\"에서 밑줄 친 단어의 품사는?", "전치사", ["접속사", "부사", "대명사"], "under(~ 아래에)는 명사 앞에서 위치를 나타내는 전치사야."));
+GEN[13].push(EQ("\"I was tired, {but} I finished my work.\"에서 밑줄 친 단어의 품사는?", "접속사", ["전치사", "감탄사", "부사"], "but(그러나)은 두 문장을 이어 주는 접속사야."));
+GEN[13].push(EQ("\"{Wow}! You did it!\"에서 밑줄 친 단어의 품사는?", "감탄사", ["접속사", "동사", "대명사"], "Wow처럼 감정을 드러내는 말은 감탄사야."));
+GEN[13].push(EQ("\"This is Mina. {She} is my cousin.\"에서 밑줄 친 단어의 품사는?", "대명사", ["명사", "형용사", "접속사"], "She는 앞에 나온 Mina를 대신하는 대명사야."));
+GEN[13].push(EQ("\"{Happiness} is important.\"에서 밑줄 친 단어의 품사는?", "명사", ["형용사", "동사", "부사"], "happiness(행복)는 개념의 이름을 나타내는 명사야."));
+GEN[13].push(EQ("명사를 꾸며 주는 품사는?", "형용사", ["부사", "전치사", "접속사"], "형용사는 명사를 꾸며 줘. 부사는 동사, 형용사, 다른 부사를 꾸며 주지."));
+GEN[13].push(EQ("다음 중 품사가 다른 하나는?", "happy", ["quickly", "slowly", "easily"], "happy는 형용사이고 나머지는 부사야."));
+GEN[13].push(EQ("다음 중 전치사만 모은 것은?", "in, on, under", ["and, but, or", "he, she, it", "run, eat, go"], "in, on, under는 위치를 나타내는 전치사야."));
+GEN[13].push(EQ("다음 중 접속사가 아닌 것은?", "with", ["and", "but", "or"], "with(~와 함께)는 전치사야."));
+GEN[13].push(EQ("빈칸에 알맞은 것은?\nThe turtle walks ______.", "slowly", ["slow", "slowness", "slower than"], "동사 walks를 꾸며 주려면 부사 slowly가 필요해."));
+GEN[13].push(EQ("빈칸에 알맞은 것은?\nIt is a ______ day today.", "sunny", ["sunnily", "the sun", "sunshine is"], "명사 day를 꾸며 주려면 형용사 sunny가 필요해."));
+GEN[13].push(EQ("빈칸에 알맞은 것은?\nMy uncle teaches ______ science.", "us", ["we", "our", "ours"], "동사 teaches 뒤의 '우리에게' 자리에는 목적격 us를 써."));
+GEN[13].push(EQ("빈칸에 알맞은 것은?\n______ are my classmates.", "They", ["Them", "Their", "Theirs"], "주어 자리에는 주격 They를 써."));
+GEN[13].push(EQ("빈칸에 알맞은 것은?\nIs this ______ umbrella?", "your", ["you", "yours", "you are"], "명사 umbrella 앞에서 '너의'를 뜻하는 소유격 your를 써."));
+GEN[13].push(EQ("빈칸에 알맞은 것은?\nThe red bike is ______.", "mine", ["my", "me", "I"], "'나의 것'은 소유대명사 mine이야. my 뒤에는 명사가 와야 해."));
+GEN[13].push(EQ("빈칸에 알맞은 것은?\nI sat next to ______.", "him", ["he", "his", "he's"], "전치사 to 뒤에는 목적격 him을 써."));
+GEN[13].push(EQ("빈칸에 알맞은 것은?\nJane and ______ made this cake.", "I", ["me", "my", "mine"], "'제인과 내가'는 주어이므로 주격 I를 써."));
+GEN[13].push(EQ("빈칸에 알맞은 것은?\nThe dog is wagging ______ tail.", "its", ["it", "it's", "itself"], "'그것의 꼬리'이므로 소유격 its야. it's는 it is의 줄임말이지."));
+GEN[13].push(EQ("'그들의 것'이라는 뜻의 소유대명사는?", "theirs", ["their", "them", "they"], "theirs = 그들의 것. their는 뒤에 명사가 필요해."));
+GEN[13].push(EQ("대명사의 주격과 목적격이 바르게 짝지어진 것은?", "she - her", ["he - his", "we - our", "I - my"], "she의 목적격은 her야. his, our, my는 소유격이지."));
+GEN[13].push(EQ("빈칸에 알맞은 것은?\nThis isn't my bag. It's ______.", "hers", ["her", "she", "she's"], "'그녀의 것'은 hers야. her 뒤에는 명사가 와야 해."));
+GEN[13].push(EQ("\"She became a doctor.\"에서 a doctor의 문장 성분은?", "보어", ["목적어", "주어", "동사"], "'그녀 = 의사'이므로 주어를 보충하는 보어야."));
+GEN[13].push(EQ("\"He eats an apple.\"에서 an apple의 문장 성분은?", "목적어", ["보어", "주어", "동사"], "먹는 대상('사과를')이므로 목적어야."));
+GEN[13].push(EQ("\"The baby laughed.\"의 문장 구조는?", "주어 + 동사", ["주어 + 동사 + 목적어", "주어 + 동사 + 보어", "주어 + 동사 + 목적어 + 목적보어"], "'아기가 웃었다.' 주어와 동사만으로 완성된 문장이야."));
+GEN[13].push(EQ("\"My aunt gave me a book.\"의 문장 구조는?", "주어 + 동사 + 간접목적어 + 직접목적어", ["주어 + 동사 + 보어", "주어 + 동사 + 목적어 + 목적보어", "주어 + 동사"], "me(나에게)가 간접목적어, a book(책을)이 직접목적어야."));
+GEN[13].push(EQ("\"You make me happy.\"의 문장 구조는?", "주어 + 동사 + 목적어 + 목적보어", ["주어 + 동사 + 간접목적어 + 직접목적어", "주어 + 동사 + 목적어", "주어 + 동사 + 보어"], "happy는 목적어 me의 상태를 보충하는 목적보어야."));
+GEN[13].push(EQ("다음 중 「주어 + 동사 + 보어」 구조인 문장은?", "The soup is hot.", ["I like soup.", "He runs fast.", "She sent me a card."], "'수프 = 뜨거운 상태'이므로 hot은 보어야."));
+GEN[13].push(EQ("다음 중 「주어 + 동사 + 목적어」 구조인 문장은?", "We play soccer.", ["We are students.", "We sleep late.", "We feel cold."], "'축구를'에 해당하는 soccer가 목적어야."));
+GEN[13].push(EQ("단어를 바르게 배열한 것은?\n(gave, he, a present, her)", "He gave her a present.", ["He gave a present her.", "He her gave a present.", "Gave he her a present."], "'~에게 …을 주다'는 「give + 사람 + 물건」 순서야."));
+GEN[13].push(EQ("문장에서 '누가' 또는 '무엇이'에 해당하는 부분은?", "주어", ["목적어", "보어", "부사"], "행동이나 상태의 주인이 되는 말이 주어야."));
+GEN[13].push(EQ("문장의 첫 글자와 문장부호를 바르게 쓴 것은?", "Where do you live?", ["where do you live?", "Where do you live.", "Where Do You Live,"], "문장은 대문자로 시작하고, 묻는 문장은 물음표로 끝내."));
+GEN[13].push(EQ("대문자를 바르게 쓴 문장은?", "My friend Tom and I live in Korea.", ["My friend tom and I live in Korea.", "My friend Tom and i live in Korea.", "my friend Tom and I live in korea."], "문장의 첫 글자, 사람과 나라 이름, 그리고 I는 언제나 대문자로 써."));
+GEN[13].push(EQ("\"The news made him sad.\"를 바르게 해석한 것은?", "그 소식은 그를 슬프게 했다.", ["그는 슬픈 소식을 만들었다.", "그는 소식을 듣고 슬퍼하지 않았다.", "그 소식은 그에게 슬픔을 물었다."], "「make + 목적어 + 형용사」는 '~을 …하게 하다'라는 뜻이야."));
+GEN[14] = []; UNITS[14] = '영어 1과 희망과 도움';
+GEN[14].push(EQ("survive의 뜻으로 알맞은 것은?", "살아남다", ["사라지다", "도착하다", "나누다"], "survive = 살아남다, 생존하다."));
+GEN[14].push(EQ("다음 뜻을 가진 단어는?\n'멸종 위기에 처한'", "endangered", ["excited", "emotional", "dangerous"], "endangered animals = 멸종 위기에 처한 동물들. dangerous는 '위험한'이야."));
+GEN[14].push(EQ("various와 뜻이 가장 비슷한 것은?", "many different", ["only one", "very small", "almost empty"], "various = 다양한 = many different."));
+GEN[14].push(EQ("빈칸에 알맞은 것은?\nThe Olympic opening ______ was wonderful.", "ceremony", ["errand", "net", "goal"], "opening ceremony = 개막식. ceremony는 의식, 식이라는 뜻이야."));
+GEN[14].push(EQ("run an errand의 뜻으로 알맞은 것은?", "심부름을 하다", ["달리기 시합을 하다", "실수를 하다", "가게를 운영하다"], "errand = 심부름. run an errand = 심부름을 하다."));
+GEN[14].push(EQ("take part in과 바꾸어 쓸 수 있는 것은?", "participate in", ["look for", "get out of", "talk about"], "둘 다 '~에 참여하다'라는 뜻이야."));
+GEN[14].push(EQ("빈칸에 알맞은 것은?\nLiving abroad was a great ______ for me.", "experience", ["aquarium", "survive", "quite"], "experience = 경험. '외국에서 산 것은 내게 좋은 경험이었다.'"));
+GEN[14].push(EQ("quite의 뜻으로 알맞은 것은?", "꽤, 상당히", ["조용한", "그만두다", "거의 없는"], "quite(꽤)와 quiet(조용한)는 철자가 비슷하니 조심해!"));
+GEN[14].push(EQ("빈칸에 알맞은 것은?\nI lost my phone. ______, my friend found it.", "Luckily", ["Angrily", "Loudly", "Hardly"], "luckily = 운 좋게도."));
+GEN[14].push(EQ("cheer up의 뜻으로 알맞은 것은?", "기운을 북돋우다", ["위로 올라가다", "포기하다", "깨끗이 치우다"], "\"Cheer up!\"은 \"힘내!\"라는 뜻이야."));
+GEN[14].push(EQ("다음 설명에 알맞은 단어는?\na place where people can see fish and sea animals", "aquarium", ["airport", "stadium", "library"], "물고기와 바다 동물을 볼 수 있는 곳은 수족관이야."));
+GEN[14].push(EQ("빈칸에 알맞은 것은?\nI have a lot of homework ______.", "to do", ["do", "did", "does"], "'해야 할 숙제'. to부정사가 앞의 명사를 꾸며 줘."));
+GEN[14].push(EQ("빈칸에 알맞은 것은?\nDo you have anything ______?", "to drink", ["drink", "drank", "drinks"], "'마실 것'은 anything to drink야."));
+GEN[14].push(EQ("밑줄 친 부분의 뜻으로 알맞은 것은?\nIt is {time to go} home.", "갈 시간", ["가는 방법", "갔던 시간", "가기 위해서"], "time을 to go가 꾸며서 '갈 시간'이 돼."));
+GEN[14].push(EQ("to부정사의 쓰임이 다른 하나는?", "I went out to buy milk.", ["I have a book to read.", "She needs a friend to help her.", "There is nothing to eat."], "'우유를 사기 위해'는 목적(부사 역할)이고, 나머지는 명사를 꾸미는 형용사 역할이야."));
+GEN[14].push(EQ("빈칸에 알맞은 것은?\nShe has no friends ______ with.", "to play", ["play", "plays", "played"], "'함께 놀 친구'는 friends to play with야."));
+GEN[14].push(EQ("단어를 바르게 배열한 것은?\n(something, need, I, to, eat)", "I need something to eat.", ["I need to something eat.", "I something need to eat.", "I need eat to something."], "something 뒤에서 to eat이 꾸며 줘."));
+GEN[14].push(EQ("어법상 바른 문장은? (to부정사)", "We had a chance to meet the singer.", ["We had a chance meet the singer.", "We had a chance to met the singer.", "We had a chance to meeting the singer."], "to 뒤에는 동사원형을 써."));
+GEN[14].push(EQ("빈칸에 알맞은 것은?\nThe movie made me ______.", "sad", ["sadly", "sadness", "to sad"], "「make + 목적어 + 형용사」이므로 형용사 sad를 써."));
+GEN[14].push(EQ("빈칸에 알맞은 것은?\nExercise makes people ______.", "healthy", ["health", "healthily", "to health"], "목적어 people의 상태를 형용사로 나타내."));
+GEN[14].push(EQ("어법상 바른 문장은? (make+목적어+형용사)", "The noise made him angry.", ["The noise made him angrily.", "The noise made angry him.", "The noise made he angry."], "「make + 목적격 + 형용사」의 순서와 형태를 확인해!"));
+GEN[14].push(EQ("\"This song makes me happy.\"의 뜻으로 알맞은 것은?", "이 노래는 나를 행복하게 한다.", ["나는 행복한 노래를 만든다.", "이 노래는 내가 만들었다.", "나는 이 노래를 행복하게 불렀다."], "「make + 목적어 + 형용사」 = ~을 …하게 하다."));
+GEN[14].push(EQ("빈칸에 공통으로 알맞은 것은?\nThe gift ______ her excited.\nThe rain ______ the road wet.", "made", ["gave", "took", "had been"], "'~을 …하게 했다'이므로 made를 써."));
+GEN[14].push(EQ("빈칸에 알맞은 것은?\nThe long trip made ______ tired.", "them", ["they", "their", "theirs"], "make 뒤의 목적어 자리에는 목적격을 써."));
+GEN[14].push(EQ("우리말을 바르게 옮긴 것은?\n'컴퓨터는 우리 삶을 더 쉽게 만든다.'", "Computers make our lives easier.", ["Computers make our lives easily.", "Computers make easier our lives.", "Computers are made our lives easy."], "목적어 our lives 뒤에 형용사 비교급 easier를 써."));
+GEN[14].push(EQ("시험을 앞둔 친구에게 희망을 표현하는 말로 알맞은 것은?", "I hope you do well.", ["I'm sorry I'm late.", "You must not talk.", "How do you spell it?"], "\"I hope you ~.\"는 상대가 잘되기를 바라는 표현이야."));
+GEN[14].push(EQ("빈칸에 알맞은 것은?\nA: I'm nervous about the contest.\nB: ______ You'll do fine.", "Don't worry.", ["You're welcome.", "That's too expensive.", "Come again?"], "걱정하는 사람을 안심시킬 때 \"Don't worry.\"라고 해."));
+GEN[14].push(EQ("\"Don't worry. You'll do all right.\"을 말하는 의도는?", "안심시키기", ["길 묻기", "거절하기", "사과하기"], "'걱정 마. 잘할 거야.'라고 안심시키는 말이야."));
+GEN[14].push(EQ("대화가 자연스럽지 않은 것은?", "A: I have a big test tomorrow.\nB: I hope you are a test.", ["A: I'm worried about my speech.\nB: Don't worry. You'll be great.", "A: I have a race today.\nB: I hope you win.", "A: Do you really think so?\nB: Sure. You can do it."], "'네가 시험이길 바라.'는 말이 되지 않아. \"I hope you do well.\"이 자연스러워."));
+GEN[14].push(EQ("1과 본문에서 인호가 가입한 단체는 무엇을 하는 곳인가?", "해변을 청소하고 돌고래를 돕는다.", ["버려진 개를 치료한다.", "숲에 나무를 심는다.", "노인들에게 도시락을 나른다."], "Dolphin Lovers는 돌고래를 돕는 비정부 기구(NGO)야."));
+GEN[14].push(EQ("1과 본문에서 해변 청소가 돌고래에게 중요한 까닭은?", "플라스틱 쓰레기와 그물 때문에 돌고래가 아프거나 죽어서", ["돌고래가 모래 위에서 잠을 자서", "해변에서 돌고래 공연을 해서", "돌고래가 해변의 풀을 먹어서"], "바다로 간 쓰레기와 고기잡이 그물이 돌고래를 위험하게 해."));
+GEN[14].push(EQ("1과 본문에서 할라와 올레가 훈련을 받은 까닭은?", "야생에서 살아남는 기술을 배우려고", ["수족관 공연을 하려고", "사람을 구조하려고", "수영 대회에 나가려고"], "바다로 돌아가 스스로 살아가려면 기술이 필요했어."));
+GEN[14].push(EQ("1과 본문의 마지막에 바다로 돌아가는 돌고래를 보며 인호가 느낀 감정은?", "슬프면서도 기뻤다.", ["화가 나고 지루했다.", "무섭고 불안했다.", "부끄럽고 미안했다."], "헤어져서 조금 울었지만, 자유로워진 것이 기뻤지."));
+GEN[15] = []; UNITS[15] = '영어 2과 십 대의 대화';
+GEN[15].push(EQ("apologize의 뜻으로 알맞은 것은?", "사과하다", ["설명하다", "칭찬하다", "초대하다"], "apologize to ~ = ~에게 사과하다."));
+GEN[15].push(EQ("다음 뜻을 가진 단어는?\n'오해'", "misunderstanding", ["communication", "expression", "situation"], "mis-(잘못) + understanding(이해) = 오해."));
+GEN[15].push(EQ("sensitive의 뜻으로 알맞은 것은?", "민감한, 예민한", ["합리적인", "조용한", "우스운"], "sensitive(민감한)와 sensible(분별 있는)을 구별해!"));
+GEN[15].push(EQ("빈칸에 알맞은 것은?\nOttawa is the ______ of Canada.", "capital", ["flight", "airport", "dish"], "capital = 수도."));
+GEN[15].push(EQ("talk behind someone's back의 뜻으로 알맞은 것은?", "뒷담화하다", ["뒤에서 큰 소리로 부르다", "등을 두드려 주다", "뒤돌아서 인사하다"], "그 사람이 없는 데서 나쁘게 말한다는 뜻이야."));
+GEN[15].push(EQ("facial expression의 뜻으로 알맞은 것은?", "얼굴 표정", ["얼굴 화장", "겉모습만 보는 태도", "글로 쓴 표현"], "facial = 얼굴의, expression = 표현, 표정."));
+GEN[15].push(EQ("probably의 뜻으로 알맞은 것은?", "아마도", ["절대로", "갑자기", "천천히"], "'아마 그럴 것이다'라고 짐작할 때 써."));
+GEN[15].push(EQ("빈칸에 알맞은 것은?\nDon't text her. Call her ______.", "instead", ["especially", "correctly", "already"], "instead = 대신에. '문자하지 말고 대신 전화해.'"));
+GEN[15].push(EQ("casual clothes의 뜻으로 알맞은 것은?", "평상복", ["교복", "정장", "수영복"], "casual = 평상시의, 격식을 차리지 않는."));
+GEN[15].push(EQ("pick up the phone의 뜻으로 알맞은 것은?", "전화를 들다", ["전화기를 고르다", "전화기를 버리다", "전화기를 고치다"], "2과에서는 '문자 대신 전화를 걸다'라는 뜻으로 쓰였어."));
+GEN[15].push(EQ("expect의 뜻으로 알맞은 것은?", "예상하다, 기대하다", ["제외하다", "수출하다", "설명하다"], "\"I didn't expect to see you.\" = 널 볼 줄 몰랐어."));
+GEN[15].push(EQ("빈칸에 알맞은 것은?\nI don't know where ______.", "she lives", ["does she live", "lives she", "is she live"], "간접의문문은 「의문사 + 주어 + 동사」 순서야."));
+GEN[15].push(EQ("두 문장을 바르게 연결한 것은?\nDo you know? + What is his name?", "Do you know what his name is?", ["Do you know what is his name?", "Do you know his name is what?", "Do you know what his name?"], "「의문사 + 주어 + 동사」이므로 what his name is가 돼."));
+GEN[15].push(EQ("어법상 바른 문장은? (간접의문문)", "Tell me when the train leaves.", ["Tell me when does the train leave.", "Tell me when leaves the train.", "Tell me when is the train leave."], "when 뒤에 주어 the train, 동사 leaves 순서로 써."));
+GEN[15].push(EQ("빈칸에 알맞은 것은?\nI wonder ______ he likes pizza.", "if", ["that is", "what", "who"], "의문사가 없는 물음은 if나 whether(~인지)로 연결해."));
+GEN[15].push(EQ("두 문장을 바르게 연결한 것은?\nI want to know. + When did he arrive?", "I want to know when he arrived.", ["I want to know when did he arrive.", "I want to know when he did arrived.", "I want to know when arrived he."], "did가 사라지고 동사가 과거형 arrived로 바뀌어."));
+GEN[15].push(EQ("빈칸에 알맞은 것은?\nDo you know who ______ this window?", "broke", ["did broke", "he break", "does break"], "의문사 who가 주어이면 「who + 동사」 순서를 그대로 써."));
+GEN[15].push(EQ("빈칸에 알맞은 것은?\nCan you tell me how old ______?", "your sister is", ["is your sister", "your sister does", "does your sister"], "how old를 한 덩어리로 보고 「주어 + 동사」를 이어."));
+GEN[15].push(EQ("어법상 바른 문장은? (think가 있는 간접의문문)", "Where do you think he is?", ["Do you think where he is?", "Where do you think is he?", "Do you think where is he?"], "think가 있는 물음에서는 의문사가 문장의 맨 앞으로 나와."));
+GEN[15].push(EQ("빈칸에 알맞은 것은?\nMom wants me ______ my room.", "to clean", ["clean", "cleaning", "cleaned"], "「want + 목적어 + to부정사」 = ~가 …하기를 원하다."));
+GEN[15].push(EQ("빈칸에 알맞은 것은?\nThe teacher asked us ______ quiet.", "to be", ["being", "are", "been"], "「ask + 목적어 + to부정사」 = ~에게 …해 달라고 하다."));
+GEN[15].push(EQ("\"I want you to come early.\"의 뜻으로 알맞은 것은?", "나는 네가 일찍 오기를 바란다.", ["나는 일찍 가고 싶다.", "너는 내가 일찍 오기를 바란다.", "나는 네가 일찍 온 것을 안다."], "오는 사람은 to come 앞의 목적어 you야."));
+GEN[15].push(EQ("어법상 바르지 않은 문장은? (tell+목적어+to부정사)", "She told me close the door.", ["She told me to close the door.", "She asked me to close the door.", "She wanted me to close the door."], "tell도 뒤에 「목적어 + to부정사」를 써. me to close가 맞아."));
+GEN[15].push(EQ("\"I want you not to be late.\"의 뜻으로 알맞은 것은?", "나는 네가 늦지 않기를 바란다.", ["나는 네가 늦기를 바란다.", "나는 늦고 싶지 않다.", "너는 내가 늦지 않기를 바란다."], "not이 to be 앞에 있으면 '~하지 않기를'이라는 뜻이야."));
+GEN[15].push(EQ("빈칸에 알맞은 것은?\nMy parents allowed me ______ a dog.", "to have", ["have", "having", "had"], "「allow + 목적어 + to부정사」 = ~가 …하도록 허락하다."));
+GEN[15].push(EQ("상대의 말을 잘 듣지 못했을 때 할 말로 알맞은 것은?", "Can you please say that again?", ["How do you like it?", "What a nice day!", "I'll take it."], "'다시 한번 말씀해 주시겠어요?'라고 되묻는 표현이야."));
+GEN[15].push(EQ("철자를 물을 때 쓰는 표현은?", "How do you spell it?", ["How much is it?", "How often do you do it?", "How far is it?"], "spell = 철자를 말하다."));
+GEN[15].push(EQ("빈칸에 알맞은 것은?\nA: My name is Olivia.\nB: How do you spell it?\nA: ______", "It's O-l-i-v-i-a.", ["It's my cousin.", "It's very nice.", "It's two dollars."], "철자를 물었으니 글자를 하나씩 말해 줘야 해."));
+GEN[15].push(EQ("처음 만난 어른에게 되물을 때 가장 공손한 말은?", "Could you say that again, please?", ["What?", "Huh?", "Say it now!"], "Could you ~, please?는 정중하게 부탁하는 표현이야."));
+GEN[15].push(EQ("2과 본문에서 BRT 같은 줄임말을 조심하라고 한 까닭은?", "부모님이나 선생님은 뜻을 모를 수 있어서", ["철자가 너무 길어서", "친구들이 싫어해서", "문자 요금이 비싸서"], "누구와 이야기하는지 생각하고 써야 한다는 뜻이야."));
+GEN[15].push(EQ("2과 본문에서 문자 메시지의 이모지가 대신하는 것은?", "표정과 몸짓", ["이름과 주소", "날짜와 시간", "제목과 요약"], "얼굴을 보고 말할 때의 표정과 몸짓을 이모지가 대신해."));
+GEN[15].push(EQ("2과 본문에서 이모지의 문제점으로 알맞은 것은?", "같은 이모지도 사람마다 다르게 받아들인다.", ["이모지는 돈을 내야만 쓸 수 있다.", "이모지는 십 대만 쓸 수 있다.", "이모지는 글자보다 크다."], "지수도 웃는 얼굴 하나를 보고 동생의 마음을 다르게 짐작했어."));
+GEN[15].push(EQ("2과 본문에서 문자 대신 전화를 하라고 한 경우는?", "민감한 문제를 이야기할 때", ["약속 시간을 알릴 때", "짧은 인사를 할 때", "숙제 범위를 물을 때"], "문자로는 오해가 생기기 쉬우니까 직접 말하는 것이 좋아."));
+GEN[16] = []; UNITS[16] = '영어 3과 발명';
+GEN[16].push(EQ("invent의 뜻으로 알맞은 것은?", "발명하다", ["초대하다", "조사하다", "수집하다"], "invent(발명하다) - invention(발명) - inventor(발명가)."));
+GEN[16].push(EQ("다음 뜻을 가진 단어는?\n'해결책'", "solution", ["situation", "mistake", "century"], "solve(해결하다)의 명사형이 solution이야."));
+GEN[16].push(EQ("explode의 뜻으로 알맞은 것은?", "폭발하다", ["탐험하다", "설명하다", "수출하다"], "explode(폭발하다) - explosion(폭발). explore는 '탐험하다'야."));
+GEN[16].push(EQ("빈칸에 알맞은 것은?\nA bicycle has two ______.", "wheels", ["volcanoes", "crops", "labs"], "wheel = 바퀴."));
+GEN[16].push(EQ("wooden의 뜻으로 알맞은 것은?", "나무로 만든", ["숲이 많은", "부드러운", "오래된"], "wood(나무) + -en = 나무로 된."));
+GEN[16].push(EQ("notice의 뜻으로 알맞은 것은?", "알아차리다", ["무시하다", "약속하다", "연습하다"], "\"Nobody noticed.\" = 아무도 알아차리지 못했다."));
+GEN[16].push(EQ("\"Necessity is the mother of invention.\"의 뜻으로 알맞은 것은?", "필요는 발명의 어머니이다.", ["어머니는 위대한 발명가이다.", "발명에는 돈이 필요하다.", "발명은 가족을 위한 것이다."], "necessity = 필요. 필요하면 만들어 내게 된다는 속담이야."));
+GEN[16].push(EQ("as a result의 뜻으로 알맞은 것은?", "그 결과", ["예를 들어", "그러나", "처음에는"], "앞의 일 때문에 생긴 결과를 말할 때 써."));
+GEN[16].push(EQ("빈칸에 알맞은 것은?\nPlease ______ the wrong answers.", "correct", ["explode", "breathe", "gather"], "correct는 형용사로 '맞는', 동사로 '바로잡다'라는 뜻이야."));
+GEN[16].push(EQ("다음 설명에 알맞은 단어는?\na period of one hundred years", "century", ["minute", "season", "decade"], "century = 100년, 세기. decade는 10년이야."));
+GEN[16].push(EQ("disappointing의 뜻으로 알맞은 것은?", "실망스러운", ["놀라운", "신나는", "약속된"], "disappointing news = 실망스러운 소식."));
+GEN[16].push(EQ("빈칸에 알맞은 것은?\nThis picture ______ by my sister in 2020.", "was painted", ["painted", "is painting", "paints"], "그림이 '그려진' 것이므로 「be동사 + 과거분사」, 과거이므로 was painted."));
+GEN[16].push(EQ("수동태의 기본 형태로 알맞은 것은?", "be동사 + 과거분사", ["have + 과거분사", "be동사 + 동사원형", "will + 과거분사"], "'~되다, ~당하다'는 「be동사 + 과거분사(p.p.)」로 나타내."));
+GEN[16].push(EQ("능동태를 수동태로 바르게 바꾼 것은?\nMany people love the singer.", "The singer is loved by many people.", ["The singer loves many people.", "The singer is loving by many people.", "The singer was love by many people."], "목적어 the singer를 주어로 옮기고 is loved by를 써."));
+GEN[16].push(EQ("빈칸에 알맞은 것은?\nThe window was broken ______ the wind.", "by", ["to", "at", "for"], "누가(무엇이) 했는지는 「by + 행위자」로 나타내."));
+GEN[16].push(EQ("빈칸에 알맞은 것은?\nEnglish ______ in many countries.", "is spoken", ["speaks", "is speaking", "spoke"], "영어는 '말해지는' 것이므로 is spoken이야."));
+GEN[16].push(EQ("어법상 바른 문장은? (수동태의 부정)", "The letter was not written by Tom.", ["The letter did not written by Tom.", "The letter was written not by Tom it.", "The letter not was written by Tom."], "수동태의 부정은 be동사 뒤에 not을 써."));
+GEN[16].push(EQ("수동태 의문문으로 바른 것은?", "Was this house built in 1990?", ["Did this house built in 1990?", "Was built this house in 1990?", "Is this house build in 1990?"], "be동사를 주어 앞으로 보내면 의문문이 돼."));
+GEN[16].push(EQ("빈칸에 알맞은 것은?\nThe road was covered ______ snow.", "with", ["to", "for", "at"], "be covered with = ~로 덮여 있다."));
+GEN[16].push(EQ("수동태로 바꿀 수 없는 문장은?", "The accident happened at night.", ["He wrote the book.", "She cleaned the room.", "They built the bridge."], "happen은 목적어가 없는 동사라서 수동태로 쓸 수 없어."));
+GEN[16].push(EQ("빈칸에 알맞은 것은?\nThe work will ______ tomorrow.", "be finished", ["finished", "is finished", "finishing"], "조동사 will 뒤에는 동사원형 be를 써서 「will be + 과거분사」가 돼."));
+GEN[16].push(EQ("빈칸에 알맞은 것은?\nIt was raining, so we ______ stay home.", "had to", ["have to", "has to", "having to"], "과거에 '~해야 했다'는 had to야."));
+GEN[16].push(EQ("\"You don't have to hurry.\"의 뜻으로 알맞은 것은?", "서두를 필요가 없다.", ["서두르면 안 된다.", "서둘러야 한다.", "서두를 수 없다."], "don't have to = ~할 필요가 없다. '하면 안 된다'는 must not이야."));
+GEN[16].push(EQ("빈칸에 알맞은 것은?\nShe ______ wear glasses to read books.", "has to", ["have to", "having to", "had"], "주어가 she(3인칭 단수)이므로 has to를 써."));
+GEN[16].push(EQ("어법상 바른 문장은? (had to)", "He had to walk to school.", ["He had to walked to school.", "He had walk to school.", "He have to walk to school."], "had to 뒤에는 동사원형을 써."));
+GEN[16].push(EQ("상대가 확신하는지 묻는 표현은?", "Are you sure?", ["Are you hungry?", "Where are you?", "How are you?"], "sure = 확신하는. \"확실해?\"라는 뜻이야."));
+GEN[16].push(EQ("빈칸에 알맞은 것은?\nA: Are you sure he is coming?\nB: ______ He told me this morning.", "Yes, I'm sure.", ["No, thank you.", "I'm sorry to hear that.", "It's on Monday."], "뒤에 확신하는 근거가 나오니까 '응, 확실해.'가 어울려."));
+GEN[16].push(EQ("내일 날씨를 묻는 말로 알맞은 것은?", "What will the weather be like tomorrow?", ["How was the weather yesterday?", "What do you like about tomorrow?", "When will you see the weather?"], "What ~ be like?는 '~은 어때?'라고 묻는 표현이야."));
+GEN[16].push(EQ("빈칸에 알맞은 것은?\nA: What will the weather be like tomorrow?\nB: ______", "It will be sunny.", ["It was sunny.", "I like sunny days.", "Yes, it will."], "내일의 날씨를 물었으니 미래를 나타내는 will be를 써."));
+GEN[16].push(EQ("3과 본문에서 1815년 화산 폭발 뒤 이동이 어려워진 까닭은?", "먹을 것이 없어 말을 많이 잡아먹어서", ["도로가 모두 물에 잠겨서", "자전거가 모두 부서져서", "사람들이 집 밖에 나오지 않아서"], "농사가 실패해 먹을 것이 부족했고, 타고 다니던 말이 줄었어."));
+GEN[16].push(EQ("3과 본문에 나온 최초의 자전거의 특징은?", "나무 바퀴는 있었지만 페달이 없었다.", ["바퀴가 세 개였다.", "엔진으로 움직였다.", "철로 만든 페달이 있었다."], "발로 땅을 밀어서 앞으로 나아갔어."));
+GEN[16].push(EQ("3과 본문에서 베티 그레이엄이 수정액을 떠올린 계기는?", "칠하는 사람이 실수를 덧칠해 고치는 것을 보고", ["커피를 종이에 쏟아서", "은행 손님이 부탁해서", "과학책을 읽다가"], "그림을 덧칠하듯 틀린 글자를 흰 물감으로 덮었지."));
+GEN[16].push(EQ("3과 본문에서 최초의 웹캠은 무엇을 보려고 만들었는가?", "커피 주전자", ["화산", "실험실의 동물", "자전거"], "커피가 남았는지 알아보려고 카메라를 설치했어."));
+GEN[17] = []; UNITS[17] = '영어 4과 똑똑한 소비';
+GEN[17].push(EQ("influence의 뜻으로 알맞은 것은?", "영향을 주다", ["비교하다", "피하다", "계산하다"], "influence your decision = 너의 결정에 영향을 주다."));
+GEN[17].push(EQ("다음 뜻을 가진 단어는?\n'예산'", "budget", ["receipt", "discount", "price"], "budget = 쓸 수 있는 돈의 계획, 예산. receipt는 영수증이야."));
+GEN[17].push(EQ("rely on의 뜻으로 알맞은 것은?", "~에 의지하다", ["~을 거절하다", "~을 올려놓다", "~에 답하다"], "\"You can rely on me.\" = 나를 믿어도 돼."));
+GEN[17].push(EQ("빈칸에 알맞은 것은?\nThis sale is only for a ______ time.", "limited", ["popular", "careful", "historic"], "limited = 제한된. for a limited time = 한정된 기간 동안."));
+GEN[17].push(EQ("similar의 반대말로 알맞은 것은?", "different", ["same", "close", "small"], "similar(비슷한)와 different(다른)는 반대말이야."));
+GEN[17].push(EQ("strategy의 뜻으로 알맞은 것은?", "전략", ["거리", "힘", "통계"], "marketing strategy = 판매 전략."));
+GEN[17].push(EQ("빈칸에 알맞은 것은?\nThe shirt was $20, but I got a 10% ______.", "discount", ["budget", "hunger", "virus"], "discount = 할인."));
+GEN[17].push(EQ("spread의 뜻으로 알맞은 것은?", "퍼지다", ["속도를 내다", "숨기다", "줄어들다"], "The news spread quickly. = 소식이 빨리 퍼졌다."));
+GEN[17].push(EQ("hold on의 뜻으로 알맞은 것은?", "잠깐 기다리다", ["물건을 사다", "불을 켜다", "빨리 달리다"], "\"Hold on!\"은 \"잠깐만!\"이라는 뜻이야."));
+GEN[17].push(EQ("다음 설명에 알맞은 단어는?\na piece of paper that shows what you bought and how much you paid", "receipt", ["recipe", "budget", "poster"], "무엇을 얼마에 샀는지 보여 주는 것은 영수증(receipt)이야. recipe는 요리법이지."));
+GEN[17].push(EQ("product의 뜻으로 알맞은 것은?", "상품, 제품", ["생산자", "시장", "광고"], "a popular product = 인기 있는 상품."));
+GEN[17].push(EQ("빈칸에 알맞은 것은?\nI have a friend ______ speaks French.", "who", ["which", "whose", "what"], "앞의 명사가 사람이고 뒤에 동사가 오니까 주격 관계대명사 who를 써."));
+GEN[17].push(EQ("빈칸에 알맞은 것은?\nThis is a machine ______ can make coffee.", "which", ["who", "whom", "what"], "앞의 명사가 사물이면 which나 that을 써."));
+GEN[17].push(EQ("빈칸에 알맞은 것은?\nI know a girl who ______ very fast.", "runs", ["run", "running", "are running"], "관계대명사 앞의 명사 a girl에 맞추어 단수 동사 runs를 써."));
+GEN[17].push(EQ("두 문장을 바르게 연결한 것은?\nI met a boy. + He has a big dog.", "I met a boy who has a big dog.", ["I met a boy who he has a big dog.", "I met a boy has a big dog who.", "I met a boy which has a big dog."], "He 대신 who를 쓰므로 he를 다시 쓰지 않아."));
+GEN[17].push(EQ("밑줄 친 부분을 바꾸어 쓸 수 있는 것은?\nThe bus {which} goes to the park is late.", "that", ["who", "whose", "it"], "주격 관계대명사 which는 that으로 바꿀 수 있어."));
+GEN[17].push(EQ("\"The man who is singing is my uncle.\"의 뜻으로 알맞은 것은?", "노래하고 있는 남자는 나의 삼촌이다.", ["나의 삼촌은 남자 가수를 좋아한다.", "그 남자는 나의 삼촌에게 노래하고 있다.", "나의 삼촌이 그 남자의 노래를 듣고 있다."], "who is singing이 The man을 뒤에서 꾸며 줘."));
+GEN[17].push(EQ("어법상 바르지 않은 문장은? (주격 관계대명사)", "I like stories who have happy endings.", ["I like stories that have happy endings.", "I like people who are kind.", "I like stories which have happy endings."], "stories는 사물이므로 which나 that을 써야 해."));
+GEN[17].push(EQ("빈칸에 알맞은 것은?\nThere are many shops which ______ shoes.", "sell", ["sells", "selling", "is selling"], "앞의 명사 many shops가 복수이므로 sell을 써."));
+GEN[17].push(EQ("빈칸에 알맞은 것은?\n______ it rains tomorrow, we will stay home.", "If", ["That", "Who", "But"], "if = 만약 ~한다면."));
+GEN[17].push(EQ("빈칸에 알맞은 것은?\nIf you ______ hard, you will pass the test.", "study", ["will study", "studied", "studying"], "조건을 나타내는 if절에서는 미래의 일도 현재형으로 써."));
+GEN[17].push(EQ("어법상 바른 문장은? (if가 있는 문장)", "If she comes, I will be happy.", ["If she will come, I will be happy.", "If she come, I will be happy.", "If she coming, I will be happy."], "if절은 현재형으로 쓰고, 주어가 she이므로 comes를 써."));
+GEN[17].push(EQ("\"If you are tired, take a rest.\"의 뜻으로 알맞은 것은?", "피곤하면 쉬어라.", ["피곤해서 쉬었다.", "피곤하지만 쉬지 마라.", "쉬면 피곤해진다."], "「If ~, 명령문」 = 만약 ~하면 …해라."));
+GEN[17].push(EQ("빈칸에 알맞은 것은?\nWe will miss the bus ______ we don't hurry.", "if", ["who", "which", "what"], "'서두르지 않으면' 버스를 놓칠 거야. if절은 뒤에 올 수도 있어."));
+GEN[17].push(EQ("밑줄 친 that의 쓰임이 다른 하나는?", "I think {that} she is smart.", ["I have a bag {that} is blue.", "He is a man {that} helps others.", "This is a book {that} makes me laugh."], "I think 뒤의 that은 접속사이고, 나머지는 앞의 명사를 꾸미는 관계대명사야."));
+GEN[17].push(EQ("가게에서 찾는 물건을 말할 때 알맞은 것은?", "I'm looking for a gift.", ["I'm looking after a gift.", "I look like a gift.", "I'm looking forward to you."], "look for = ~을 찾다. look after는 '돌보다'야."));
+GEN[17].push(EQ("다른 물건을 보여 달라고 할 때 알맞은 것은?", "Can you show me something else?", ["Can you tell me your name?", "Can I help you?", "Can you say that again?"], "something else = 다른 것."));
+GEN[17].push(EQ("물건을 사기로 결정했을 때 하는 말은?", "I'll take it.", ["I'll miss it.", "I'll fix it.", "I'll be back."], "\"I'll take it.\" = 그걸로 살게요."));
+GEN[17].push(EQ("빈칸에 알맞은 것은?\nA: ______\nB: Yes, I'm looking for a cap.", "May I help you?", ["How much did you pay?", "What time is it?", "Where did you go?"], "점원이 손님에게 \"도와드릴까요?\"라고 말하는 상황이야."));
+GEN[17].push(EQ("4과 본문에서 '제한된 시간에만 살 수 있게 하여 사고 싶게 만드는' 전략은?", "헝거 마케팅", ["바이럴 마케팅", "앵커링 효과", "이모지 마케팅"], "배고픔(hunger)을 느끼듯 그 물건을 원하게 만드는 전략이야."));
+GEN[17].push(EQ("4과 본문에서 온라인에서 정보가 바이러스처럼 퍼지게 하는 전략은?", "바이럴 마케팅", ["헝거 마케팅", "앵커링 효과", "할인 마케팅"], "viral은 virus(바이러스)에서 나온 말이야."));
+GEN[17].push(EQ("4과 본문에서 소미에게 40달러짜리 립스틱이 싸게 느껴진 까닭은?", "50달러짜리를 먼저 보았기 때문에", ["엄마가 돈을 더 주셨기 때문에", "40달러가 예산보다 적었기 때문에", "립스틱이 두 개였기 때문에"], "처음 본 가격이 기준(닻)이 되는 앵커링 효과야."));
+GEN[17].push(EQ("4과 본문에서 유나에게 해 준 조언의 핵심은?", "인기 있는 물건이 나에게 꼭 맞는 것은 아니다.", ["인기 있는 물건은 빨리 사야 한다.", "사회 관계망을 쓰지 말아야 한다.", "비싼 물건일수록 품질이 좋다."], "유행한다고 해서 나에게 필요한 물건은 아니야."));
+GEN[18] = []; UNITS[18] = '영어 5과 거리 예술';
+GEN[18].push(EQ("represent의 뜻으로 알맞은 것은?", "나타내다, 상징하다", ["선물하다", "반복하다", "다시 보내다"], "The dove represents peace. = 비둘기는 평화를 나타낸다."));
+GEN[18].push(EQ("modern의 반대말로 알맞은 것은?", "ancient", ["recent", "new", "lively"], "modern(현대의)의 반대말은 ancient(고대의)야."));
+GEN[18].push(EQ("clue와 뜻이 가장 비슷한 것은?", "hint", ["glue", "blue", "noise"], "clue = 단서 = hint."));
+GEN[18].push(EQ("tiny와 뜻이 가장 비슷한 것은?", "very small", ["very loud", "very old", "very heavy"], "tiny = 아주 작은."));
+GEN[18].push(EQ("빈칸에 알맞은 것은?\nHe is ______ for his street art.", "famous", ["hopeless", "personal", "leafless"], "be famous for ~ = ~로 유명하다."));
+GEN[18].push(EQ("leafless의 뜻으로 알맞은 것은?", "잎이 없는", ["잎이 많은", "잎처럼 가벼운", "잎이 떨어지지 않는"], "-less는 '~이 없는'이라는 뜻을 더해. hopeless는 '희망이 없는'이지."));
+GEN[18].push(EQ("according to의 뜻으로 알맞은 것은?", "~에 따르면", ["~ 덕분에", "~ 대신에", "~ 없이"], "According to the news = 뉴스에 따르면."));
+GEN[18].push(EQ("chew의 뜻으로 알맞은 것은?", "씹다", ["삼키다", "뿌리다", "그리다"], "chewing gum = 씹는 껌."));
+GEN[18].push(EQ("have a hard time의 뜻으로 알맞은 것은?", "힘든 시간을 보내다", ["시간을 잘 지키다", "열심히 일하다", "딱딱해지다"], "hard에는 '힘든'이라는 뜻이 있어."));
+GEN[18].push(EQ("다음 설명에 알맞은 단어는?\na feeling of being happy", "pleasure", ["opinion", "area", "figure"], "pleasure = 기쁨, 즐거움."));
+GEN[18].push(EQ("spray의 뜻으로 알맞은 것은?", "뿌리다", ["기도하다", "놀다", "닦다"], "spray green paint = 초록색 페인트를 뿌리다. pray는 '기도하다'야."));
+GEN[18].push(EQ("빈칸에 알맞은 것은?\nThe book ______ I read yesterday was fun.", "which", ["who", "whose", "what"], "앞의 명사가 사물이고 read의 목적어 역할을 하니까 which나 that을 써."));
+GEN[18].push(EQ("두 문장을 바르게 연결한 것은?\nThis is the cake. + I made it.", "This is the cake that I made.", ["This is the cake that I made it.", "This is the cake I made it.", "This is the cake who I made."], "it 대신 that을 썼으므로 it을 다시 쓰지 않아."));
+GEN[18].push(EQ("밑줄 친 부분을 생략할 수 있는 문장은?", "The movie {that} we saw was great.", ["The boy {that} is running is Jun.", "I know a man {that} speaks Greek.", "Look at the dog {that} has long ears."], "목적격 관계대명사는 생략할 수 있어. 나머지는 뒤에 동사가 오는 주격이야."));
+GEN[18].push(EQ("빈칸에 알맞은 것은?\nThe man ______ I met is an artist.", "whom", ["which", "whose", "what"], "앞의 명사가 사람이고 met의 목적어 역할이므로 who(m)이나 that을 써."));
+GEN[18].push(EQ("\"The picture you drew is beautiful.\"의 뜻으로 알맞은 것은?", "네가 그린 그림은 아름답다.", ["너는 아름다운 그림을 그렸다.", "그림 속의 너는 아름답다.", "그 그림은 너를 아름답게 그렸다."], "picture와 you 사이에 목적격 관계대명사가 생략되었어."));
+GEN[18].push(EQ("어법상 바르지 않은 문장은? (목적격 관계대명사)", "I lost the pen that I bought it.", ["I lost the pen that I bought.", "I lost the pen I bought.", "I lost the pen which I bought."], "that이 목적어 역할을 하니까 it을 빼야 해."));
+GEN[18].push(EQ("밑줄 친 that이 목적격 관계대명사인 것은?", "This is the bag {that} I want.", ["I know {that} he is kind.", "The girl {that} is singing is Ann.", "I hope {that} you win."], "want의 목적어 역할을 하는 that이 목적격이야. 나머지는 접속사이거나 주격이지."));
+GEN[18].push(EQ("빈칸에 알맞은 것은?\nI ______ live in Busan, but now I live in Daegu.", "used to", ["use to", "am used to", "was using"], "used to = (예전에) ~했었다, ~하곤 했다."));
+GEN[18].push(EQ("\"There used to be a tree here.\"의 뜻으로 알맞은 것은?", "예전에는 여기에 나무가 있었다.", ["여기에 나무를 심을 것이다.", "여기 있는 나무를 사용했다.", "여기에는 언제나 나무가 있다."], "used to be = 예전에 ~이 있었다(지금은 없다)."));
+GEN[18].push(EQ("어법상 바른 문장은? (used to)", "She used to play the piano.", ["She used to playing the piano.", "She used to played the piano.", "She used play the piano."], "used to 뒤에는 동사원형을 써."));
+GEN[18].push(EQ("\"He used to be shy.\"가 나타내는 뜻은?", "예전에는 수줍어했지만 지금은 그렇지 않다.", ["지금부터 수줍어할 것이다.", "예전이나 지금이나 수줍어한다.", "수줍어한 적이 없다."], "used to는 지금은 달라진 과거의 상태를 나타내."));
+GEN[18].push(EQ("빈칸에 알맞은 것은?\nWe ______ go fishing every summer when we were young.", "used to", ["will used", "are used", "use"], "어릴 때 되풀이하던 습관이므로 used to를 써."));
+GEN[18].push(EQ("관계대명사 that을 쓸 수 없는 문장은?", "This is the house in ______ she lives.", ["This is the house ______ he built.", "I like the bag ______ you made.", "He is the man ______ I saw."], "전치사(in) 바로 뒤에는 that을 쓸 수 없고 which를 써야 해."));
+GEN[18].push(EQ("단어를 바르게 배열한 것은?\n(the song, I, that, like, is, this)", "This is the song that I like.", ["This is that I like the song.", "The song this is that I like.", "This is the song I that like."], "앞의 명사 the song 뒤에 that I like를 이어."));
+GEN[18].push(EQ("가는 방법(교통수단)을 묻는 말로 알맞은 것은?", "How can I get to the park?", ["How long is the park?", "How old is the park?", "How much is the park?"], "get to = ~에 도착하다. '공원에 어떻게 가나요?'"));
+GEN[18].push(EQ("빈칸에 알맞은 것은?\nA: How can I get to the museum?\nB: ______", "You can get there by bus.", ["It opens at ten.", "It was built in 1990.", "It is very large."], "교통수단은 「by + 탈것」으로 답해."));
+GEN[18].push(EQ("걸리는 시간을 묻는 말로 알맞은 것은?", "How long will it take?", ["How far is it?", "How often do you go?", "What time is it now?"], "take = (시간이) 걸리다."));
+GEN[18].push(EQ("빈칸에 알맞은 것은?\nA: How long will it take?\nB: ______", "It'll take about 20 minutes.", ["It's 20 kilometers away.", "It's 20 dollars.", "I went there 20 days ago."], "걸리는 시간으로 답해야 해."));
+GEN[18].push(EQ("5과 본문에서 쇼디치(Shoreditch)는 예전에 어떤 곳이었나?", "가난한 노동자들이 살던 곳", ["왕이 살던 곳", "큰 시장이 있던 곳", "아무도 살지 않던 숲"], "지금은 런던에서 가장 세련된 지역으로 바뀌었어."));
+GEN[18].push(EQ("5과 본문에서 화가 STIK의 그림에 나타난 특징은?", "선과 점만으로 사람을 그린다.", ["실제 사진을 붙인다.", "동물만 그린다.", "검은색을 쓰지 않는다."], "막대 인간처럼 단순하게 사람의 몸을 나타내."));
+GEN[18].push(EQ("5과 본문에서 뱅크시가 초록 나무를 표현한 방법은?", "잎이 없는 나무 뒤의 벽에 초록 페인트를 뿌렸다.", ["진짜 나뭇잎을 벽에 붙였다.", "나무 전체를 초록 천으로 덮었다.", "새 나무를 옮겨 심었다."], "벽의 초록 페인트가 나뭇잎처럼 보이게 했어."));
+GEN[18].push(EQ("5과 본문에서 벤 윌슨은 어디에 그림을 그리는가?", "사람들이 길에 버린 껌", ["버스 창문", "가로등", "공원의 의자"], "아주 작은 껌 그림에 사람들의 개인적인 사연을 담아."));
+GEN[19] = []; UNITS[19] = '영어 6과 사랑과 헌신';
+GEN[19].push(EQ("independence의 뜻으로 알맞은 것은?", "독립", ["의존", "자신감", "평등"], "independent(독립적인) - independence(독립)."));
+GEN[19].push(EQ("다음 뜻을 가진 단어는?\n'정부'", "government", ["movement", "cemetery", "newspaper"], "government = 정부. movement는 '운동'이야."));
+GEN[19].push(EQ("foreigner의 뜻으로 알맞은 것은?", "외국인", ["산림 관리인", "유명인", "농부"], "foreign(외국의) + -er = 외국인."));
+GEN[19].push(EQ("continue의 뜻으로 알맞은 것은?", "계속하다", ["포함하다", "멈추다", "연결을 끊다"], "continue to write = 계속해서 쓰다."));
+GEN[19].push(EQ("빈칸에 알맞은 것은?\nMany people ______ in the square every New Year's Day.", "gather", ["bury", "hide", "invent"], "gather = 모이다."));
+GEN[19].push(EQ("bury의 뜻으로 알맞은 것은?", "묻다", ["서두르다", "사다", "나르다"], "be buried in ~ = ~에 묻히다."));
+GEN[19].push(EQ("medicine의 뜻으로 알맞은 것은?", "의학, 약", ["음악", "기계", "잡지"], "teach medicine = 의학을 가르치다."));
+GEN[19].push(EQ("다음 설명에 알맞은 단어는?\na piece of writing in a newspaper or magazine", "article", ["novel", "diary", "receipt"], "신문이나 잡지에 실린 글은 article(기사)이야."));
+GEN[19].push(EQ("historic의 뜻으로 알맞은 것은?", "역사적으로 중요한", ["신경질적인", "상상 속의", "최근의"], "a historic event = 역사적인 사건."));
+GEN[19].push(EQ("the rest of의 뜻으로 알맞은 것은?", "~의 나머지", ["~의 처음", "~의 휴가", "~의 절반"], "the rest of his life = 그의 남은 생애."));
+GEN[19].push(EQ("recommend의 뜻으로 알맞은 것은?", "추천하다", ["명령하다", "비난하다", "기억하다"], "Can you recommend a book? = 책을 추천해 줄래?"));
+GEN[19].push(EQ("빈칸에 알맞은 것은?\nI heard someone ______ my name.", "calling", ["to call", "called me", "calls"], "「hear + 목적어 + 동사원형/-ing」 = ~가 …하는 것을 듣다."));
+GEN[19].push(EQ("빈칸에 알맞은 것은?\nWe saw him ______ the street.", "cross", ["to cross", "crosses", "to crossing"], "「see + 목적어 + 동사원형」 = ~가 …하는 것을 보다."));
+GEN[19].push(EQ("어법상 바른 문장은? (지각동사)", "I felt the ground shaking.", ["I felt the ground to shake.", "I felt the ground shakes.", "I felt shaking the ground it."], "feel도 지각동사라서 목적어 뒤에 동사원형이나 -ing를 써."));
+GEN[19].push(EQ("\"She watched the children playing soccer.\"의 뜻으로 알맞은 것은?", "그녀는 아이들이 축구하는 것을 지켜보았다.", ["그녀는 아이들과 함께 축구를 했다.", "아이들은 그녀가 축구하는 것을 보았다.", "그녀는 아이들에게 축구를 가르쳤다."], "playing soccer를 하는 것은 목적어인 the children이야."));
+GEN[19].push(EQ("다음 중 지각동사가 아닌 것은?", "want", ["see", "hear", "feel"], "see, hear, feel은 보고 듣고 느끼는 지각동사야. want 뒤에는 「목적어 + to부정사」가 와."));
+GEN[19].push(EQ("어법상 바르지 않은 문장은? (지각동사)", "I saw her to dance.", ["I saw her dance.", "I saw her dancing.", "I heard her sing."], "지각동사의 목적어 뒤에는 to부정사를 쓰지 않아."));
+GEN[19].push(EQ("빈칸에 알맞은 것은?\nDid you hear the dog ______ last night?", "bark", ["barks", "to bark", "is barking"], "hear 뒤의 목적어 the dog 다음에 동사원형 bark를 써."));
+GEN[19].push(EQ("빈칸에 알맞은 것은?\nIt was ______ cold that we stayed inside.", "so", ["very", "too", "such"], "「so + 형용사 + that ~」 = 너무 …해서 ~하다."));
+GEN[19].push(EQ("빈칸에 알맞은 것은?\nHe was so tired ______ he fell asleep.", "that", ["what", "which", "to"], "so ~ that 구문이야. '너무 피곤해서 잠들었다.'"));
+GEN[19].push(EQ("\"The box was so heavy that I couldn't lift it.\"의 뜻으로 알맞은 것은?", "상자가 너무 무거워서 들 수 없었다.", ["상자가 무거웠지만 들 수 있었다.", "상자를 들었더니 무거워졌다.", "무거운 상자를 들고 싶지 않았다."], "so ~ that ... couldn't = 너무 ~해서 …할 수 없었다."));
+GEN[19].push(EQ("두 문장을 바르게 연결한 것은?\nThe soup was very hot. I couldn't eat it.", "The soup was so hot that I couldn't eat it.", ["The soup was so hot that I could eat it.", "The soup was hot so that very I ate it.", "The soup was that hot so I couldn't eat."], "원인(뜨거움)을 so 뒤에, 결과(먹지 못함)를 that 뒤에 써."));
+GEN[19].push(EQ("빈칸에 알맞은 것은?\nShe practiced so hard that she ______ the race.", "won", ["winning", "to win", "win"], "that 뒤에는 「주어 + 동사」가 오고, 과거의 일이니까 won이야."));
+GEN[19].push(EQ("어법상 바른 문장은? (so ~ that)", "The movie was so sad that I cried.", ["The movie was so sad what I cried.", "The movie was very sad that I cried.", "The movie so was sad that I cried."], "so + 형용사 + that + 주어 + 동사의 순서를 확인해."));
+GEN[19].push(EQ("빈칸에 알맞은 것은?\nAfter a year, he was able ______ Korean.", "to speak", ["speak", "speaking", "spoke"], "be able to + 동사원형 = ~할 수 있다."));
+GEN[19].push(EQ("좋아하는 영화의 종류를 묻는 말은?", "What kinds of movies do you like?", ["When do you watch movies?", "How many movies did you make?", "Where is the movie theater?"], "What kinds of ~? = 어떤 종류의 ~?"));
+GEN[19].push(EQ("빈칸에 알맞은 것은?\nA: Can you recommend a good book?\nB: ______", "Sure. I recommend this one.", ["Yes, I read every day.", "No, it's not my book.", "I bought it yesterday."], "추천을 부탁했으니 추천할 책을 말해 줘야 해."));
+GEN[19].push(EQ("빈칸에 알맞은 것은?\nA: What kinds of music do you like?\nB: ______", "I like hip-hop.", ["I like it very much, thanks.", "Yes, I do.", "I listen at night."], "음악의 종류를 물었으니 hip-hop처럼 종류로 답해."));
+GEN[19].push(EQ("추천을 부탁하는 말로 알맞은 것은?", "Can you recommend a movie for me?", ["Can you turn off the movie?", "Can you wait for the movie?", "Can you pay for the movie?"], "recommend A for B = B에게 A를 추천하다."));
+GEN[19].push(EQ("6과 본문에서 스코필드 박사가 한국에 처음 온 까닭은?", "의학을 가르치려고", ["신문사를 세우려고", "여행을 하려고", "영화를 찍으려고"], "1916년에 의학을 가르치러 왔어."));
+GEN[19].push(EQ("6과 본문에서 스코필드 박사가 3·1 운동을 세계에 알린 방법은?", "사진을 찍고 기사를 써서 외국 신문사에 보냈다.", ["라디오 방송을 했다.", "노래를 만들어 불렀다.", "직접 배를 타고 다니며 말했다."], "현장의 사진과 글이 외국 신문에 실릴 수 있게 했어."));
+GEN[19].push(EQ("6과 본문에서 스코필드 박사가 독립운동을 도운 까닭은?", "모든 나라는 독립할 권리가 있다고 믿어서", ["한국 정부가 돈을 주어서", "캐나다 정부의 명령을 받아서", "한국어를 배우고 싶어서"], "그의 믿음이 행동으로 이어진 거야."));
+GEN[19].push(EQ("6과 본문에서 1958년에 돌아온 뒤 스코필드 박사가 힘쓴 일은?", "가난한 학생들을 도왔다.", ["큰 회사를 운영했다.", "새로운 약을 팔았다.", "정치인이 되었다."], "남은 생애 동안 한국인, 특히 가난한 학생들을 도왔어."));
+GEN[20] = []; UNITS[20] = '영어 7과 세계의 축제';
+GEN[20].push(EQ("celebrate의 뜻으로 알맞은 것은?", "축하하다, 기념하다", ["장식하다", "상징하다", "참여하다"], "celebrate a birthday = 생일을 축하하다."));
+GEN[20].push(EQ("symbolize의 뜻으로 알맞은 것은?", "상징하다", ["동정하다", "요약하다", "단순하게 하다"], "symbol(상징) - symbolize(상징하다)."));
+GEN[20].push(EQ("decorate의 뜻으로 알맞은 것은?", "장식하다", ["결정하다", "배달하다", "녹음하다"], "decorate a tree with lights = 나무를 불빛으로 장식하다."));
+GEN[20].push(EQ("take place의 뜻으로 알맞은 것은?", "열리다, 일어나다", ["자리를 빼앗다", "장소를 옮기다", "앉다"], "The festival takes place in May. = 축제는 5월에 열린다."));
+GEN[20].push(EQ("다음 설명에 알맞은 단어는?\nall the bones of a body", "skeleton", ["costume", "altar", "pole"], "몸의 모든 뼈는 skeleton(해골)이야."));
+GEN[20].push(EQ("giant와 뜻이 가장 비슷한 것은?", "huge", ["tiny", "quiet", "wooden"], "giant = huge = 거대한."));
+GEN[20].push(EQ("빈칸에 알맞은 것은?\nWe watched colorful ______ in the night sky.", "fireworks", ["reindeer", "recipes", "statues"], "fireworks = 불꽃놀이."));
+GEN[20].push(EQ("hardly의 뜻으로 알맞은 것은?", "거의 ~하지 않다", ["열심히", "단단하게", "언제나"], "hard는 '열심히', hardly는 '거의 ~ 않다'야. 헷갈리지 마!"));
+GEN[20].push(EQ("burn의 뜻으로 알맞은 것은?", "태우다", ["태어나다", "돌리다", "갈색으로 칠하다"], "burn - burned. born은 '태어난'이야."));
+GEN[20].push(EQ("\"It doesn't matter.\"의 뜻으로 알맞은 것은?", "중요하지 않다.", ["물질이 아니다.", "맞지 않는다.", "잘못되었다."], "matter는 동사로 '중요하다'라는 뜻이야."));
+GEN[20].push(EQ("costume의 뜻으로 알맞은 것은?", "의상, 복장", ["관습", "손님", "비용"], "wear a fun costume = 재미있는 의상을 입다. custom은 '관습'이야."));
+GEN[20].push(EQ("빈칸에 알맞은 것은?\n______ is important to eat breakfast.", "It", ["That", "This", "What"], "긴 주어(to eat breakfast)를 뒤로 보내고 앞에 가주어 It을 써."));
+GEN[20].push(EQ("\"It is fun to learn English.\"에서 진짜 주어는?", "to learn English", ["It", "fun", "is"], "It은 자리만 채우는 가주어이고, 진짜 주어는 to learn English야."));
+GEN[20].push(EQ("빈칸에 알맞은 것은?\nIt is dangerous ______ in this river.", "to swim", ["swim", "swam", "swims"], "「It is + 형용사 + to부정사」의 형태야."));
+GEN[20].push(EQ("문장을 바르게 바꾸어 쓴 것은?\nTo keep a promise is important.", "It is important to keep a promise.", ["It is important keep a promise.", "That is important to keep a promise.", "It is to keep a promise important."], "To keep a promise를 뒤로 보내고 It을 앞에 써."));
+GEN[20].push(EQ("밑줄 친 It의 쓰임이 다른 하나는?", "{It} is my new bike.", ["{It} is easy to make a kite.", "{It} is good to help others.", "{It} is hard to get up early."], "my new bike를 가리키는 '그것'이고, 나머지는 뜻이 없는 가주어야."));
+GEN[20].push(EQ("\"It is not easy to be kind to everyone.\"의 뜻으로 알맞은 것은?", "모두에게 친절하기는 쉽지 않다.", ["그것은 모두에게 쉽지 않다.", "친절한 사람은 많지 않다.", "모두가 친절해지기 쉽다."], "It은 해석하지 않고 to부정사를 주어로 해석해."));
+GEN[20].push(EQ("어법상 바른 문장은? (가주어 it)", "It is possible to finish it today.", ["It is possible finish it today.", "It possible is to finish it today.", "This is possible finishing it today to."], "「It is + 형용사 + to부정사」를 확인해."));
+GEN[20].push(EQ("빈칸에 알맞은 것은?\nPeople call him ______.", "a hero", ["heroically", "to hero", "of hero"], "「call + 목적어 + 명사」 = ~을 …라고 부르다."));
+GEN[20].push(EQ("빈칸에 알맞은 것은?\nMy friends call ______ Jay.", "me", ["I", "my", "mine"], "call 뒤의 목적어 자리에는 목적격을 써."));
+GEN[20].push(EQ("\"We call the dog Coco.\"의 뜻으로 알맞은 것은?", "우리는 그 개를 코코라고 부른다.", ["우리는 코코의 개를 부른다.", "코코는 우리의 개를 부른다.", "우리는 개에게 코코를 준다."], "the dog = Coco의 관계야."));
+GEN[20].push(EQ("단어를 바르게 배열한 것은?\n(call, they, Green Day, the day)", "They call the day Green Day.", ["They call Green Day the day it.", "They the day call Green Day.", "Call they the day Green Day."], "「주어 + call + 목적어 + 명사」의 순서야."));
+GEN[20].push(EQ("어법상 바른 문장은? (name+목적어+이름)", "They named the baby Leo.", ["They named Leo to the baby it.", "They named the baby is Leo.", "They named to the baby Leo."], "name도 「name + 목적어 + 이름」의 형태로 써."));
+GEN[20].push(EQ("다음 중 문장 구조가 다른 하나는?", "She told me a story.", ["We call him Max.", "They named the cat Milo.", "People call it the Moon Festival."], "'나에게 이야기를'처럼 목적어가 두 개인 문장이고, 나머지는 목적보어가 있는 문장이야."));
+GEN[20].push(EQ("빈칸에 알맞은 것은?\n______ it easy to ride a horse?", "Is", ["Does", "Do", "Are"], "가주어 it이 있는 문장의 의문문은 be동사를 앞으로 보내."));
+GEN[20].push(EQ("둘 중 더 좋아하는 것을 묻는 말은?", "Which do you like more, tea or milk?", ["What do you do on Sundays?", "How do you make tea?", "Who likes tea and milk?"], "Which do you like more, A or B? = A와 B 중 무엇을 더 좋아해?"));
+GEN[20].push(EQ("빈칸에 알맞은 것은?\nA: Which do you like more, summer or winter?\nB: ______", "I like winter more.", ["Yes, I like it.", "It's very cold today.", "Summer comes after spring."], "둘 중 하나를 골라서 답해야 해."));
+GEN[20].push(EQ("이유를 묻는 말로 알맞은 것은?", "Why do you like it more?", ["Where do you like it?", "When did you like it?", "Who likes it more?"], "Why = 왜."));
+GEN[20].push(EQ("빈칸에 알맞은 것은?\nA: Why do you like winter more?\nB: ______", "Because I love skiing.", ["At three o'clock.", "With my brother.", "In my room."], "이유를 물었으니 Because로 답해."));
+GEN[20].push(EQ("7과 본문에서 스페인 파야스 축제의 마지막 날 하는 일은?", "거대한 나무 조각상을 태운다.", ["조각상을 바다에 띄운다.", "순록과 달리기를 한다.", "기둥을 꽃으로 꾸민다."], "옛것을 보내고 새로운 시작을 맞이한다는 뜻이 있어."));
+GEN[20].push(EQ("7과 본문에서 스웨덴 사람들이 하지 축제에서 하는 일은?", "꽃과 잎으로 꾸민 기둥 주위에서 춤춘다.", ["해골 분장을 하고 행진한다.", "눈으로 집을 짓는다.", "나무 조각상을 태운다."], "해가 거의 지지 않아서 밤새 축제를 즐길 수 있어."));
+GEN[20].push(EQ("7과 본문에서 멕시코 사람들이 '죽은 자의 날'을 기념하는 까닭은?", "죽은 이들이 돌아온다고 믿고 기억하려고", ["겨울이 끝난 것을 축하하려고", "농사가 잘되기를 빌려고", "새 대통령을 맞으려고"], "집에 제단을 차리고 죽은 가족과 친구를 맞이해."));
+GEN[20].push(EQ("7과 본문에서 알래스카의 퍼 론디 축제에서 볼 수 있는 행사는?", "순록과 함께 달리기", ["토마토 던지기", "나무 조각상 태우기", "꽃 기둥 꾸미기"], "재미있는 옷을 입고 순록보다 빨리 달리려고 하지."));
+GEN[21] = []; UNITS[21] = '영어 8과 시간 여행';
+GEN[21].push(EQ("instruction의 뜻으로 알맞은 것은?", "지시", ["악기", "건설", "소개"], "follow the instructions = 지시를 따르다."));
+GEN[21].push(EQ("appear의 반대말로 알맞은 것은?", "disappear", ["arrive", "approach", "return"], "appear(나타나다)와 disappear(사라지다)는 반대말이야."));
+GEN[21].push(EQ("terrified와 뜻이 가장 비슷한 것은?", "very scared", ["very bored", "very proud", "very sleepy"], "terrified = 몹시 무서워하는."));
+GEN[21].push(EQ("by accident의 뜻으로 알맞은 것은?", "우연히, 실수로", ["자동차로", "일부러", "규칙적으로"], "on purpose(일부러)의 반대말이야."));
+GEN[21].push(EQ("whisper의 뜻으로 알맞은 것은?", "속삭이다", ["소리치다", "휘파람을 불다", "울다"], "whisper는 작은 소리로 말하는 거야. shout는 '소리치다'지."));
+GEN[21].push(EQ("suddenly의 뜻으로 알맞은 것은?", "갑자기", ["천천히", "마침내", "조심스럽게"], "Suddenly, it started to rain. = 갑자기 비가 오기 시작했다."));
+GEN[21].push(EQ("빈칸에 알맞은 것은?\nI can't ______ under water.", "breathe", ["stare", "whisper", "roar"], "breathe = 숨을 쉬다."));
+GEN[21].push(EQ("confused의 뜻으로 알맞은 것은?", "혼란스러워하는", ["자신 있는", "연결된", "만족한"], "\"I'm confused.\" = 헷갈려."));
+GEN[21].push(EQ("stare at의 뜻으로 알맞은 것은?", "~을 빤히 쳐다보다", ["~에서 출발하다", "~에 별을 그리다", "~을 훔치다"], "stare(응시하다)와 start(시작하다)를 구별해."));
+GEN[21].push(EQ("unthinkable의 뜻으로 알맞은 것은?", "상상도 할 수 없는", ["생각이 깊은", "기억하기 쉬운", "고마워하는"], "un-(~ 아닌) + think + -able(~할 수 있는)이야."));
+GEN[21].push(EQ("다음 설명에 알맞은 단어는?\na large animal that lived on the earth millions of years ago", "dinosaur", ["dolphin", "reindeer", "butterfly"], "수백만 년 전에 살았던 큰 동물은 공룡이야."));
+GEN[21].push(EQ("현재완료의 기본 형태로 알맞은 것은?", "have/has + 과거분사", ["be동사 + 과거분사", "had + 동사원형", "will + 과거분사"], "과거의 일이 현재와 이어질 때 「have/has + 과거분사」를 써."));
+GEN[21].push(EQ("빈칸에 알맞은 것은?\nI have ______ this movie twice.", "seen", ["saw", "see", "seeing"], "see - saw - seen. have 뒤에는 과거분사 seen을 써."));
+GEN[21].push(EQ("빈칸에 알맞은 것은?\nShe has lived here ______ 2020.", "since", ["for", "during", "ago"], "「since + 시작한 때」, 「for + 기간」이야."));
+GEN[21].push(EQ("빈칸에 알맞은 것은?\nWe have known each other ______ ten years.", "for", ["since", "ago", "before"], "ten years는 기간이므로 for를 써."));
+GEN[21].push(EQ("어법상 바르지 않은 문장은? (현재완료)", "I have met him yesterday.", ["I have met him before.", "I met him yesterday.", "I have never met him."], "yesterday처럼 분명한 과거를 나타내는 말은 현재완료와 함께 쓸 수 없어."));
+GEN[21].push(EQ("빈칸에 알맞은 것은?\nHave you ever ______ to Jeju-do?", "been", ["be", "went", "go"], "have been to = ~에 가 본 적이 있다."));
+GEN[21].push(EQ("\"He has gone to Canada.\"의 뜻으로 알맞은 것은?", "그는 캐나다로 가 버렸다(지금 여기 없다).", ["그는 캐나다에 가 본 적이 있다.", "그는 캐나다에 갈 것이다.", "그는 캐나다에서 돌아왔다."], "has gone to는 가고 없다는 결과, has been to는 가 본 경험이야."));
+GEN[21].push(EQ("\"I haven't finished my homework yet.\"의 뜻으로 알맞은 것은?", "나는 아직 숙제를 끝내지 못했다.", ["나는 숙제를 이미 끝냈다.", "나는 숙제를 끝낸 적이 있다.", "나는 숙제를 하지 않을 것이다."], "not ~ yet = 아직 ~하지 않다."));
+GEN[21].push(EQ("밑줄 친 현재완료의 쓰임이 다른 하나는?", "I {have lived} here for five years.", ["I {have eaten} Thai food before.", "{Have} you ever {ridden} a horse?", "She {has} never {seen} snow."], "'5년 동안 살아 왔다'는 계속이고, 나머지는 경험을 나타내."));
+GEN[21].push(EQ("빈칸에 알맞은 것은?\nThe train has ______ left. We're late.", "just", ["yet", "ago", "ever"], "just = 방금, 막. 완료를 나타내는 현재완료와 함께 써."));
+GEN[21].push(EQ("\"너는 여기에 얼마나 오래 살았니?\"를 바르게 옮긴 것은?", "How long have you lived here?", ["How long do you have live here?", "How long you have lived here?", "When have you lived here long?"], "How long 뒤에 have와 주어의 순서를 바꾸어 써."));
+GEN[21].push(EQ("빈칸에 알맞은 것은?\nI want to eat ______.", "something sweet", ["sweet something", "something sweetly", "sweetly something"], "-thing으로 끝나는 말은 형용사가 뒤에서 꾸며 줘."));
+GEN[21].push(EQ("어법상 바른 문장은? (-thing과 형용사)", "Is there anything new?", ["Is there new anything?", "Is there anything newly?", "Is there newly anything?"], "anything도 형용사 new가 뒤에 와."));
+GEN[21].push(EQ("빈칸에 알맞은 것은?\nI don't want you ______ anything dangerous.", "to do", ["do", "doing it", "did"], "「want + 목적어 + to부정사」를 다시 기억해!"));
+GEN[21].push(EQ("빈칸에 알맞은 것은?\nA: Have you ever tried surfing?\nB: ______ It was really fun.", "Yes, I have.", ["Yes, I am.", "No, I haven't.", "Yes, I will."], "뒤에 재미있었다고 했으니 해 본 적이 있다는 답이 와야 해."));
+GEN[21].push(EQ("빈칸에 알맞은 것은?\nA: Would you like something to eat?\nB: No, thanks. ______", "I've already had lunch.", ["I'm very hungry.", "I haven't eaten today.", "I want some bread."], "거절하는 까닭이 되려면 '이미 점심을 먹었다'가 자연스러워."));
+GEN[21].push(EQ("빈칸에 알맞은 것은?\nA: May I speak to Joe?\nB: Sorry, ______", "he has gone out.", ["he is speaking now.", "he has been to Paris twice.", "he will be a singer."], "지금 없다는 뜻이므로 has gone out(나가고 없다)을 써."));
+GEN[21].push(EQ("위험한 일을 하지 말라고 경고하는 말은?", "You must not touch it.", ["You may touch it.", "You don't have to touch it.", "Would you like to touch it?"], "must not = ~하면 안 된다."));
+GEN[21].push(EQ("8과 본문에서 에켈스가 시간 여행으로 보고 싶어 한 것은?", "공룡", ["자신의 할아버지", "피라미드", "미래의 도시"], "6천만 년 전의 정글로 갔어."));
+GEN[21].push(EQ("8과 본문에서 가이드 트래비스가 강조한 규칙은?", "길을 벗어나지 말고 아무것도 만지지 마라.", ["공룡에게 먹이를 주어라.", "사진을 많이 찍어라.", "혼자서 먼저 걸어가라."], "과거의 작은 변화가 미래에 큰일을 일으킬 수 있기 때문이야."));
+GEN[21].push(EQ("8과 본문에서 에켈스가 길을 벗어난 까닭은?", "티라노사우루스를 보고 몹시 겁이 나서", ["꽃을 꺾으려고", "친구를 구하려고", "길을 잃은 척하려고"], "너무 무서워서 달아나다가 자기도 모르게 길을 벗어났어."));
+GEN[21].push(EQ("8과 본문에서 미래가 바뀐 원인은?", "에켈스의 신발에 밟혀 죽은 나비", ["부서진 시간 기계", "새 대통령의 연설", "공룡이 남긴 발자국"], "작은 나비 한 마리가 간판의 철자와 대통령까지 바꾸어 놓았어."));
+// ===== 중2 수학 91개 유형 (수학 선생님 게임과 같은 원본). python3 build_math.py 로 만든다. 직접 고치지 않는다 =====
+const MATH_GEN = (() => {
+const GEN = { 1: [], 2: [], 3: [], 4: [], 5: [], 6: [] };
+
+// ---------------- Ⅰ. 유리수와 순환소수 ----------------
+const finiteDen = d => { while (d % 2 === 0) d /= 2; while (d % 5 === 0) d /= 5; return d === 1; };
+GEN[1].push(() => { // 유한소수 판별
+  const fin = [], inf = [], used = []; let g = 0;
+  const dens = [6, 12, 14, 15, 18, 21, 24, 28, 30, 35, 36, 40, 42, 45, 48, 50, 56, 60, 63, 66, 70, 72, 75, 80, 84, 90, 96, 120, 140, 150];
+  while ((fin.length < 3 || inf.length < 3) && g++ < 800) {
+    const d = pick(dens), n = R(1, d - 1), s = `[${n}|${d}]`;
+    const arr = finiteDen(d / gcd(n, d)) ? fin : inf, v = (n / d).toFixed(6); if (!used.includes(v)) { used.push(v); arr.push(s); } // 값이 같은 분수가 함께 나오지 않게
+  }
+  const ex = '기약분수로 나타냈을 때 분모의 소인수가 2나 5뿐이면 유한소수, 다른 소인수가 있으면 순환소수야. 약분을 먼저 하는 걸 잊지 마!';
+  if (Math.random() < 0.5) return mk('다음 분수 중 유한소수로 나타낼 수 있는 것은?', fin[0], inf.slice(0, 3), ex);
+  return mk('다음 분수 중 유한소수로 나타낼 수 없는 것은?', inf[0], fin.slice(0, 3), ex);
+});
+GEN[1].push(() => { // 순환소수 → 분수
+  const t = R(0, 2);
+  if (t === 0) { const a = R(1, 8); return mkF(`순환소수 0.⟨${a}⟩를 기약분수로 나타내면?`, [a, 9], [[a, 10], [a, 99], [a, 90], [a + 1, 9]], `x = 0.⟨${a}⟩로 놓으면 10x − x = ${a}, 9x = ${a}이므로 x = ${F(a, 9)}`); }
+  if (t === 1) { const a = R(1, 9); let b = R(0, 9); while (b === a) b = R(0, 9); const n = 10 * a + b; return mkF(`순환소수 0.⟨${a}${b}⟩를 기약분수로 나타내면?`, [n, 99], [[n, 100], [n, 90], [n - a, 99], [n, 9], [n - a, 90]], `x = 0.⟨${a}${b}⟩로 놓으면 100x − x = ${n}, 99x = ${n}이므로 x = ${F(n, 99)}`); }
+  const a = R(1, 9); let b = R(1, 8); while (b === a) b = R(1, 8); const n = 10 * a + b;
+  return mkF(`순환소수 0.${a}⟨${b}⟩를 기약분수로 나타내면?`, [n - a, 90], [[n, 90], [n - a, 99], [n, 99], [n - b, 90]], `x = 0.${a}⟨${b}⟩로 놓으면 100x − 10x = ${n} − ${a}, 90x = ${n - a}이므로 x = ${F(n - a, 90)}`);
+});
+GEN[1].push(() => { // 순환소수 표기
+  const i = R(0, 3); const d = R(1, 8); let p = R(0, 8), q = R(0, 8);
+  while (p === d) p = R(0, 8); while (q === p || q === d) q = R(0, 8);
+  const raw = `${i}.${d}${p}${q}${p}${q}${p}${q}…`;
+  return mk(`${raw}를 순환소수 기호를 써서 바르게 나타낸 것은?`, `${i}.${d}⟨${p}${q}⟩`, [`${i}.⟨${d}${p}${q}⟩`, `${i}.${d}${p}⟨${q}⟩`, `${i}.⟨${d}⟩${p}${q}`, `${i}.⟨${d}${p}⟩`], `소수점 아래에서 처음으로 되풀이되는 부분 '${p}${q}'가 순환마디야. 순환마디의 처음과 끝 숫자 위에 점을 찍어!`);
+});
+GEN[1].push(() => { // n번째 자리 숫자
+  let per, intro;
+  if (Math.random() < 0.5) { per = '142857'; intro = `[1|7] = 0.⟨142857⟩일 때,`; }
+  else { const ds = shuffle([1, 2, 3, 4, 5, 6, 7, 8, 9]).slice(0, 3); per = ds.join(''); intro = `순환소수 0.⟨${per}⟩에서`; }
+  const n = R(20, 99); const ans = +per[(n - 1) % per.length];
+  return mkN(`${intro} 소수점 아래 ${n}번째 자리의 숫자는?`, ans, per.split('').map(Number), `순환마디의 숫자가 ${per.length}개이므로 ${n} = ${per.length} × ${Math.floor((n - 1) / per.length)} + ${(n - 1) % per.length + 1}. 순환마디의 ${(n - 1) % per.length + 1}번째 숫자인 ${ans}!`);
+});
+GEN[1].push(() => { // 가장 작은 자연수 x
+  const a = R(0, 3), b = R(a === 0 ? 1 : 0, 2);
+  const m = pick([3, 7, 9, 11, 13, 21, 33]);
+  const parts = []; if (a) parts.push(a > 1 ? `2^${a}` : '2'); parts.push(factorStr(m)); if (b) parts.push(b > 1 ? `5^${b}` : '5');
+  return mkN(`분수 [x|${parts.join(' × ')}]가 유한소수가 되도록 하는 가장 작은 자연수 x는?`, m, [m * 2, m + 2, m * 5, 2 ** a * 5 ** b], `분모의 소인수 중 2와 5가 아닌 것(${factorStr(m)})을 모두 약분해 없애야 해. 그래서 x는 ${m}의 배수, 가장 작은 값은 ${m}!`);
+});
+GEN[1].push(() => { // 분수 → 순환소수
+  const L = [[1, 3, '0.⟨3⟩'], [2, 3, '0.⟨6⟩'], [1, 6, '0.1⟨6⟩'], [5, 6, '0.8⟨3⟩'], [4, 9, '0.⟨4⟩'], [1, 11, '0.⟨09⟩'], [5, 11, '0.⟨45⟩'], [7, 11, '0.⟨63⟩'], [1, 12, '0.08⟨3⟩'], [7, 12, '0.58⟨3⟩'], [1, 15, '0.0⟨6⟩'], [2, 15, '0.1⟨3⟩'], [5, 18, '0.2⟨7⟩'], [1, 37, '0.⟨027⟩'], [3, 22, '0.1⟨36⟩'], [1, 27, '0.⟨037⟩']];
+  const [n, d, s] = pick(L); const ds = shuffle(L.filter(x => x[2] !== s)).map(x => x[2]);
+  return mk(`분수 [${n}|${d}]를 순환소수로 나타내면?`, s, ds, `${n} ÷ ${d}를 직접 계산해 보면 ${s.replace(/[⟨⟩]/g, '')}…처럼 같은 숫자가 반복돼. 그래서 ${s}`);
+});
+GEN[1].push(() => tf(
+  ['순환소수는 모두 유리수이다.', '유한소수는 모두 유리수이다.', '정수가 아닌 유리수는 유한소수 또는 순환소수로 나타낼 수 있다.', '[1|3]은 순환소수로 나타내어진다.', '순환소수는 분수로 나타낼 수 있다.'],
+  ['무한소수는 모두 순환소수이다.', '순환소수 중에는 유리수가 아닌 것도 있다.', '[1|3]은 유한소수로 나타낼 수 있다.', '모든 무한소수는 분수로 나타낼 수 있다.', '분모에 3이 있는 분수는 항상 순환소수이다.'],
+  '순환소수 → 분수로 바꿀 수 있으니 유리수! 하지만 순환하지 않는 무한소수(예: 원주율)는 유리수가 아니야. 분모에 3이 있어도 약분되면 유한소수가 될 수 있어 (예: [3|6] = 0.5).'));
+
+GEN[1].push(() => { // 순환마디 식
+  const a = R(1, 9); let b = R(0, 8); while (b === a) b = R(0, 8);
+  if (Math.random() < 0.5) return mk(`순환소수 x = 0.⟨${a}${b}⟩를 분수로 나타낼 때 가장 편리한 식은?`, '100x − x', ['10x − x', '1000x − x', '100x − 10x', '10x − 100x'], '순환마디가 소수점 바로 아래에서 2자리로 시작하니까 100x와 x를 빼면 소수 부분이 사라져!');
+  return mk(`순환소수 x = 0.${a}⟨${b}⟩를 분수로 나타낼 때 가장 편리한 식은?`, '100x − 10x', ['100x − x', '10x − x', '1000x − 10x', '1000x − x'], '순환하지 않는 숫자가 1개, 순환마디가 1자리 → 100x − 10x로 소수 부분을 없애!');
+});
+GEN[1].push(() => { // 순환소수 덧셈
+  const a = R(1, 6), b = R(1, 7 - a);
+  return mkF(`0.⟨${a}⟩ + 0.⟨${b}⟩를 계산하여 기약분수로 나타내면?`, [a + b, 9], [[a + b, 10], [a + b, 99], [a * b, 9], [a + b + 1, 9]], `0.⟨${a}⟩ = [${a}|9], 0.⟨${b}⟩ = [${b}|9]이므로 합은 [${a + b}|9]${gcd(a + b, 9) > 1 ? ' = ' + F(a + b, 9) : ''}`);
+});
+GEN[1].push(() => { // 대소 비교
+  const a = R(1, 7);
+  return tf([`0.⟨${a}⟩ > 0.${a}`, `0.⟨${a}⟩ = [${a}|9]`, `0.${a}⟨${a + 1}⟩ > 0.${a}${a + 1}`, `0.⟨${a}⟩ < 0.${a + 1}`], [`0.⟨${a}⟩ < 0.${a}`, `0.⟨${a}⟩ = [${a}|10]`, `0.⟨${a}⟩ = 0.${a}`, `0.⟨${a}⟩ > 0.${a + 1}`], `0.⟨${a}⟩ = 0.${a}${a}${a}…이므로 0.${a}보다 조금 크고 0.${a + 1}보다는 작아. 분수로는 [${a}|9]!`);
+});
+GEN[1].push(() => { // 순환마디 길이
+  const [n, d, per] = pick([[1, 7, 6], [1, 11, 2], [1, 13, 6], [2, 37, 3], [1, 27, 3], [5, 33, 2], [1, 3, 1], [4, 99, 2], [1, 41, 5]]);
+  return mkN(`분수 [${n}|${d}]를 순환소수로 나타낼 때, 순환마디를 이루는 숫자의 개수는?`, per, [per + 1, per * 2, d - 1], `직접 나눗셈을 해 보면 ${per}개의 숫자가 반복돼. (나머지가 같아지는 순간부터 반복!)`);
+});
+// ---------------- Ⅱ. 문자와 식 ----------------
+const E = (v, e) => e === 0 ? '1' : e === 1 ? v : `${v}^${e}`;
+GEN[2].push(() => { // 지수법칙
+  const v = pick(['x', 'a']), m = R(2, 6), n = R(2, 5), t = R(0, 4);
+  if (t === 0) return mk(`${E(v, m)} × ${E(v, n)}을 간단히 하면?`, E(v, m + n), [E(v, m * n), '2' + E(v, m + n), E(v, m + n + 1), E(v, Math.abs(m - n) + 1)], `밑이 같은 거듭제곱의 곱셈은 지수끼리 더해! ${m} + ${n} = ${m + n}`);
+  if (t === 1) return mk(`(${E(v, m)})^${n}을 간단히 하면?`, E(v, m * n), [E(v, m + n), n + E(v, m), E(v, m * n + 1), E(v, m * n - 1)], `거듭제곱의 거듭제곱은 지수끼리 곱해! ${m} × ${n} = ${m * n}`);
+  if (t === 2) {
+    const a = m === n ? '1' : m > n ? E(v, m - n) : `[1|${E(v, n - m)}]`;
+    return mk(`${E(v, m)} ÷ ${E(v, n)}을 간단히 하면?`, a, ['0', E(v, m + n), m > n ? `[1|${E(v, m - n)}]` : E(v, Math.abs(m - n) || 2), `[1|${E(v, m + n)}]`, E(v, m * n)], `나눗셈은 지수끼리 빼! 큰 지수 − 작은 지수, 분모 쪽 지수가 더 크면 분모에 남아. 같으면 1!`);
+  }
+  if (t === 3) {
+    const k = pick([2, -2, 3]), p = pick([2, 3]), c = k ** p;
+    return mk(`(${N(k)}${E(v, m)})^${p}을 간단히 하면?`, mono(c, [[v, m * p]]), [mono(k * p, [[v, m * p]]), mono(c, [[v, m + p]]), mono(-c, [[v, m * p]]), mono(k, [[v, m * p]]), mono(c, [[v, m * p + 1]]), mono(k * p, [[v, m + p]])], `계수도 ${p}번 곱해야 해: (${N(k)})^${p} = ${N(c)}, 지수는 ${m} × ${p} = ${m * p}`);
+  }
+  const b = pick([[2, 4, 2], [2, 8, 3], [3, 9, 2], [2, 16, 4], [3, 27, 3], [5, 25, 2]]); const k = R(2, 4);
+  return mkN(`${b[1]}^${k} = ${b[0]}^{□}일 때, □ 안에 알맞은 수는?`, b[2] * k, [b[2] + k, k, b[1] * k / b[0], b[2] * k + 1], `${b[1]} = ${b[0]}^${b[2]}이므로 ${b[1]}^${k} = (${b[0]}^${b[2]})^${k} = ${b[0]}^{${b[2] * k}}`);
+});
+GEN[2].push(() => { // 단항식 곱셈
+  const c1 = nz(-4, 5), c2 = nz(-4, 4), p = R(1, 3), r = R(1, 3), q = R(0, 2), s = R(1, 3);
+  const A = mono(c1, [['x', p], ['y', q]]), B = mono(c2, [['x', r], ['y', s]]);
+  return mk(`(${A}) × (${B})를 계산하면?`, mono(c1 * c2, [['x', p + r], ['y', q + s]]), [mono(-c1 * c2, [['x', p + r], ['y', q + s]]), mono(c1 * c2, [['x', p * r], ['y', q * s]]), mono(c1 + c2, [['x', p + r], ['y', q + s]]), mono(c1 * c2, [['x', p + r + 1], ['y', q + s]]), mono(c1 * c2, [['x', p + r], ['y', q + s + 1]]), mono(2 * c1 * c2, [['x', p + r], ['y', q + s]])], `계수끼리 곱하고(${N(c1)} × ${N(c2)} = ${N(c1 * c2)}), 같은 문자끼리는 지수를 더해!`);
+});
+GEN[2].push(() => { // 단항식 나눗셈
+  const c1 = nz(-3, 4), c2 = nz(-4, 5), p = R(1, 3), r = R(1, 2), q = R(1, 2), s = R(0, 2);
+  const A = mono(c1 * c2, [['x', p + r], ['y', q + s]]), B = mono(c1, [['x', p], ['y', q]]);
+  return mk(`${A} ÷ ${B.startsWith('−') ? '(' + B + ')' : B}를 계산하면?`, mono(c2, [['x', r], ['y', s]]), [mono(-c2, [['x', r], ['y', s]]), mono(c2, [['x', r + 1], ['y', s]]), mono(c1 * c2 * c1, [['x', r], ['y', s]]), mono(c2, [['x', p + r], ['y', s + 1]])], `나눗셈은 역수의 곱셈으로! 계수: ${N(c1 * c2)} ÷ ${N(c1)} = ${N(c2)}, 문자는 지수끼리 빼기.`);
+});
+GEN[2].push(() => { // 다항식 덧셈과 뺄셈
+  const a1 = nz(-5, 6), b1 = nz(-5, 5), a2 = nz(-4, 5), b2 = nz(-5, 5);
+  if (Math.random() < 0.5) {
+    const X = [['x', 1]], Y = [['y', 1]];
+    return mk(`(${poly([[a1, X], [b1, Y]])}) − (${poly([[a2, X], [b2, Y]])})를 계산하면?`, poly([[a1 - a2, X], [b1 - b2, Y]]), [poly([[a1 - a2, X], [b1 + b2, Y]]), poly([[a1 + a2, X], [b1 + b2, Y]]), poly([[a1 + a2, X], [b1 - b2, Y]]), poly([[a1 - a2 + 1, X], [b1 - b2, Y]])], '빼는 식의 괄호를 풀 때 모든 항의 부호를 바꿔야 해! 그다음 동류항끼리 계산.');
+  }
+  const c1 = nz(-6, 6), c2 = nz(-6, 6), X2 = [['x', 2]], X = [['x', 1]];
+  return mk(`(${poly([[a1, X2], [b1, X], [c1, []]])}) + (${poly([[a2, X2], [b2, X], [c2, []]])})를 계산하면?`, poly([[a1 + a2, X2], [b1 + b2, X], [c1 + c2, []]]), [poly([[a1 + a2, X2], [b1 - b2, X], [c1 + c2, []]]), poly([[a1 + a2, [['x', 4]]], [b1 + b2, X], [c1 + c2, []]]), poly([[a1 - a2, X2], [b1 + b2, X], [c1 - c2, []]]), poly([[a1 + a2, X2], [b1 + b2, X], [c1 + c2 + 1, []]])], '동류항(x^2끼리, x끼리, 상수항끼리)만 더할 수 있어. x^2 + x^2 = 2x^2이지 x^4가 아니야!');
+});
+GEN[2].push(() => { // 분배법칙 / 다항식÷단항식
+  const k = nz(-3, 4), a = nz(-4, 4), b = nz(-4, 4);
+  if (Math.random() < 0.5)
+    return mk(`${mono(k, [['x', 1]])}(${poly([[a, [['x', 1]]], [b, [['y', 1]]]])})를 전개하면?`, poly([[k * a, [['x', 2]]], [k * b, [['x', 1], ['y', 1]]]]), [poly([[k * a, [['x', 2]]], [b, [['x', 1], ['y', 1]]]]), poly([[k * a, [['x', 1]]], [k * b, [['x', 1], ['y', 1]]]]), poly([[k * a, [['x', 2]]], [-k * b, [['x', 1], ['y', 1]]]]), poly([[k + a, [['x', 2]]], [k + b, [['x', 1], ['y', 1]]]])], `분배법칙! ${mono(k, [['x', 1]])}를 괄호 안의 각 항에 모두 곱해.`);
+  const d = nz(2, 3);
+  return mk(`(${poly([[a * d, [['x', 2], ['y', 1]]], [b * d, [['x', 1], ['y', 2]]]])}) ÷ ${d}xy를 계산하면?`, poly([[a, [['x', 1]]], [b, [['y', 1]]]]), [poly([[a, [['x', 1]]], [-b, [['y', 1]]]]), poly([[a, [['x', 2]]], [b, [['y', 2]]]]), poly([[a * d, [['x', 1]]], [b * d, [['y', 1]]]]), poly([[a, [['y', 1]]], [b, [['x', 1]]]])], `각 항을 ${d}xy로 나눠: 계수는 ÷${d}, 문자는 지수 빼기.`);
+});
+GEN[2].push(() => { // 식의 값
+  const x = nz(-3, 4), y = nz(-3, 3), a = nz(-4, 5), b = nz(-4, 4), c = R(-5, 5);
+  const v = a * x + b * y + c;
+  return mkN(`x = ${N(x)}, y = ${N(y)}일 때, ${poly([[a, [['x', 1]]], [b, [['y', 1]]], [c, []]])}의 값은?`, v, [a * x - b * y + c, a * y + b * x + c, v + 2 * c || v + 4], `${N(a)} × (${N(x)}) + (${N(b)}) × (${N(y)}) ${c < 0 ? '−' : '+'} ${Math.abs(c)} = ${N(v)}. 음수를 대입할 땐 괄호 필수!`);
+});
+GEN[2].splice(6, 0, () => { // 지수 방정식
+  const b = pick([2, 3, 5]), k = R(2, 5), m = R(1, 3);
+  return mkN(`${b}^{x + ${m}} = ${b ** (k + m)}일 때, 자연수 x의 값은?`, k, [k + m, k - 1, b ** k], `${b ** (k + m)} = ${b}^{${k + m}}이므로 x + ${m} = ${k + m} → x = ${k}`);
+}, () => { // 넓이 → 다른 변
+  const a = R(2, 5), p = R(1, 3), b = R(2, 4), q = R(1, 3);
+  return mk(`넓이가 ${mono(a * b, [['x', p + q], ['y', 2]])}인 직사각형의 가로의 길이가 ${mono(a, [['x', p], ['y', 1]])}일 때, 세로의 길이는?`, mono(b, [['x', q], ['y', 1]]), [mono(a * b - a, [['x', q], ['y', 1]]), mono(b, [['x', p + q], ['y', 1]]), mono(b, [['x', q], ['y', 2]]), mono(a * b * a, [['x', q], ['y', 1]])], `세로 = 넓이 ÷ 가로 = ${mono(a * b, [['x', p + q], ['y', 2]])} ÷ ${mono(a, [['x', p], ['y', 1]])}`);
+}, () => { // 식 대입
+  const a1 = nz(-3, 4), b1 = nz(-3, 3), a2 = nz(-3, 3), b2 = nz(-3, 4), k = pick([2, 3, -2]);
+  const X = [['x', 1]], Y = [['y', 1]];
+  return mk(`A = ${poly([[a1, X], [b1, Y]])}, B = ${poly([[a2, X], [b2, Y]])}일 때, A ${k > 0 ? '−' : '+'} ${Math.abs(k)}B를 x, y에 대한 식으로 나타내면?`, poly([[a1 - k * a2, X], [b1 - k * b2, Y]]), [poly([[a1 + k * a2, X], [b1 + k * b2, Y]]), poly([[a1 - k * a2, X], [b1 + k * b2, Y]]), poly([[a1 - a2, X], [b1 - b2, Y]]), poly([[a1 - k * a2 + 1, X], [b1 - k * b2, Y]])], `B에 괄호를 씌워 대입: A ${k > 0 ? '−' : '+'} ${Math.abs(k)}(${poly([[a2, X], [b2, Y]])})를 전개하고 동류항끼리 정리!`);
+});
+GEN[2].push(() => { // 부등식의 성질
+  const k = R(2, 5), m = R(2, 4);
+  const T = [`a + ${k} < b + ${k}`, `a − ${k} < b − ${k}`, `${m}a < ${m}b`, `[a|${m}] < [b|${m}]`, `−${m}a > −${m}b`, `−a + ${k} > −b + ${k}`];
+  const Fs = [`−${m}a < −${m}b`, `−[a|${m}] < −[b|${m}]`, `a − ${k} > b − ${k}`, `−${m}a + 1 < −${m}b + 1`, `${m}a > ${m}b`];
+  if (Math.random() < 0.5) return mk('a < b일 때, 다음 중 옳지 않은 것은?', pick(Fs), shuffle(T.slice()), '양변에 같은 수를 더하거나 빼도, 양수를 곱하거나 나눠도 부등호 방향은 그대로! 음수를 곱하거나 나누면 방향이 바뀌어.');
+  return mk('a < b일 때, 다음 중 옳은 것은?', pick(T), shuffle(Fs.slice()), '음수를 곱하거나 나눌 때만 부등호의 방향이 바뀐다는 걸 기억해!');
+});
+GEN[2].push(() => { // 일차부등식 풀기
+  const p = nz(-4, 4), k = nz(-5, 6), c = nz(-3, 3), a = p + c || p + c + 1, cc = a - p;
+  const b = R(-8, 8), d = b + p * k;
+  const sg = pick(['>', '≥', '<', '≤']);
+  const flip = { '>': '<', '<': '>', '≥': '≤', '≤': '≥' };
+  const s2 = p > 0 ? sg : flip[sg];
+  const L = poly([[a, [['x', 1]]], [b, []]]), Rr = poly([[cc, [['x', 1]]], [d, []]]);
+  return mk(`일차부등식 ${L} ${sg} ${Rr}의 해는?`, `x ${s2} ${N(k)}`, [`x ${flip[s2]} ${N(k)}`, `x ${s2} ${N(-k)}`, `x ${flip[s2]} ${N(-k)}`], `x항은 좌변, 상수항은 우변으로 이항하면 ${mono(p, [['x', 1]])} ${sg} ${N(p * k)}. ${p < 0 ? '음수로 나누니까 부등호 방향이 바뀌어!' : '양수로 나누면 방향 그대로!'}`);
+});
+GEN[2].push(() => { // 부등식 활용
+  const p = pick([300, 400, 500, 700, 800]), c = pick([1000, 1500, 2000]), k = R(5, 12);
+  const B = c + p * k + Math.floor(R(0, p - 100) / 100) * 100;
+  return mkN(`한 자루에 ${p}원인 볼펜 몇 자루와 ${c}원짜리 필통 1개를 사려고 한다. 전체 금액이 ${B}원 이하가 되게 하려면 볼펜은 최대 몇 자루까지 살 수 있을까?`, k, [k + 1, k - 1, Math.floor(B / p)], `볼펜 x자루: ${p}x + ${c} ≤ ${B} → x ≤ ${F(B - c, p)}. x는 자연수이므로 최대 ${k}자루!`);
+});
+GEN[2].push(() => { // 연립방정식 풀기
+  let x, y, a1, b1, a2, b2;
+  do { x = R(-3, 5); y = R(-3, 5); a1 = nz(-3, 4); b1 = nz(-3, 3); a2 = nz(-3, 3); b2 = nz(-3, 4); } while (a1 * b2 - a2 * b1 === 0 || x === y || x === 0 || y === 0 || x === -y);
+  const e1 = `${poly([[a1, [['x', 1]]], [b1, [['y', 1]]]])} = ${N(a1 * x + b1 * y)}`, e2 = `${poly([[a2, [['x', 1]]], [b2, [['y', 1]]]])} = ${N(a2 * x + b2 * y)}`;
+  const f = (p, q) => `x = ${N(p)}, y = ${N(q)}`;
+  return mk(`연립방정식 ${sys(e1, e2)}의 해는?`, f(x, y), [f(y, x), f(-x, y), f(x, -y), f(x + 1, y - 1)], `가감법이나 대입법으로 한 문자를 없애 풀어 봐. 구한 해를 두 식에 모두 넣어 확인하면 x = ${N(x)}, y = ${N(y)}!`);
+});
+GEN[2].push(() => { // 연립방정식 활용
+  const t = R(0, 2);
+  if (t === 0) { const r = R(3, 12), c = R(3, 12); return mkN(`닭과 토끼가 모두 ${r + c}마리 있고, 다리 수의 합은 ${2 * c + 4 * r}개이다. 토끼는 몇 마리일까?`, r, [c, r + 1, r - 1], `닭 x마리, 토끼 y마리: ${sys(`x + y = ${r + c}`, `2x + 4y = ${2 * c + 4 * r}`)} → y = ${r}`); }
+  if (t === 1) { const a = R(10, 40), b = R(2, a - 2); return mkN(`두 수의 합이 ${a + b}이고 차가 ${a - b}일 때, 두 수 중 큰 수는?`, a, [b, a + 1, a - b], `큰 수 x, 작은 수 y: x + y = ${a + b}, x − y = ${a - b}. 두 식을 더하면 2x = ${2 * a} → x = ${a}`); }
+  const p = R(3, 10), q = R(3, 10);
+  return mkN(`500원짜리 동전과 100원짜리 동전이 모두 ${p + q}개 있고, 금액의 합은 ${500 * p + 100 * q}원이다. 500원짜리 동전은 몇 개일까?`, p, [q, p + 1, p - 1], `500원 x개, 100원 y개: x + y = ${p + q}, 500x + 100y = ${500 * p + 100 * q} → x = ${p}`);
+});
+GEN[2].push(() => { // 해가 주어졌을 때 상수
+  const a = nz(-3, 4), p = nz(-3, 4), q = R(-4, 4);
+  return mkN(`연립방정식 ${sys(`ax + y = ${N(a * p + q)}`, `x − y = ${N(p - q)}`)}의 해가 x = ${N(p)}, y = ${N(q)}일 때, 상수 a의 값은?`, a, [-a, a * p + q, a + 1], `해를 첫째 식에 대입: ${N(p)}a + (${N(q)}) = ${N(a * p + q)} → a = ${N(a)}`);
+});
+GEN[2].push(SQ('다음 중 x에 대한 일차부등식인 것은?', '2x − 1 > x + 3', ['x^2 + 1 > 0', '3x + 1 = 7', '2(x + 1) > 2x', 'x + 5 − x ≥ 2'], '모든 항을 좌변으로 이항해 정리했을 때 (일차식) > 0 꼴이 되는 것! 2(x + 1) > 2x는 정리하면 2 > 0이라 일차부등식이 아니야.'));
+GEN[2].push(SQ('다음 중 미지수가 2개인 일차방정식은?', 'x + 2y = 5', ['x^2 + y = 3', 'xy = 4', '2x + 1 = 0', 'x + 2y + 1'], '미지수가 2개이고 각 미지수의 차수가 1인 등식! xy는 차수가 2, x + 2y + 1은 등식이 아니야.'));
+
+// ---------------- Ⅲ. 함수 ----------------
+GEN[3].push(() => { // 함숫값
+  const a = nz(-4, 5), b = R(-6, 6), k = nz(-4, 5);
+  return mkN(`일차함수 f(x) = ${lin(a, b)}에서 f(${N(k)})의 값은?`, a * k + b, [a * k - b, a + b * k, -(a * k + b)], `x 자리에 ${N(k)}를 넣어: ${N(a)} × (${N(k)}) ${b < 0 ? '−' : '+'} ${Math.abs(b)} = ${N(a * k + b)}`);
+});
+GEN[3].push(() => { // 두 점 → 기울기
+  const m = nz(-3, 3), x1 = R(-4, 3), dx = R(1, 3), y1 = R(-4, 4);
+  const P = `(${N(x1)}, ${N(y1)})`, Q = `(${N(x1 + dx)}, ${N(y1 + m * dx)})`;
+  return mk(`두 점 ${P}, ${Q}를 지나는 일차함수의 그래프의 기울기는?`, N(m), [N(-m), Math.abs(m) === 1 ? N(m * 2) : F(1, m), N(m + 1), N(m * dx), N(-2 * m), N(m + 2)], `기울기 = [(y의 증가량)|(x의 증가량)] = [${N(m * dx)}|${dx}] = ${N(m)}`);
+});
+GEN[3].push(() => { // 절편
+  const a = nz(-3, 3), r = nz(-4, 4), b = -a * r;
+  if (Math.random() < 0.5) return mkN(`일차함수 ${lineEq(a, b)}의 그래프의 x절편은?`, r, [b, -r, -b, a], `y = 0을 대입: 0 = ${lin(a, b)} → x = ${N(r)}. (y절편은 x = 0일 때의 y값 ${N(b)})`);
+  return mkN(`일차함수 ${lineEq(a, b)}의 그래프의 y절편은?`, b, [r, -b, a, -r], `x = 0을 대입하면 y = ${N(b)}. y절편은 상수항!`);
+});
+GEN[3].push(() => { // 평행이동
+  const a = nz(-4, 4), b = nz(-5, 5);
+  const dir = b > 0 ? `${b}만큼` : `${N(b)}만큼`;
+  return mk(`일차함수 ${lineEq(a, 0)}의 그래프를 y축의 방향으로 ${dir} 평행이동한 그래프의 식은?`, lineEq(a, b), [lineEq(a, -b), lineEq(a + b, 0), lineEq(b, a), lineEq(-a, b)], `y = ax의 그래프를 y축 방향으로 b만큼 평행이동하면 y = ax + b. 기울기는 그대로야!`);
+});
+GEN[3].push(() => { // 지나지 않는 사분면
+  const a = nz(-3, 3), b = nz(-5, 5);
+  const no = a > 0 ? (b > 0 ? 4 : 2) : (b > 0 ? 3 : 1);
+  return mk(`일차함수 ${lineEq(a, b)}의 그래프가 지나지 않는 사분면은?`, `제${no}사분면`, [1, 2, 3, 4].filter(x => x !== no).map(x => `제${x}사분면`), `기울기 ${a > 0 ? '양수 → 오른쪽 위로' : '음수 → 오른쪽 아래로'}, y절편 ${b > 0 ? '양수(원점 위)' : '음수(원점 아래)'}. 그래프를 그려 보면 제${no}사분면을 지나지 않아!`);
+});
+GEN[3].push(() => { // 평행
+  const a = nz(-3, 4), b = R(-4, 4); let b2 = nz(-5, 5); while (b2 === b) b2 = nz(-5, 5);
+  return mk(`다음 중 일차함수 ${lineEq(a, b)}의 그래프와 평행한 것은?`, lineEq(a, b2), [lineEq(-a, b), lineEq(a + 1, b), lineEq(b2, a), `y = [1|${Math.abs(a) === 1 ? 2 : Math.abs(a)}]x + ${Math.abs(b2)}`], '기울기가 같고 y절편이 다르면 평행! 기울기와 y절편이 모두 같으면 일치해.');
+});
+GEN[3].push(() => { // 일차방정식 → 기울기/절편
+  const q = nz(-3, 3), s = nz(-3, 3), t = R(-4, 4);
+  const p = -s * q, r = -t * q;
+  const eq = `${poly([[p, [['x', 1]]], [q, [['y', 1]]], [r, []]])} = 0`;
+  if (Math.random() < 0.5) return mkN(`일차방정식 ${eq}의 그래프의 기울기는?`, s, [-s, t, p], `y에 대해 풀면 y = ${lin(s, t)}. 기울기 ${N(s)}`);
+  return mkN(`일차방정식 ${eq}의 그래프의 y절편은?`, t, [-t, s, r], `y에 대해 풀면 y = ${lin(s, t)}. y절편 ${N(t)}`);
+});
+GEN[3].push(() => { // 두 직선의 교점
+  let x = nz(-3, 4), y = nz(-3, 4); while (x === y || x === -y) y = nz(-3, 4); const a1 = nz(-3, 3); let a2 = nz(-3, 3); while (a2 === a1) a2 = nz(-3, 3);
+  const f = (p, q) => `(${N(p)}, ${N(q)})`;
+  return mk(`두 일차함수 ${lineEq(a1, y - a1 * x)}, ${lineEq(a2, y - a2 * x)}의 그래프의 교점의 좌표는?`, f(x, y), [f(y, x), f(-x, y), f(x, -y), f(x + 1, y + 1)], `두 그래프의 교점 = 연립방정식의 해! 두 식을 같게 놓고 풀면 x = ${N(x)}, y = ${N(y)}`);
+});
+GEN[3].push(() => { // 두 점 지나는 직선
+  const r = nz(-4, 4), m = nz(-3, 3), b = -m * r;
+  return mk(`두 점 (${N(r)}, 0), (0, ${N(b)})을 지나는 일차함수의 식은?`, lineEq(m, b), [lineEq(-m, b), lineEq(m, r), lineEq(b, m), lineEq(m, -b), lineEq(-m, -b), lineEq(2 * m, b)], `기울기 = [${N(b)} − 0|0 − (${N(r)})] = ${N(m)}, y절편 ${N(b)} → ${lineEq(m, b)}`);
+});
+GEN[3].push(() => { // 증가량
+  const m = nz(-4, 4), k = R(2, 6);
+  return mkN(`일차함수 ${lineEq(m, R(-3, 3))}에서 x의 값이 ${k}만큼 증가할 때, y의 값의 증가량은?`, m * k, [m + k, -m * k, k], `(y의 증가량) = (기울기) × (x의 증가량) = ${N(m)} × ${k} = ${N(m * k)}`);
+});
+GEN[3].push(SQ('다음 중 y가 x의 함수가 아닌 것은?', '자연수 x의 약수 y', ['한 변의 길이가 x cm인 정사각형의 둘레 y cm', '시속 60 km로 x시간 동안 간 거리 y km', 'x보다 3만큼 큰 수 y', '한 개에 500원인 사탕 x개의 값 y원'], 'x의 값 하나에 y의 값이 오직 하나씩 정해져야 함수! 6의 약수는 1, 2, 3, 6처럼 여러 개라서 함수가 아니야.'));
+GEN[3].push(SQ('다음 중 일차함수인 것은?', 'y = 2x − 1', ['y = 3', 'y = x^2 + 1', 'y = [2|x]', 'y = x(x − 1)'], 'y = ax + b (a ≠ 0) 꼴이면 일차함수! y = 3은 a = 0이라 일차함수가 아니야.'));
+GEN[3].push(SQ('일차방정식 y = 3의 그래프에 대한 설명으로 옳은 것은?', 'x축에 평행한 직선이다.', ['y축에 평행한 직선이다.', '원점을 지난다.', '기울기가 3이다.', '점 (3, 0)을 지난다.'], 'y = 3은 x값과 상관없이 y가 항상 3 → x축에 평행한 직선. x = k 꼴이면 y축에 평행해.'));
+GEN[3].push(SQ('일차함수 y = ax + b에서 a < 0일 때, 그래프에 대한 설명으로 옳은 것은?', 'x의 값이 증가하면 y의 값은 감소한다.', ['오른쪽 위로 향하는 직선이다.', '항상 원점을 지난다.', 'y절편은 항상 음수이다.', 'x축에 평행하다.'], '기울기가 음수면 오른쪽 아래로 향하는 직선 → x가 증가할 때 y는 감소!'));
+
+// ---------------- Ⅳ. 도형의 성질 ----------------
+GEN[4].push(() => { // 이등변삼각형
+  const base = R(15, 80);
+  if (Math.random() < 0.5) { const v = 180 - 2 * base; return mkN(`AB = AC인 이등변삼각형 ABC에서 ∠A = ${v}°일 때, ∠B의 크기는?`, base, [v, 180 - v, 90 - base, base + 10].filter(x => x > 0), `이등변삼각형의 두 밑각은 같아! ∠B = (180° − ${v}°) ÷ 2 = ${base}°`, x => x + '°'); }
+  const v = 180 - 2 * base;
+  return mkN(`AB = AC인 이등변삼각형 ABC에서 ∠B = ${base}°일 때, ∠A의 크기는?`, v, [base, 180 - base, 2 * base, v + 10].filter(x => x > 0 && x < 180), `∠C = ∠B = ${base}°이므로 ∠A = 180° − 2 × ${base}° = ${v}°`, x => x + '°');
+});
+GEN[4].push(() => { // 외심/내심 각의 합
+  const a = R(15, 40), b = R(15, 40), x = 90 - a - b;
+  if (Math.random() < 0.5) return mkN(`점 O가 △ABC의 외심이고 ∠OAB = ${a}°, ∠OBC = ${b}°일 때, ∠OCA의 크기는?`, x, [180 - a - b, a + b, 90 - a, x + 5], `외심과 꼭짓점을 이으면 이등변삼각형 3개가 생겨서 ∠OAB + ∠OBC + ∠OCA = 90°. ∠OCA = 90° − ${a}° − ${b}° = ${x}°`, v => v + '°');
+  return mkN(`점 I가 △ABC의 내심이고 ∠IAB = ${a}°, ∠IBC = ${b}°일 때, ∠ICA의 크기는?`, x, [180 - a - b, a + b, 90 - b, x + 5], `내심은 세 내각의 이등분선의 교점! 반으로 나눈 각의 합: ∠IAB + ∠IBC + ∠ICA = 90°. → ${x}°`, v => v + '°');
+});
+GEN[4].push(() => { // ∠BOC, ∠BIC
+  if (Math.random() < 0.5) { const A = R(30, 85); return mkN(`점 O가 예각삼각형 ABC의 외심이고 ∠A = ${A}°일 때, ∠BOC의 크기는?`, 2 * A, [A, 180 - A, 90 + Math.round(A / 2)], `외심에서 ∠BOC = 2∠A = 2 × ${A}° = ${2 * A}°`, v => v + '°'); }
+  const A = 2 * R(15, 50);
+  return mkN(`점 I가 △ABC의 내심이고 ∠A = ${A}°일 때, ∠BIC의 크기는?`, 90 + A / 2, [2 * A, 180 - A / 2, 90 - A / 2, 180 - A].filter(v => v < 360), `내심에서 ∠BIC = 90° + [1|2]∠A = 90° + ${A / 2}° = ${90 + A / 2}°`, v => v + '°');
+});
+GEN[4].push(() => { // 내접원
+  const T = pick([[3, 4, 5, 1], [6, 8, 10, 2], [5, 12, 13, 2], [9, 12, 15, 3], [8, 15, 17, 3], [12, 16, 20, 4]]);
+  const P = T[0] + T[1] + T[2], S2 = T[0] * T[1] / 2;
+  if (Math.random() < 0.5) return mkN(`세 변의 길이가 ${T[0]}, ${T[1]}, ${T[2]}이고 내접원의 반지름이 ${T[3]}인 삼각형의 넓이는?`, S2, [P * T[3], P, S2 * 2], `△ABC의 넓이 = [1|2] × r × (세 변의 길이의 합) = [1|2] × ${T[3]} × ${P} = ${S2}`);
+  return mkN(`넓이가 ${S2}이고 세 변의 길이의 합이 ${P}인 삼각형의 내접원의 반지름의 길이는?`, T[3], [T[3] * 2, T[3] + 1, Math.round(S2 / P)], `넓이 = [1|2] × r × (둘레) → ${S2} = [1|2] × r × ${P} → r = ${T[3]}`);
+});
+GEN[4].push(() => { // 직각삼각형의 외심
+  const k = R(3, 12);
+  return mkN(`∠A = 90°인 직각삼각형 ABC에서 빗변 BC의 길이가 ${2 * k}일 때, 외심 O에 대하여 OA의 길이는?`, k, [2 * k, k + 1, k * k], `직각삼각형의 외심은 빗변의 중점! OA = OB = OC = ${2 * k} ÷ 2 = ${k}`);
+});
+GEN[4].push(() => { // 평행사변형 각
+  const a = R(50, 130);
+  if (Math.random() < 0.5) return mkN(`평행사변형 ABCD에서 ∠A = ${a}°일 때, ∠B의 크기는?`, 180 - a, [a, 90 - a / 2 | 0, 360 - a].filter(v => v > 0), `평행사변형의 이웃하는 두 각의 크기의 합은 180°! ∠B = 180° − ${a}° = ${180 - a}°`, v => v + '°');
+  return mkN(`평행사변형 ABCD에서 ∠A = ${a}°일 때, ∠C의 크기는?`, a, [180 - a, 2 * a > 360 ? a + 10 : 360 - 2 * a, a / 2 | 0].filter(v => v > 0), `평행사변형의 두 쌍의 대각의 크기는 각각 같아. ∠C = ∠A = ${a}°`, v => v + '°');
+});
+GEN[4].push(() => { // 평행사변형 대변
+  const x = R(2, 9), p = R(2, 4), q = R(1, p - 1), c = R(1, Math.min(6, p * x - 1));
+  return mkN(`평행사변형 ABCD에서 AB = ${lin(p, -c)}, CD = ${lin(q, (p - q) * x - c)}일 때, x의 값은?`, x, [x + 1, x - 1, x * 2], `평행사변형의 두 쌍의 대변의 길이는 각각 같아: ${lin(p, -c)} = ${lin(q, (p - q) * x - c)} → x = ${x}`);
+});
+GEN[4].push(() => { // 대각선
+  const k = R(3, 12), m = R(3, 12);
+  return mkN(`평행사변형 ABCD에서 두 대각선의 교점을 O라 하자. AC = ${2 * k}, BD = ${2 * m}일 때, AO의 길이는?`, k, [2 * k, m, k + m], `평행사변형의 두 대각선은 서로 다른 것을 이등분해! AO = ${2 * k} ÷ 2 = ${k}`);
+});
+GEN[4].push(SQ('빗변의 길이와 한 예각의 크기가 각각 같은 두 직각삼각형의 합동 조건은?', 'RHA 합동', ['RHS 합동', 'SAS 합동', 'SSS 합동', 'ASA 합동'], 'R(직각), H(빗변), A(각) → RHA 합동! 빗변과 다른 한 변의 길이가 같으면 RHS 합동.'));
+GEN[4].push(SQ('빗변의 길이와 다른 한 변의 길이가 각각 같은 두 직각삼각형의 합동 조건은?', 'RHS 합동', ['RHA 합동', 'SAS 합동', 'SSS 합동', 'ASA 합동'], 'R(직각), H(빗변), S(변) → RHS 합동!'));
+GEN[4].push(SQ('삼각형의 외심에 대한 설명으로 옳은 것은?', '외심에서 세 꼭짓점에 이르는 거리는 같다.', ['외심에서 세 변에 이르는 거리는 같다.', '외심은 세 내각의 이등분선의 교점이다.', '외심은 항상 삼각형의 내부에 있다.', '외심은 세 중선의 교점이다.'], '외심 = 세 변의 수직이등분선의 교점 → 세 꼭짓점까지 거리가 같아(외접원의 중심). 세 변까지 거리가 같은 건 내심!'));
+GEN[4].push(SQ('삼각형의 내심에 대한 설명으로 옳은 것은?', '내심에서 세 변에 이르는 거리는 같다.', ['내심에서 세 꼭짓점에 이르는 거리는 같다.', '내심은 세 변의 수직이등분선의 교점이다.', '둔각삼각형의 내심은 삼각형의 외부에 있다.', '직각삼각형의 내심은 빗변의 중점이다.'], '내심 = 세 내각의 이등분선의 교점 → 세 변까지 거리가 같아(내접원의 중심). 내심은 항상 삼각형 내부!'));
+GEN[4].push(SQ('둔각삼각형의 외심의 위치는?', '삼각형의 외부', ['삼각형의 내부', '빗변의 중점', '가장 긴 변 위', '한 꼭짓점'], '예각삼각형 → 내부, 직각삼각형 → 빗변의 중점, 둔각삼각형 → 외부!'));
+GEN[4].push(SQ('두 대각선의 길이가 같은 평행사변형은 어떤 사각형일까?', '직사각형', ['마름모', '사다리꼴', '평행사변형 그대로', '등변사다리꼴'], '평행사변형 + 대각선 길이 같음 = 직사각형! 평행사변형 + 대각선 수직 = 마름모.'));
+GEN[4].push(SQ('두 대각선이 서로 다른 것을 수직이등분하는 평행사변형은?', '마름모', ['직사각형', '사다리꼴', '등변사다리꼴', '연'], '평행사변형의 대각선이 수직으로 만나면 마름모! 길이까지 같으면 정사각형.'));
+GEN[4].push(SQ('두 대각선의 길이가 같고, 서로 다른 것을 수직이등분하는 사각형은?', '정사각형', ['직사각형', '마름모', '등변사다리꼴', '평행사변형'], '길이 같음(직사각형의 성질) + 수직이등분(마름모의 성질) = 정사각형!'));
+GEN[4].push(SQ('다음 중 사각형 ABCD가 평행사변형이 되는 조건이 아닌 것은?', '한 쌍의 대변이 평행하고, 다른 한 쌍의 대변의 길이가 같다.', ['두 쌍의 대변이 각각 평행하다.', '두 쌍의 대변의 길이가 각각 같다.', '두 쌍의 대각의 크기가 각각 같다.', '두 대각선이 서로 다른 것을 이등분한다.', '한 쌍의 대변이 평행하고, 그 길이가 같다.'], '"한 쌍"이 평행하고 길이가 같아야 해. 서로 다른 쌍이면 등변사다리꼴 같은 반례가 생겨!'));
+
+// ---------------- Ⅴ. 닮음과 피타고라스 정리 ----------------
+const TRI = [[3, 4, 5], [5, 12, 13], [8, 15, 17], [7, 24, 25], [6, 8, 10], [9, 12, 15], [12, 16, 20], [15, 20, 25]];
+GEN[5].push(() => { // 대응변
+  const p = R(1, 4), q = R(p + 1, 6), t = R(1, 3), s = R(2, 5);
+  return mkN(`△ABC ∽ △DEF이고 AB = ${p * t}, DE = ${q * t}, BC = ${p * s}일 때, EF의 길이는?`, q * s, [p * s + (q - p) * t, q * t, p * s * 2 === q * s ? q * s + 1 : p * s * 2], `닮음비 = AB : DE = ${p * t} : ${q * t} = ${p} : ${q}. 따라서 ${p * s} : EF = ${p} : ${q} → EF = ${q * s}`);
+});
+GEN[5].push(() => { // 넓이비/부피비
+  const m = R(1, 3), n = R(m + 1, 5), t = R(0, 2);
+  if (t === 0) { const k = R(2, 5); return mkN(`닮은 두 평면도형의 닮음비가 ${m} : ${n}이다. 작은 도형의 넓이가 ${m * m * k}일 때, 큰 도형의 넓이는?`, n * n * k, [n * m * k, n * k, n * n * n * k], `넓이의 비는 닮음비의 제곱! ${m * m} : ${n * n} = ${m * m * k} : □ → ${n * n * k}`); }
+  if (t === 1) { const k = R(1, 3); return mkN(`닮은 두 입체도형의 닮음비가 ${m} : ${n}이다. 작은 입체도형의 부피가 ${m ** 3 * k}일 때, 큰 입체도형의 부피는?`, n ** 3 * k, [n * n * k, n * k * m * m, n ** 3 * k + m], `부피의 비는 닮음비의 세제곱! ${m ** 3} : ${n ** 3} = ${m ** 3 * k} : □ → ${n ** 3 * k}`); }
+  return mk(`닮은 두 입체도형의 닮음비가 ${m} : ${n}일 때, 겉넓이의 비는?`, `${m * m} : ${n * n}`, [`${m} : ${n}`, `${m ** 3} : ${n ** 3}`, `${2 * m} : ${2 * n}`], '닮음비가 m : n이면 넓이(겉넓이)의 비는 m^2 : n^2, 부피의 비는 m^3 : n^3!');
+});
+GEN[5].push(() => { // 피타고라스
+  const [a, b, c] = pick(TRI);
+  if (Math.random() < 0.5) return mkN(`직각삼각형에서 직각을 낀 두 변의 길이가 ${a}, ${b}일 때, 빗변의 길이는?`, c, [a + b, c + 1, b + 1], `피타고라스 정리: ${a}^2 + ${b}^2 = ${a * a} + ${b * b} = ${c * c} = ${c}^2 → 빗변 ${c}`);
+  return mkN(`직각삼각형의 빗변의 길이가 ${c}이고 다른 한 변의 길이가 ${a}일 때, 나머지 한 변의 길이는?`, b, [c - a, b + 1, c + a], `${c}^2 − ${a}^2 = ${c * c} − ${a * a} = ${b * b} = ${b}^2 → ${b}`);
+});
+GEN[5].push(() => { // 직사각형 대각선
+  const [a, b, c] = pick(TRI);
+  return mkN(`가로의 길이가 ${a}, 세로의 길이가 ${b}인 직사각형의 대각선의 길이는?`, c, [a + b, c + 2, Math.round((a + b) / 2)], `대각선은 직각삼각형의 빗변! ${a}^2 + ${b}^2 = ${c}^2 → ${c}`);
+});
+GEN[5].push(() => { // 직각삼각형 판별
+  const [a, b, c] = pick(TRI); const k = pick([[4, 5, 6], [5, 6, 8], [6, 7, 9], [3, 5, 7], [4, 6, 8], [2, 3, 4], [6, 9, 12]]);
+  const ds = shuffle([[4, 5, 6], [5, 6, 8], [6, 7, 9], [3, 5, 7], [2, 3, 4], [6, 9, 12], [4, 7, 9]]).map(t => t.join(', '));
+  return mk('세 변의 길이가 다음과 같은 삼각형 중 직각삼각형인 것은?', `${a}, ${b}, ${c}`, ds, `가장 긴 변의 제곱 = 나머지 두 변의 제곱의 합이면 직각삼각형! ${a}^2 + ${b}^2 = ${c}^2`);
+});
+GEN[5].push(() => { // 직각삼각형의 닮음
+  const P = pick([[1, 4, 2], [4, 9, 6], [2, 8, 4], [3, 12, 6], [4, 16, 8], [5, 20, 10], [9, 25, 15], [8, 18, 12]]);
+  if (Math.random() < 0.5) return mkN(`∠A = 90°인 직각삼각형 ABC에서 AH ⊥ BC이다. BH = ${P[0]}, BC = ${P[1]}일 때, AB의 길이는?`, P[2], [P[1] - P[0], P[2] + 1, Math.round((P[0] + P[1]) / 2)], `△ABC ∽ △HBA (AA 닮음)이므로 AB^2 = BH × BC = ${P[0]} × ${P[1]} = ${P[2] ** 2} → AB = ${P[2]}`);
+  const Q = pick([[4, 9, 6], [2, 8, 4], [1, 9, 3], [3, 12, 6], [4, 16, 8], [9, 16, 12]]);
+  return mkN(`∠A = 90°인 직각삼각형 ABC에서 AH ⊥ BC이다. BH = ${Q[0]}, CH = ${Q[1]}일 때, AH의 길이는?`, Q[2], [Q[1] - Q[0], Q[2] + 1, Math.round((Q[0] + Q[1]) / 2)], `△HBA ∽ △HAC이므로 AH^2 = BH × CH = ${Q[0]} × ${Q[1]} = ${Q[2] ** 2} → AH = ${Q[2]}`);
+});
+GEN[5].push(() => { // 중점연결
+  const k = R(3, 15);
+  if (Math.random() < 0.5) return mkN(`△ABC에서 두 변 AB, AC의 중점을 각각 M, N이라 하자. BC = ${2 * k}일 때, MN의 길이는?`, k, [2 * k, k + 1, 4 * k], `삼각형의 두 변의 중점을 연결한 선분은 나머지 변과 평행하고, 길이는 그 절반! MN = ${k}`);
+  return mkN(`△ABC에서 두 변 AB, AC의 중점을 각각 M, N이라 하자. MN = ${k}일 때, BC의 길이는?`, 2 * k, [k, k + 2, 4 * k], `MN = [1|2]BC이므로 BC = 2 × ${k} = ${2 * k}`);
+});
+GEN[5].push(() => { // 평행선과 선분의 비
+  const m = R(1, 4), n = R(1, 4), t = R(1, 4), BC = (m + n) * t;
+  return mkN(`△ABC에서 DE ∥ BC이고 점 D는 AB 위, 점 E는 AC 위에 있다. AD : DB = ${m} : ${n}, BC = ${BC}일 때, DE의 길이는?`, m * t, [n * t, BC - m * t === m * t ? m * t + 1 : BC - m * t, m * t + 1, BC], `△ADE ∽ △ABC이고 닮음비는 AD : AB = ${m} : ${m + n}. DE = ${BC} × [${m}|${m + n}] = ${m * t}`);
+});
+GEN[5].push(() => { // 무게중심
+  const k = R(2, 10);
+  const t = R(0, 2);
+  if (t === 0) return mkN(`점 G가 △ABC의 무게중심이고 AD가 중선일 때, AD = ${3 * k}이면 AG의 길이는?`, 2 * k, [k, 3 * k / 2 | 0, 3 * k], `무게중심은 중선을 꼭짓점으로부터 2 : 1로 나눠! AG = ${3 * k} × [2|3] = ${2 * k}`);
+  if (t === 1) return mkN(`점 G가 △ABC의 무게중심이고 AD가 중선일 때, GD = ${k}이면 AD의 길이는?`, 3 * k, [2 * k, k * 4, k + 2], `AG : GD = 2 : 1이므로 AD = 3 × GD = ${3 * k}`);
+  const S6 = 6 * k;
+  return mkN(`넓이가 ${S6}인 △ABC의 무게중심을 G라 할 때, △GAB의 넓이는?`, 2 * k, [k, 3 * k, S6 / 2], `무게중심과 세 꼭짓점을 이으면 넓이가 같은 삼각형 3개! △GAB = ${S6} × [1|3] = ${2 * k}`);
+});
+GEN[5].push(SQ('다음 중 항상 닮은 도형인 것은?', '두 정삼각형', ['두 직사각형', '두 마름모', '두 이등변삼각형', '두 직각삼각형', '두 평행사변형'], '모양이 하나로 정해지는 도형(정다각형, 원, 구 등)은 크기만 다를 뿐 항상 닮음이야!'));
+GEN[5].push(SQ('세 쌍의 대응변의 길이의 비가 같은 두 삼각형의 닮음 조건은?', 'SSS 닮음', ['SAS 닮음', 'AA 닮음', 'RHS 닮음', 'ASA 닮음'], 'S(변) 세 쌍 → SSS 닮음. 두 쌍의 변 비 + 끼인각 → SAS 닮음, 두 쌍의 각 → AA 닮음.'));
+GEN[5].push(SQ('두 쌍의 대응각의 크기가 각각 같은 두 삼각형의 닮음 조건은?', 'AA 닮음', ['SAS 닮음', 'SSS 닮음', 'RHA 닮음', 'ASA 닮음'], '두 각이 같으면 나머지 한 각도 자동으로 같아 → AA 닮음!'));
+GEN[5].push(SQ('삼각형의 무게중심은 중선의 길이를 꼭짓점으로부터 어떤 비로 나눌까?', '2 : 1', ['1 : 1', '1 : 2', '3 : 1', '3 : 2'], '꼭짓점 쪽이 2, 변 쪽이 1! AG : GD = 2 : 1'));
+
+// ---- Ⅴ-2 추가 (피타고라스 정리 활용)
+GEN[5].push(() => { // 세 정사각형
+  const [a, b, c] = pick(TRI);
+  if (Math.random() < 0.5) return mkN(`직각삼각형의 세 변을 각각 한 변으로 하는 정사각형을 그렸다. 두 작은 정사각형의 넓이가 ${a * a}, ${b * b}일 때, 가장 큰 정사각형의 넓이는?`, c * c, [a * a * b * b > 999 ? c * c + a : a * b, c * c - a, (a + b) * (a + b)], `피타고라스 정리: 빗변 위 정사각형 넓이 = 나머지 두 정사각형 넓이의 합 → ${a * a} + ${b * b} = ${c * c}`);
+  return mkN(`직각삼각형의 세 변을 각각 한 변으로 하는 정사각형을 그렸다. 가장 큰 정사각형의 넓이가 ${c * c}, 가장 작은 정사각형의 넓이가 ${a * a}일 때, 나머지 정사각형의 넓이는?`, b * b, [c * c + a * a, c - a, b * b + a], `${c * c} − ${a * a} = ${b * b}`);
+});
+GEN[5].push(() => { // 사다리
+  const [a, b, c] = pick([[3, 4, 5], [6, 8, 10], [5, 12, 13], [9, 12, 15], [8, 15, 17], [7, 24, 25]]);
+  return mkN(`길이가 ${c} m인 사다리를 벽에 기대어 세웠다. 사다리 아래 끝이 벽에서 ${a} m 떨어져 있을 때, 사다리 위 끝의 높이는 몇 m일까?`, b, [c - a, c + a, b + 1], `벽·바닥·사다리가 직각삼각형! 높이^2 = ${c}^2 − ${a}^2 = ${b * b} → ${b} m`);
+});
+GEN[5].push(() => { // 이등변삼각형 높이
+  const [a, b, c] = pick([[3, 4, 5], [6, 8, 10], [5, 12, 13], [9, 12, 15], [8, 15, 17]]);
+  return mkN(`AB = AC = ${c}이고 BC = ${2 * a}인 이등변삼각형 ABC의 높이 AH의 길이는?`, b, [a, c - a, b + 2], `이등변삼각형의 꼭짓점에서 내린 수선은 밑변을 이등분해서 BH = ${a}. AH^2 = ${c}^2 − ${a}^2 = ${b * b} → ${b}`);
+});
+GEN[5].push(() => { // 직각삼각형 넓이
+  const [a, b, c] = pick(TRI);
+  return mkN(`빗변의 길이가 ${c}이고 다른 한 변의 길이가 ${a}인 직각삼각형의 넓이는?`, a * b / 2, [a * c / 2, a * b, b * c / 2], `나머지 한 변: ${c}^2 − ${a}^2 = ${b}^2 → ${b}. 넓이 = [1|2] × ${a} × ${b} = ${a * b / 2}`);
+});
+GEN[5].push(() => { // 마름모
+  const [a, b, c] = pick([[3, 4, 5], [6, 8, 10], [5, 12, 13], [9, 12, 15], [8, 15, 17]]);
+  return mkN(`두 대각선의 길이가 ${2 * a}, ${2 * b}인 마름모의 한 변의 길이는?`, c, [a + b, 2 * c, c + 1], `마름모의 대각선은 서로 수직이등분! 반쪽 ${a}, ${b}로 직각삼각형 → 한 변 = ${c}`);
+});
+
+// ---------------- Ⅵ. 확률 ----------------
+const sumWays = s => { let c = 0; for (let a = 1; a <= 6; a++) for (let b = 1; b <= 6; b++) if (a + b === s) c++; return c; };
+GEN[6].push(() => { // 주사위 두 개 합
+  const s = R(3, 11), w = sumWays(s);
+  if (Math.random() < 0.5) return mkN(`서로 다른 두 개의 주사위를 동시에 던질 때, 나오는 두 눈의 수의 합이 ${s}인 경우의 수는?`, w, [w + 1, w - 1 || 7, 36 / 6, s].filter(v => v > 0), `순서쌍으로 세어 봐! 합이 ${s}: ${Array.from({ length: 6 }, (_, i) => i + 1).filter(a => s - a >= 1 && s - a <= 6).map(a => `(${a}, ${s - a})`).join(', ')} → ${w}가지`);
+  return mkF(`서로 다른 두 개의 주사위를 동시에 던질 때, 나오는 두 눈의 수의 합이 ${s}일 확률은?`, [w, 36], [[w, 6], [w, 12], [w + 1, 36], [s, 36], [w, 11]], `전체 경우의 수 6 × 6 = 36, 합이 ${s}인 경우 ${w}가지 → [${w}|36] = ${F(w, 36)}`);
+});
+GEN[6].push(() => { // 동전, 동전+주사위
+  const n = R(2, 4);
+  if (Math.random() < 0.5) return mkN(`서로 다른 동전 ${n}개를 동시에 던질 때, 일어나는 모든 경우의 수는?`, 2 ** n, [2 * n, n * n, 2 ** (n + 1)], `동전 하나당 2가지씩 → 2${' × 2'.repeat(n - 1)} = ${2 ** n}`);
+  return mkN(`동전 ${n}개와 주사위 1개를 동시에 던질 때, 일어나는 모든 경우의 수는?`, 2 ** n * 6, [2 * n + 6, 2 ** n + 6, 2 * n * 6], `동시에 일어나는 경우는 곱하기! ${2 ** n} × 6 = ${2 ** n * 6}`);
+});
+GEN[6].push(() => { // 한 줄로 세우기
+  const n = R(3, 5), f = [1, 1, 2, 6, 24, 120][n];
+  return mkN(`${n}명의 학생을 한 줄로 세우는 경우의 수는?`, f, [n * (n - 1), n * n, f / n, n * 2], `${Array.from({ length: n }, (_, i) => n - i).join(' × ')} = ${f}`);
+});
+GEN[6].push(() => { // 대표 뽑기
+  const n = R(4, 8);
+  if (Math.random() < 0.5) return mkN(`${n}명 중에서 회장 1명, 부회장 1명을 뽑는 경우의 수는?`, n * (n - 1), [n * (n - 1) / 2, n * n, 2 * n], `회장 ${n}가지 × 부회장 ${n - 1}가지 = ${n * (n - 1)} (자격이 다르니 순서가 있어!)`);
+  return mkN(`${n}명 중에서 대표 2명을 뽑는 경우의 수는?`, n * (n - 1) / 2, [n * (n - 1), n * n, 2 * n], `${n} × ${n - 1} ÷ 2 = ${n * (n - 1) / 2} (A, B를 뽑는 것과 B, A를 뽑는 것은 같으니 2로 나눠!)`);
+});
+GEN[6].push(() => { // 숫자 카드
+  const n = R(4, 7);
+  if (Math.random() < 0.5) return mkN(`1부터 ${n}까지의 숫자가 각각 적힌 ${n}장의 카드 중 2장을 뽑아 만들 수 있는 두 자리 자연수의 개수는?`, n * (n - 1), [n * n, n * (n - 1) / 2, n * 2], `십의 자리 ${n}가지 × 일의 자리 ${n - 1}가지 = ${n * (n - 1)}`);
+  return mkN(`0부터 ${n}까지의 숫자가 각각 적힌 ${n + 1}장의 카드 중 2장을 뽑아 만들 수 있는 두 자리 자연수의 개수는?`, n * n, [(n + 1) * n, n * (n - 1), (n + 1) * (n + 1)], `십의 자리엔 0이 올 수 없어 ${n}가지, 일의 자리는 0 포함 남은 ${n}가지 → ${n} × ${n} = ${n * n}`);
+});
+GEN[6].push(() => { // 주머니 공 확률
+  const r = R(2, 6), b = R(1, 5), w = R(1, 4), T = r + b + w;
+  if (Math.random() < 0.6) return mkF(`주머니에 빨간 공 ${r}개, 파란 공 ${b}개, 흰 공 ${w}개가 들어 있다. 한 개를 꺼낼 때 빨간 공일 확률은?`, [r, T], [[r, b + w], [b, T], [1, 3], [r + 1, T], [w, T], [r, T + 1], [r - 1, T], [b + w, T]], `(빨간 공의 수) ÷ (전체 공의 수) = [${r}|${T}]${gcd(r, T) > 1 ? ' = ' + F(r, T) : ''}`);
+  return mkF(`주머니에 빨간 공 ${r}개, 파란 공 ${b}개, 흰 공 ${w}개가 들어 있다. 한 개를 꺼낼 때 빨간 공이 아닐 확률은?`, [b + w, T], [[r, T], [b, T], [b + w, r], [1, 2], [w, T], [b + w + 1, T], [1, 3]], `(빨간 공이 아닐 확률) = 1 − (빨간 공일 확률) = 1 − [${r}|${T}] = ${F(b + w, T)}`);
+});
+GEN[6].push(() => { // 적어도
+  const n = R(2, 4), t = 2 ** n;
+  return mkF(`동전 ${n}개를 동시에 던질 때, 적어도 한 개는 앞면이 나올 확률은?`, [t - 1, t], [[1, t], [1, 2], [n, t], [t - 2, t], [t - 1, 2 * t], [1, n + 1], [n - 1, t]], `'적어도 하나'는 1 − (모두 뒷면일 확률) = 1 − [1|${t}] = [${t - 1}|${t}]`);
+});
+GEN[6].push(() => { // 또는 (동시에 일어나지 않는 사건)
+  const N2 = R(10, 14), c3 = Math.floor(N2 / 3), c5 = Math.floor(N2 / 5);
+  if (Math.random() < 0.5) return mkN(`1부터 ${N2}까지의 자연수가 각각 적힌 카드 중 한 장을 뽑을 때, 3의 배수 또는 5의 배수가 나오는 경우의 수는?`, c3 + c5, [c3 * c5, c3, c3 + c5 + 1], `3의 배수 ${c3}개, 5의 배수 ${c5}개, 동시에 일어나지 않으므로 더해서 ${c3 + c5}`);
+  return mkF(`1부터 ${N2}까지의 자연수가 각각 적힌 카드 중 한 장을 뽑을 때, 3의 배수 또는 5의 배수가 나올 확률은?`, [c3 + c5, N2], [[c3 * c5, N2], [c3, N2], [c3 + c5, N2 + 1], [c5, N2]], `(3의 배수 ${c3}개 + 5의 배수 ${c5}개) ÷ ${N2} = ${F(c3 + c5, N2)}`);
+});
+GEN[6].push(() => { // 동시에 (곱)
+  const d = pick([[2, '2의 배수', 3], [3, '3의 배수', 2], [6, '6의 약수', 4], [5, '5 이상', 2], [1, '소수', 3]]);
+  return mkF(`동전 1개와 주사위 1개를 동시에 던질 때, 동전은 앞면이 나오고 주사위는 ${d[1]}의 눈이 나올 확률은?`, [d[2], 12], [[d[2] + 6, 12], [d[2], 6], [1, 2], [d[2], 36]], `동시에 일어날 확률은 곱하기! [1|2] × [${d[2]}|6] = ${F(d[2], 12)}`);
+});
+GEN[6].push(() => { // 길
+  const a = R(2, 5), b = R(2, 4), c = R(1, 3);
+  return mkN(`A 마을에서 B 마을로 가는 길이 ${a}가지, B 마을에서 C 마을로 가는 길이 ${b}가지이다. A에서 B를 거쳐 C로 가는 경우의 수는?`, a * b, [a + b, a * b + c, a * b * 2], `A→B와 B→C가 잇달아 일어나니까 곱해: ${a} × ${b} = ${a * b}`);
+});
+GEN[6].push(SQ('어떤 사건이 일어날 확률을 p라 할 때, 다음 중 옳은 것은?', '0 ≤ p ≤ 1', ['0 < p < 1', '−1 ≤ p ≤ 1', 'p ≥ 1', '0 ≤ p ≤ 100'], '확률은 0 이상 1 이하! 절대 일어나지 않으면 0, 반드시 일어나면 1.'));
+GEN[6].push(SQ('한 개의 주사위를 던질 때, 7의 눈이 나올 확률은?', '0', ['1', '[1|6]', '[1|7]', '[7|6]'], '주사위에 7은 없어 → 절대로 일어나지 않는 사건의 확률은 0!'));
+GEN[6].push(SQ('사건 A가 일어날 확률이 p일 때, 사건 A가 일어나지 않을 확률은?', '1 − p', ['p − 1', '[1|p]', '−p', '1 + p'], '(일어나지 않을 확률) = 1 − (일어날 확률)'));
+GEN[6].push(SQ('한 개의 주사위를 던질 때, 6 이하의 눈이 나올 확률은?', '1', ['0', '[1|6]', '[5|6]', '6'], '항상 6 이하가 나와 → 반드시 일어나는 사건의 확률은 1!'));
+
+return GEN;
+})();
+['Ⅰ. 유리수와 순환소수', 'Ⅱ. 문자와 식', 'Ⅲ. 일차함수', 'Ⅳ. 도형의 성질', 'Ⅴ. 닮음과 피타고라스 정리', 'Ⅵ. 확률'].forEach((n, k) => {
+  const u = k + 7; UNITS[u] = '수학 ' + n; GEN[u] = MATH_GEN[k + 1];
+  GEN[u].forEach((f, i) => { const m = /^\(\) => \{ \/\/ (.+)/.exec(String(f)), a = f().q; // 숫자가 바뀌는 문제는 유형 이름으로 센다
+    if (m) f.nm = m[1].trim(); else if (k === 0 && i === 6) f.nm = '유리수와 소수의 관계'; if (f.nm) f.qid = 'm' + u + ':' + f.nm; });
+});
 // ================== 과목별 문제 모으기와 보상 (뮤·세레비) ==================
-// 과목을 더할 때: 새 단원 번호를 GEN·UNITS 에 만들고 아래에 한 줄 더한다. 예) { id: 'math', name: '수학', units: [7, 8], reward: { id: 전국도감 번호, lv: 50 } }
+// 과목을 더할 때: 새 단원 번호를 GEN·UNITS 에 만들고(eng_bank.js 참고) 아래에 한 줄 더한다. keys 는 문제를 뽑는 묶음, w 는 세는 말, sec 는 급소를 노리는 시간(초), link 는 통신 대전 제한 시간(초)
 // 문제는 '문제 글'로 구별한다. 그래서 문제를 더하거나 순서를 바꿔도 학생 기록이 어긋나지 않는다(문제 글을 고치면 새 문제로 센다).
 // 숫자가 매번 바뀌는 수학 문제는 만드는 함수에 .qid = '이름' 을 붙이면 한 문제로 센다. 붙이지 않으면 함수 코드로 구별한다.
 const SUBJECTS = [
-  { id: 'kor', name: '국어', units: [1, 2, 3, 4, 5, 6], reward: { id: 251, lv: 50 } },
+  { id: 'kor', name: '국어', units: [1, 2, 3, 4, 5, 6], keys: UORDER.slice(), w: '문제', sec: 8, link: 10, reward: { id: 251, lv: 50, say: '배움이 가득 찬 사람 곁에는 시간을 건너온 포켓몬이\n찾아온다는 전설이 있단다. 저기를 보렴!' } },
+  { id: 'eng', name: '영어', units: [13, 14, 15, 16, 17, 18, 19, 20, 21], keys: [13, 14, 15, 16, 17, 18, 19, 20, 21], w: '문제', sec: 8, link: 10, reward: { id: 149, lv: 50, shiny: 1, say: '세계를 하루 만에 한 바퀴 도는 포켓몬이\n네 영어 실력을 듣고 날아왔단다. 색이 특별하구나!' } },
+  { id: 'math', name: '수학', units: [7, 8, 9, 10, 11, 12], keys: [7, '8a', '8b', 9, 10, '11a', '11b', 12], w: '유형', sec: 15, link: 20, reward: { id: 233, lv: 50, shiny: 1, say: '도형과 숫자로 이루어진 포켓몬이\n네 계산을 지켜보고 있었단다. 색이 특별하구나!' } },
 ];
+{ // 수학의 소단원과 과목별 단원 이름표
+  const up = (k, u, old) => { SUBS[k] = [u, MATH_SUBS[old]]; };
+  const MATH_SUBS = { a: [0, 1, 2, 3, 4, 5, 6, 7, 8], b: [9, 10, 11, 12, 13, 14, 15, 16], c: [0, 1, 5, 6, 7, 8, 9, 10, 11, 12], d: [2, 3, 4, 13, 14, 15, 16, 17] };
+  up('8a', 8, 'a'); up('8b', 8, 'b'); up('11a', 11, 'c'); up('11b', 11, 'd');
+  Object.assign(SUBLABEL, { '8a': '수학 Ⅱ-1. 식의 계산', '8b': '수학 Ⅱ-2. 부등식과 연립방정식', '11a': '수학 Ⅴ-1. 도형의 닮음', '11b': '수학 Ⅴ-2. 피타고라스 정리' });
+  for (const s of SUBJECTS.slice(1)) for (const k of s.keys) { UORDER.push(k); if (!SUBLABEL[k]) SUBLABEL[k] = UNITS[k]; }
+}
+const subOf = u => SUBJECTS.find(s => s.units.includes(u)) || SUBJECTS[0];
+const MODES = [['mix', '랜덤'], ...SUBJECTS.map(s => [s.id, s.name])]; // 저장 값 S.mode (없으면 국어)
+const modeName = () => (MODES.find(m => m[0] === (S && S.mode || 'kor')) || MODES[1])[1];
+const qSubject = () => { const m = S && S.mode || 'kor'; return m === 'mix' ? pick(SUBJECTS) : SUBJECTS.find(s => s.id === m) || SUBJECTS[0]; }; // 랜덤은 과목을 먼저 고르게 뽑는다
+const enPlain = s => { // 글로 옮길 때: 영어의 밑줄 표시, 수학의 분수·지수·순환마디 표시를 보통 글자로 바꾼다
+  s = String(s == null ? '' : s); if (s[0] === '\u2063') return s.replace(/\u2063/g, '').replace(/[{}]/g, '');
+  const wrap = x => /[ +−×÷]/.test(x.trim()) ? `(${x})` : x;
+  return s.replace(/\[([^\[\]|]*)\|([^\[\]|]*)\]/g, (m, a, b) => `${wrap(a)}/${wrap(b)}`).replace(/⟨(\d+)⟩/g, '($1 반복)').replace(/\^\{([^}]*)\}/g, '^($1)').replace(/⟦([^¦]*)¦([^⟧]*)⟧/g, '{ $1, $2 }');
+};
+// 문제와 해설이 창보다 길면 넘치지 않을 때까지 글자를 줄인다
+function quizFit(el) { for (const z of [1, .94, .88, .82, .76, .7, .64]) { el.querySelectorAll('.qrow, .qo, .qf').forEach(x => { x.style.zoom = z; }); if (el.scrollHeight - el.clientHeight <= 2) return; } }
+function enHtml(s) { return '<span class="en">' + String(s).slice(1).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\{([^}]*)\}/g, '<u>$1</u>').replace(/\n/g, '<br>') + '</span>'; }
 const QBOOK = (() => { // [{ key: 다섯 글자, text: 문제, ans: 정답, u, i, sub }]
   const hash = s => { let h = 5381, g = 52711; for (let i = 0; i < s.length; i++) { const c = s.charCodeAt(i); h = Math.imul(h, 33) ^ c; g = Math.imul(g, 31) + c | 0; } return (((h >>> 0) * 4096 + (g >>> 20)) % 60466176).toString(36).padStart(5, '0'); };
   const out = [];
-  for (const sub of SUBJECTS) for (const u of sub.units) (GEN[u] || []).forEach((f, i) => { const o = f(), a = o.q; out.push({ text: a, ans: o.a, key: hash(f.qid || (a === f().q ? a : String(f))), u, i, sub: sub.id }); });
+  for (const sub of SUBJECTS) for (const u of sub.units) (GEN[u] || []).forEach((f, i) => { const o = f(), a = o.q; out.push({ text: a, ans: o.a, nm: f.nm, key: hash(f.qid || (a === f().q ? a : String(f))), u, i, sub: sub.id }); });
   return out;
 })();
 const QKEY = {}; QBOOK.forEach(q => { QKEY[q.u + ':' + q.i] = q; });
@@ -8150,20 +8910,20 @@ function qMark(q, ok) {
   missMark(q, ok);
   const b = ok && QKEY[q.u + ':' + q.i]; if (!b || qSolved().has(b.key)) return '';
   S.done = (S.done || '') + b.key; const sub = SUBJECTS.find(x => x.id === b.sub), [n, all] = qCount(b.sub);
-  if (n === all) setTimeout(() => toast(`${sub.name} 문제를 모두 맞혔다! 공박사님께 가 보자!`), 900);
-  return `<b style="color:#c07010">새 문제! ${sub.name} ${n}/${all}</b> `;
+  if (n === all) setTimeout(() => toast(`${sub.name} ${sub.w === '유형' ? '유형을' : '문제를'} 모두 맞혔다! 공박사님께 가 보자!`), 900);
+  return `<b style="color:#c07010">새 ${sub.w}! ${sub.name} ${n}/${all}</b> `;
 }
 // 세 번에 두 번은 아직 못 맞힌 문제를 낸다. 나머지는 지금처럼 섞어서 복습한다
-function qPick() {
+function qPick(sub) {
   if (!S || Math.random() > .67) return null;
-  const s = qSolved(), L = QBOOK.filter(q => !s.has(q.key) && !recentQ.slice(-10).includes(q.u + ':' + q.i));
+  const s = qSolved(), L = QBOOK.filter(q => q.sub === sub && !s.has(q.key) && !recentQ.slice(-10).includes(q.u + ':' + q.i));
   return L.length ? pick(L) : null;
 }
 const MYTH = [151, 251]; // 보상으로만 얻는 포켓몬
 const MEW_GOAL = 200; // 뮤를 받는 데 필요한 도감 종 수 (혼자 모을 수 있는 최대 229종, 교환까지 249종)
 const dexGoal = () => { const L = DEX_ORDER.filter(sp => !MYTH.some(n => g2sp(n) === sp)); return [L.filter(sp => S.caught[sp]).length, MEW_GOAL]; };
-async function giveMyth(id, lv, flag) {
-  const sp = g2sp(id), m = mkMon(sp, lv, true), box = S.party.length >= 6; movesOf(m); (box ? S.box : S.party).push(m);
+async function giveMyth(id, lv, flag, shiny) {
+  const sp = g2sp(id), m = mkMon(sp, lv, true), box = S.party.length >= 6; if (shiny) m.shiny = 1; movesOf(m); (box ? S.box : S.party).push(m);
   const first = !S.caught[sp]; S.caught[sp] = 1; S.seen[sp] = 1; S.flags[flag] = 1; SFX.badge(); save();
   await say(`${jo(SP[sp].name, '이가')} 동료가 되었다!${box ? '\n(동료가 6마리라서 보관소로 보냈다.)' : ''}`);
   if (first) await dexCard(sp);
@@ -8172,23 +8932,97 @@ const profTalk = H.prof;
 H.prof = async e => {
   if (S.party.length) {
     for (const sub of SUBJECTS) { const [n, all] = qCount(sub.id), fl = 'myth_' + sub.id; if (sub.reward && all && n >= all && !S.flags[fl]) {
-      await sayAll([`공박사: 이럴 수가! ${sub.name} 문제 ${all}개를 하나도 빠짐없이 맞혔구나!`, '공박사: 배움이 가득 찬 사람 곁에는 시간을 건너온 포켓몬이\n찾아온다는 전설이 있단다. 저기를 보렴!']); return giveMyth(sub.reward.id, sub.reward.lv, fl); } }
+      await sayAll([`공박사: 이럴 수가! ${sub.name} ${sub.w === '유형' ? `${all}개 유형을` : `문제 ${all}개를`} 하나도 빠짐없이 맞혔구나!`, '공박사: ' + sub.reward.say]); return giveMyth(sub.reward.id, sub.reward.lv, fl, sub.reward.shiny); } }
     const [c, goal] = dexGoal(); if (c >= goal && !S.flags.myth_dex) {
       await sayAll([`공박사: 도감을 ${c}종이나 채웠다고? 이렇게 부지런한 트레이너는 처음이구나!`, '공박사: 그런데… 아까부터 네 뒤를 졸졸 따라다니는 저 포켓몬은 누구지?']); return giveMyth(151, 50, 'myth_dex'); }
   }
   return profTalk(e);
 };
 // 성적표에 보여 줄 줄
-const mythRows = () => SUBJECTS.map(s => { const [n, all] = qCount(s.id); return [`${s.name} 문제 모으기`, n, all, S.flags['myth_' + s.id] ? '보상을 받았어요!' : '한 번이라도 맞힌 문제 수. 다 모으면 공박사님께!']; })
+const mythRows = () => SUBJECTS.map(s => { const [n, all] = qCount(s.id); return [`${s.name} ${s.w} 모으기`, n, all, S.flags['myth_' + s.id] ? '보상을 받았어요!' : `한 번이라도 맞힌 ${s.w} 수. 다 모으면 공박사님께!`]; })
   .concat([['도감 채우기', ...dexGoal(), S.flags.myth_dex ? '보상을 받았어요!' : '200종을 모으면 공박사님께!']])
   .map(([t, n, all, d]) => `<span class="grow">${t}<br><span class="sm">${d}</span></span><span class="hpb" style="width:26%"><span class="bar"><i style="width:${Math.min(100, n / all * 100)}%"></i></span></span><span style="width:18%;text-align:right">${n}/${all}</span>`);
+
+// 성적표의 과목별 단원 줄: 고른 과목과 한 번이라도 푼 과목만 보여 준다
+function unitRows() {
+  const out = [];
+  for (const s of SUBJECTS) {
+    const t = s.units.reduce((a, u) => { const [n, ok] = S.stats[u] || [0, 0]; return [a[0] + n, a[1] + ok]; }, [0, 0]), cur = (S.mode || 'kor') === s.id || S.mode === 'mix'; if (!t[0] && !cur) continue;
+    out.push(`<span class="grow"><b style="color:#7a1d3e">■ ${s.name}</b></span><span>${t[0] ? `${t[0]}문제 · ${Math.round(t[1] / t[0] * 100)}%` : '아직 안 풀었어요'}</span>`);
+    if (t[0]) for (const u of s.units) { const [n, ok] = S.stats[u] || [0, 0], p = n ? Math.round(ok / n * 100) : 0; out.push(`<span class="grow">${UNITS[u]}<br><span class="sm">${n ? `${n}문제 중 ${ok}개 정답` : '아직 안 풀었어요'}</span></span><span class="hpb" style="width:30%"><span class="bar"><i class="${p >= 70 ? '' : p >= 40 ? 'mid' : 'low'}" style="width:${p}%"></i></span></span><span style="width:12%;text-align:right">${n ? p + '%' : '-'}</span>`); }
+  }
+  return out;
+}
+// 색이 다른 포켓몬: 그림 이름 뒤에 * 를 붙여 부른다 (도감과 저장에는 보통 이름만 쓴다)
+const SHINY_HUE = { 149: 95, 233: 150 };
+for (const id of Object.keys(SHINY_HUE)) { const k = g2sp(+id); Object.defineProperty(SP, k + '*', { value: SP[k], enumerable: false }); }
+const skin = m => m.shiny && SP[m.sp + '*'] ? m.sp + '*' : m.sp;
+function shinyPal(sp, pal) {
+  const h = (SHINY_HUE[GOLD_ID[sp]] || 120) * Math.PI / 180, c = Math.cos(h), s = Math.sin(h), A = [[.213 + c * .787 - s * .213, .715 - c * .715 - s * .715, .072 - c * .072 + s * .928], [.213 - c * .213 + s * .143, .715 + c * .285 + s * .14, .072 - c * .072 - s * .283], [.213 - c * .213 - s * .787, .715 - c * .715 + s * .715, .072 + c * .928 + s * .072]];
+  return pal.map(p => p && A.map(r => Math.max(0, Math.min(255, Math.round(r[0] * p[0] + r[1] * p[1] + r[2] * p[2])))));
+}
+// ================== 문제 과목 고르기, 수학판 저장 코드 옮겨 오기, 달리기·빠른 도구 ==================
+async function subjectMenu(first) {
+  const cur = S.mode || 'kor', items = MODES.map(([id, n]) => `${id === 'mix' ? '랜덤 (모든 과목)' : n}${!first && id === cur ? ' ✔' : ''}`);
+  const i = await choose(first ? items : items.concat('닫기'), { cls: 'start', start: Math.max(0, MODES.findIndex(m => m[0] === cur)) });
+  if (i >= 0 && i < MODES.length) { S.mode = MODES[i][0]; if (CUR) save(); if (!first) toast(S.mode === 'mix' ? '이제 모든 과목의 문제가 섞여서 나와요!' : `이제 ${MODES[i][1]} 문제가 나와요!`, 2200); }
+}
+// ----- 수학판(하트골드·소울실버 버전)에서 온 기록 정리: 성적을 과목별로 나누고, 쓸 수 없는 기술만 바꾼다 -----
+const fromMathGame = o => !!o && (o.hgssQolGift != null || o.koreanStats != null);
+function mathImport(o) {
+  if (!fromMathGame(o)) return false;
+  const st = o.stats = o.stats || {}, get = u => (Array.isArray(st[u]) ? st[u] : [0, 0]), add = (u, n, ok) => { const a = get(u); st[u] = [a[0] + n, a[1] + ok]; };
+  const ours = !!(o.base || o.done || o.miss || o.kbadges); // 우리 게임에서 수학판으로 건너갔다가 돌아온 기록
+  for (let u = 1; u <= 6; u++) {
+    const now = get(u), was = o.base ? o.base[u] || [0, 0] : ours ? now : [0, 0]; // base: 저장 코드를 만들 때의 국어 성적
+    st[u] = was.slice(); add(u + 6, Math.max(0, now[0] - was[0]), Math.max(0, now[1] - was[1]));
+  }
+  const KU = { '1-(1)': 1, '1-(2)': 2, '2-(1)': 2, '2-(2)': 3, '3-(1)': 4, '3-(2)': 5, '4-(1)': 5, '4-(2)': 6 }, ku = s => KU[String(s).slice(0, 5)];
+  for (const [k, v] of Object.entries((o.koreanStats || {}).byUnit || {})) if (ku(k) && Array.isArray(v)) add(ku(k), v[0] || 0, v[1] || 0);
+  for (const n of o.notes || []) { if (n.subject === 'math' && n.u >= 1 && n.u <= 6) { n.u += 6; n.label = '수학 ' + (n.label || ''); } else if (n.subject === 'korean') n.u = ku(n.u) || 1; delete n.subject; }
+  let lost = 0;
+  for (const m of [...(o.party || []), ...(o.box || [])]) if (m && SP[m.sp] && Array.isArray(m.moves)) {
+    const keep = m.moves.filter(n => MOVES[n]); lost += m.moves.length - keep.length;
+    for (const n of defaultMoves(m.sp, m.lvl).reverse()) if (keep.length < m.moves.length && !keep.includes(n)) keep.push(n);
+    m.moves = keep.length ? keep : defaultMoves(m.sp, m.lvl);
+  }
+  if (!o.mode) o.mode = o.subject === 'korean' ? 'kor' : 'math';
+  if (o.bag) delete o.bag.heartscale; for (const k of ['subject', 'koreanStats', 'hgssQolGift', 'follow', 'base']) delete o[k];
+  setTimeout(() => toast(`수학 게임의 기록을 옮겨 왔어요!${lost ? ` (쓸 수 없는 기술 ${lost}개는 바꾸었어요)` : ''}`, 3600), 5200);
+  return true;
+}
+// 저장 코드를 만들 때: 수학판에 다녀와도 성적이 섞이지 않게 지금의 국어 성적을 함께 적고, 관동에 간 기록이면 알려 준다
+async function exportNote() {
+  S.mode = S.mode || 'kor';
+  S.base = {}; for (let u = 1; u <= 6; u++) S.base[u] = (S.stats[u] || [0, 0]).slice();
+  if (S.flags.kantoIn || (CUR && CUR.region === 'kanto') || /^k/.test((S.heal || {}).map || '')) { await say('이 저장 코드는 이 게임에서만 쓸 수 있어요.\n(관동지방이 없는 수학 게임에서는 열리지 않아요.)'); hideTb(); }
+}
+// ----- 달리기 켜기/끄기(R), 빠른 도구(5, 6) -----
+const QUICK_KINDS = ['heal', 'cure', 'pp', 'revive', 'candy'], quickName = i => { const id = (S.quick || [])[i]; return id && ITEMS[id] ? ITEMS[id].name : '없음'; };
+function toggleRun() { S.runToggle = !S.runToggle; toast(S.runToggle ? '달리기를 켰어요 (R: 끄기)' : '달리기를 껐어요 (R: 켜기)'); }
+async function handyMenu() {
+  let i = 0;
+  while (true) {
+    i = await choose([`달리기: ${S.runToggle ? '켜짐' : '꺼짐'}`, `5번 도구: ${quickName(0)}`, `6번 도구: ${quickName(1)}`, '닫기'], { cls: 'start', start: Math.max(0, i) });
+    if (i < 0 || i === 3) return; if (i === 0) { toggleRun(); continue; }
+    const ids = ITEM_ORDER.filter(id => QUICK_KINDS.includes(ITEMS[id].kind) && S.bag[id] > 0), rows = ids.map(id => `<span class="grow">${ITEMS[id].name}<br><span class="sm">${ITEMS[id].desc}</span></span><span>×${S.bag[id]}</span>`).concat('<span class="grow">비우기</span>');
+    const j = await chooseList({ title: `${i + 4}번 도구 정하기`, sub: '걸어 다닐 때 숫자 키로 바로 써요', rows, foot: '가방에 있는 회복 도구를 고를 수 있어요 · B: 취소' }); if (j < 0) continue;
+    S.quick = [(S.quick || [])[0] || null, (S.quick || [])[1] || null]; S.quick[i - 1] = ids[j] || null;
+  }
+}
+async function quickUse(i) {
+  const id = (S.quick || [])[i]; if (!id || !ITEMS[id]) { toast(`메뉴의 「편의 기능」에서 ${i + 5}번 도구를 정해 주세요`, 2200); return; }
+  if (!S.bag[id]) { toast(`${jo(ITEMS[id].name, '이가')} 가방에 없어요`); return; }
+  await useItem(id);
+}
 // ================== 학습 결과 제출 (클래스룸에 붙여 넣을 글) ==================
 // S.miss = { 문제 글자(QBOOK key): [틀린 횟수, 상태] }  상태 0: 아직 다시 못 맞힘, 1: 그 뒤 맞힘, 2: 모름(이 기능이 생기기 전 오답노트에서 옮긴 것)
 const MISS_SHOW = 5; // 글에 넣을 '자주 틀린 문제' 수
+const noteKey = n => n.i != null && QKEY[n.u + ':' + n.i] ? QKEY[n.u + ':' + n.i].key : null; // 오답노트 한 줄이 어느 문제인지
 function missBook() {
   if (S.miss) return S.miss;
   const byText = new Map(QBOOK.map(q => [q.text, q.key])); S.miss = {};
-  for (const n of S.notes || []) { const k = byText.get(n.q); if (k) S.miss[k] = [(S.miss[k] ? S.miss[k][0] : 0) + 1, 2]; }
+  for (const n of S.notes || []) { const k = noteKey(n) || byText.get(n.q); if (k) S.miss[k] = [(S.miss[k] ? S.miss[k][0] : 0) + 1, 2]; }
   return S.miss;
 }
 // 문제를 풀 때마다 qMark 가 부른다 (오답노트에 적기 전이라 두 번 세지 않는다)
@@ -8197,15 +9031,16 @@ function missMark(q, ok) {
   if (!ok) m[b.key] = [(r ? r[0] : 0) + 1, 0]; else if (r) r[1] = 1;
 }
 function submitText(now = new Date()) {
-  const pct = (n, ok) => Math.round(ok / n * 100), line = s => String(s).replace(/\s*\n\s*/g, ' '), out = [];
+  const pct = (n, ok) => Math.round(ok / n * 100), line = s => enPlain(s).replace(/\s*\n\s*/g, ' '), out = [];
   const mins = Math.floor((S.playMs || 0) / 60000), all = Object.values(S.stats).reduce((a, [n, ok]) => [a[0] + n, a[1] + ok], [0, 0]);
   out.push('[국어 포켓몬 학습 결과]', `게임 이름: ${S.name}`, `날짜: ${now.getFullYear()}년 ${now.getMonth() + 1}월 ${now.getDate()}일`,
     `푼 문제: ${all[0]}개 (정답 ${all[1]}개, 정답률 ${all[0] ? pct(...all) : 0}%)`);
-  for (const s of SUBJECTS) { const [n, t] = qCount(s.id); out.push(`맞혀 본 ${s.name} 문제: ${t}개 중 ${n}개`); }
+  const did = SUBJECTS.filter(s => s.units.some(u => (S.stats[u] || [0])[0])); // 한 번이라도 푼 과목만
+  for (const s of did) { const [n, t] = qCount(s.id); out.push(`맞혀 본 ${s.name} ${s.w}: ${t}개 중 ${n}개`); }
   out.push(`플레이 시간: ${Math.floor(mins / 60)}시간 ${mins % 60}분`);
   const units = [];
-  for (const s of SUBJECTS) {
-    out.push('', SUBJECTS.length > 1 ? `■ ${s.name} 단원별 정답률` : '■ 단원별 정답률');
+  for (const s of did) {
+    out.push('', did.length > 1 ? `■ ${s.name} 단원별 정답률` : '■ 단원별 정답률');
     for (const u of s.units) { const [n, ok] = S.stats[u] || [0, 0]; if (n) units.push([UNITS[u], pct(n, ok), n]); out.push(`- ${UNITS[u]}: ${n ? `${pct(n, ok)}% (${n}문제 중 ${ok}개 정답)` : '아직 안 풀었음'}`); }
   }
   const weak = units.filter(x => x[2] >= 5 && x[1] < 80).sort((a, b) => a[1] - b[1])[0]; // 다섯 문제는 풀어야 판단한다
@@ -8214,10 +9049,11 @@ function submitText(now = new Date()) {
   out.push('', '■ 자주 틀린 문제');
   if (!top.length) out.push('- 틀린 문제가 없음');
   top.forEach((q, i) => {
-    const [n, st] = m[q.key], note = (S.notes || []).find(x => x.q === q.text);
-    out.push(`${i + 1}. ${line(q.text)}`, `   ${n}번 틀림${st === 1 ? ', 그 뒤 맞힘' : st === 0 ? ', 아직 다시 맞히지 못함' : ''}`);
+    const [n, st] = m[q.key], note = (S.notes || []).find(x => q.nm ? noteKey(x) === q.key : x.q === q.text), sj = did.length > 1 ? `[${subOf(q.u).name}] ` : '';
+    out.push(`${i + 1}. ${sj}${q.nm ? `유형: ${q.nm}` : line(q.text)}`, `   ${n}번 틀림${st === 1 ? ', 그 뒤 맞힘' : st === 0 ? ', 아직 다시 맞히지 못함' : ''}`);
+    if (note && q.nm) out.push(`   최근에 틀린 문제: ${line(note.q)}`); // 수학은 숫자가 바뀌므로 실제로 푼 문제를 보여 준다
     if (note) out.push(`   내가 고른 답: ${line(note.mine)}`);
-    out.push(`   정답: ${line(q.ans)}`);
+    if (note || !q.nm) out.push(`   정답: ${line(q.nm ? note.a : q.ans)}`);
   });
   return out.join('\n');
 }
@@ -8431,7 +9267,7 @@ function codeBox(title, text, editable) {
 }
 async function transferMenu() {
   const c = await choose(['저장 코드 만들기', '저장 코드로 불러오기', '취소'], { cls: 'start', style: { top: 'auto', bottom: '3%', zIndex: 7 } });
-  if (c === 0) { save(true); await codeBox('저장 코드', await packSave(S), false); }
+  if (c === 0) { await exportNote(); save(true); await codeBox('저장 코드', await packSave(S), false); }
   if (c === 1) await importFlow(true);
 }
 async function importFlow(inGame) {
@@ -8475,11 +9311,12 @@ async function titleFlow() {
   $('#title').hidden = true;
   if (saved && i === 0) { S = saved; startWorld(); setTimeout(() => toast(`${S.name}, 다시 왔구나!`), 400); setTimeout(guideToast, 2300); return; }
   scene = 'evo'; EVO = { from: 'dragon', to: 'dragon', t0: performance.now(), done: true };
-  await sayAll(['어서 와! 포켓몬스터의 세계에 온 걸 환영한다!', '나는 공박사. 성도 지방에는 포켓몬과 트레이너가 살고 있지.', '포켓몬은 트레이너가 문제를 맞혀야만 힘을 낸단다.\n틀리면… 공격도, 볼도, 아이템도 실패!', '체육관 8곳에서 중2 국어 전 단원을 복습하고,\n학기말 챔피언에 도전해 보렴!']);
+  await sayAll(['어서 와! 포켓몬스터의 세계에 온 걸 환영한다!', '나는 공박사. 성도 지방에는 포켓몬과 트레이너가 살고 있지.', '포켓몬은 트레이너가 문제를 맞혀야만 힘을 낸단다.\n틀리면… 공격도, 볼도, 아이템도 실패!', '체육관 8곳을 돌며 중2에서 배운 내용을 복습하고,\n학기말 챔피언에 도전해 보렴!']);
   hideTb();
   const name = await nameInput();
   S = newState(name);
   await say(`${name}! 좋은 이름이구나.\n자, 연두마을에서 너의 모험이 시작된다!`);
+  await say('어떤 과목의 문제를 풀고 싶니?\n(나중에 메뉴의 「과목」에서 언제든 바꿀 수 있단다.)', { wait: false }); await subjectMenu(true); hideTb();
   startWorld();
   run(() => sayAll(['(집 안이다. 방향키로 움직이고 A 버튼으로 말을 걸 수 있다.)', '(먼저 엄마에게 말을 걸어 보자!)']));
 }
@@ -8646,6 +9483,7 @@ function worldMap(region) {
   });
 }
 function startWorld() {
+  mathImport(S);
   kBadges(); if (!S.flags.silverRule) { S.flags.silverRule = 1; if (S.champ) S.flags.silverOld = 1; } // 이미 챔피언이던 저장은 은빛산에 계속 들어갈 수 있다
   for (const m of [...(S.party || []), ...(S.box || [])]) if (m && SP[m.sp] && m.lvl < 100 && m.xp >= need(m.lvl, m)) m.xp = need(m.lvl, m) - 1; // 성장 유형이 바뀐 포켓몬의 경험치 보정
   setTimeout(() => S.linkTrade ? tradeResume() : tradeEvoLater(), 1500);
