@@ -276,6 +276,16 @@ button:focus-visible{outline:3px solid #6ab0ff;outline-offset:2px}
 .tc-bt h4{display:flex;justify-content:space-between;align-items:center}
 .tc-k{display:inline-flex;align-items:center;gap:.5cqw}.tc-k img{width:3.4cqw;height:3.4cqw}.tc-k i{width:2.8cqw;height:2.8cqw;border:.3cqw dashed #b8b4a8;border-radius:50%}
 .wm-lb.soon{color:#a9b6d4;background:rgba(16,24,44,.6);font-weight:400}
+
+/* 미술 문제의 색 견본: 답을 고르기 전에는 색 이름을 숨긴다 */
+.sw{display:inline-flex;align-items:center;gap:.8cqw;margin-right:1cqw;vertical-align:middle}
+.sw em{display:inline-block;width:2.2em;height:1.4em;border:.25cqw solid #55556a;border-radius:.6cqw;box-shadow:0 0 0 .3cqw #fff}
+.sw small{font-size:.8em;font-weight:400}
+.quiz .sw small{display:none}.quiz.done .sw small,.quiz .qf .sw small{display:inline}
+.quiz .qq .sw em{width:3.6em;height:1.7em}.quiz .opt .sw em{width:5em;height:1.7em}.quiz .opt .sw+.sw{margin-left:-1cqw}.quiz .opt:has(.sw+.sw) .sw em{width:3.2em}
+.quiz.done .opt .sw em{width:2.6em!important}
+.quiz.done .opt:has(.sw):not(.ok):not(.ng){opacity:1}.quiz.done .opt.ok .sw em{box-shadow:0 0 0 .3cqw #fff,0 0 0 .8cqw #2f9e44}
+.quiz.done .opt .sw+.sw{margin-left:1cqw}.quiz.done .opt:has(.sw+.sw) .sw em{width:1.9em!important}.quiz.done .opt .sw{gap:1.3cqw}
 .submitbox textarea{font-family:inherit;font-size:2.7cqw;line-height:1.55;word-break:keep-all;overflow-wrap:anywhere}.wm-goal{background:#ffd21e;box-shadow:0 0 0 .6cqw rgba(255,210,30,.45);animation:wmgoal .9s steps(2,jump-none) infinite;z-index:4}.wm-goal b{top:50%;left:150%;transform:translateY(-50%);color:#3a2a00;background:#ffd21e}@keyframes wmgoal{0%{opacity:1}100%{opacity:.25}}.en{font-family:'Noto Sans KR','Noto Sans CJK KR','Apple SD Gothic Neo','Malgun Gothic',Roboto,Arial,sans-serif;font-style:normal;word-spacing:normal;letter-spacing:0}.en u{text-underline-offset:.18em;text-decoration-thickness:.09em}.tc-t{padding:.1cqw 1.4cqw;border-radius:1cqw;color:#8a8aa8}.tc-t.on{background:#2a2a8a;color:#fff}.tc-t:only-child{background:none;color:#2a2a8a;padding:0}.tc-tabs{display:flex;gap:.8cqw}.tc-t[data-pg]{cursor:pointer}.tc-h{font-size:2.1cqw;color:#77738a}
 .tc-r{display:flex;align-items:center;justify-content:center;gap:.4cqw;min-height:0}.tcard .tc-info{font-size:2.7cqw;row-gap:.1cqw}.tcard .tc-info .nm{font-size:3.8cqw}.tcard .tc-hero{height:18cqw}.tcard{gap:.9cqw}.tc-b .bd{position:static;width:9.6cqw;height:9.6cqw}.tc-b .face{height:8.4cqw}.tc-b .slot{position:static;width:8.4cqw;height:8.4cqw;margin:1cqw;box-sizing:border-box;display:grid;place-items:center;font-style:normal;color:#b8b4a8;font-size:3cqw}
 .bp-art{position:relative;width:24cqw;height:24cqw;margin:0 auto 1cqw;display:grid;place-items:center}.badgepop .bp-art img{position:relative;width:23cqw;margin:0}.badgepop{overflow:hidden;min-width:34cqw;top:5%;padding:1.4cqw 3cqw}
@@ -10005,6 +10015,69 @@ GEN[31].push(TQ("우주 팽창에 대한 설명으로 알맞은 것은?", "멀�
 GEN[31].push(TQ("1957년에 발사된 인류 최초의 인공위성은?", "스푸트니크 1호", ["아폴로 11호", "누리호", "뉴허라이즌스호"], "옛 소련이 쏘아 올렸어. 아폴로 11호는 1969년에 달에 착륙했지."));
 GEN[31].push(TQ("1990년에 발사되어 지구 대기 밖에서 우주를 관측해 온 망원경은?", "허블 우주 망원경", ["국제 우주 정거장", "스푸트니크 1호", "누리호"], "대기의 방해를 받지 않아 선명한 사진을 찍을 수 있어."));
 GEN[31].push(TQ("우리나라가 우리 기술로 개발해 2022년 발사에 성공한 로켓은?", "누리호", ["나로호", "아폴로 11호", "아르테미스 2호"], "나로호는 2013년에 발사에 성공했고, 1단 로켓은 러시아와 협력했어."));
+// ===== 미술 문제 (2학년 미술 「색 찾기」 수업 자료를 바탕으로 새 문장으로 만듦). 고칠 때는 art/*.txt 를 고치고 python3 build_art.py =====
+GEN[32] = []; UNITS[32] = '미술. 색의 3속성';
+GEN[32].push(TQ("색의 3속성을 바르게 묶은 것은?", "색상, 명도, 채도", ["빨강, 노랑, 파랑", "색상, 질감, 크기", "명도, 온도, 무게"], "색의 종류, 밝기, 선명함의 세 가지로 색을 설명할 수 있어."));
+GEN[32].push(TQ("빨강, 노랑, 파랑처럼 다른 색과 구별되는 색의 종류를 뜻하는 말은?", "색상", ["명도", "채도", "순색"], "색상은 색의 이름을 구별하게 해 주는 성질이야."));
+GEN[32].push(TQ("색의 밝고 어두운 정도를 뜻하는 말은?", "명도", ["색상", "채도", "보색"], "명도의 '명(明)'은 밝다는 뜻이야."));
+GEN[32].push(TQ("색의 맑고 선명한 정도를 뜻하는 말은?", "채도", ["명도", "색상", "대비"], "채도가 높으면 선명하고, 낮으면 탁해 보여."));
+GEN[32].push(TQ("빨간 사과와 노란 바나나의 색이 서로 다른 종류라고 말할 때 비교한 것은?", "색상", ["명도", "채도", "무채색"], "빨강과 노랑이라는 색의 종류를 비교했으니 색상이야."));
+GEN[32].push(TQ("\"이 하늘색은 저 남색보다 밝다.\"라는 말은 무엇을 비교한 것일까?", "명도", ["색상", "채도", "보색"], "밝고 어두움을 견주었으니 명도를 비교한 말이야."));
+GEN[32].push(TQ("\"빛바랜 포스터의 빨강이 탁해졌다.\"라는 말은 주로 무엇이 달라졌다는 뜻일까?", "채도가 낮아졌다.", ["채도가 높아졌다.", "보색으로 바뀌었다.", "순색에 가까워졌다."], "선명함이 줄어 탁해진 것은 채도가 낮아진 거야."));
+GEN[32].push(TQ("명도는 모두 몇 단계로 나타낼까?", "11단계", ["5단계", "14단계", "20단계"], "0부터 10까지니까 모두 11단계야. 10단계라고 헷갈리기 쉬워!"));
+GEN[32].push(TQ("명도 0은 어떤 색일까?", "검정", ["흰색", "회색", "빨강"], "명도 단계에서 가장 어두운 색이 0이야."));
+GEN[32].push(TQ("명도 10은 어떤 색일까?", "흰색", ["검정", "회색", "노랑"], "명도의 숫자가 클수록 밝은 색이야."));
+GEN[32].push(TQ("다음 중 가장 밝은 회색은?", "명도 8인 회색", ["명도 2인 회색", "명도 4인 회색", "명도 6인 회색"], "숫자가 클수록 밝아. 10은 흰색이야."));
+GEN[32].push(TQ("물감의 명도를 높이려면 어떤 색을 섞어야 할까?", "흰색", ["검정", "남색", "어두운 회색"], "흰색을 섞으면 밝아지고 검정을 섞으면 어두워져."));
+GEN[32].push(TQ("파랑 물감에 검정을 조금씩 섞으면 명도는 어떻게 될까?", "점점 낮아진다.", ["점점 높아진다.", "변하지 않는다.", "낮아졌다가 높아진다."], "어두워지니까 명도가 낮아지는 거야."));
+GEN[32].push(TQ("같은 파랑에서 명도만 바꾸어 얻을 수 있는 색은?", "어두운 남색부터 밝은 하늘색", ["밝은 노랑부터 어두운 갈색", "밝은 분홍부터 어두운 자주", "밝은 연두부터 어두운 초록"], "색상은 파랑 그대로이고 밝기만 달라져."));
+GEN[32].push(TQ("채도가 가장 높은, 다른 색이 섞이지 않은 맑은 색은?", "순색", ["무채색", "유사색", "반대색"], "한 색상에서 가장 선명한 색이 순색이야."));
+GEN[32].push(TQ("어떤 색에 회색을 섞을수록 채도는?", "낮아진다.", ["높아진다.", "변하지 않는다.", "순색이 된다."], "채도는 회색이 섞인 정도로 생각하면 쉬워. 많이 섞일수록 탁해져."));
+GEN[32].push(TQ("채도의 단계에 대한 설명으로 알맞은 것은?", "색마다 낼 수 있는 단계가 다르다.", ["모든 색이 똑같이 11단계이다.", "모든 색이 똑같이 14단계이다.", "무채색의 단계가 가장 많다."], "빨강과 노랑은 14단계까지 있지만 더 적은 색도 있어."));
+GEN[32].push(TQ("낼 수 있는 채도의 단계가 가장 많은 색끼리 묶은 것은?", "빨강과 노랑", ["검정과 흰색", "청록과 남색", "보라와 회색"], "수업에서 배운 대로 빨강과 노랑은 14단계까지 나타낼 수 있어."));
+GEN[32].push(TQ("장난감 가게 간판을 멀리서도 눈에 띄게 하려고 선명한 빨강을 골랐다. 알맞은 설명은?", "채도가 높은 색을 골랐다.", ["채도가 낮은 색을 골랐다.", "명도가 0인 색을 골랐다.", "무채색을 골랐다."], "채도가 높은 색은 강렬해서 눈길을 끌어."));
+GEN[32].push(TQ("흰색, 회색, 검정처럼 색상과 채도가 없는 색은?", "무채색", ["유채색", "순색", "보색"], "'채색이 없다'는 뜻이야. 색상이 있는 색은 유채색이라고 해."));
+GEN[32].push(TQ("무채색이 가지고 있는 색의 속성은?", "명도", ["색상", "채도", "색상과 채도"], "무채색은 밝고 어두움만 있어서 명도로만 구별해."));
+GEN[32].push(TQ("다음 중 유채색은?", "갈색", ["흰색", "회색", "검정"], "갈색은 어두운 주황 계열이라 색상이 있는 유채색이야."));
+GEN[32].push(TQ("검은색과 회색은 무엇으로 구별할까?", "명도의 차이", ["색상의 차이", "채도의 차이", "보색의 차이"], "둘 다 무채색이라 밝기로만 구별할 수 있어."));
+GEN[32].push(TQ("밝고 화사한 봄 축제 포스터를 만들려고 한다. 알맞은 배색은?", "명도와 채도가 높은 색", ["명도와 채도가 낮은 색", "검정과 어두운 회색", "어두운 남색과 갈색"], "고명도·고채도의 색은 밝고 경쾌한 느낌을 줘."));
+GEN[32].push(TQ("이야기 속 인물이 시련을 겪는 장면을 어둡고 무겁게 그리려고 한다. 알맞은 색은?", "명도와 채도가 낮은 색", ["명도와 채도가 높은 색", "무지개처럼 다양한 순색", "아주 밝은 분홍과 노랑"], "저명도·저채도의 색은 어둡고 가라앉은 분위기를 만들어."));
+GEN[32].push(TQ("다음 중 명도가 가장 높은 색은?", "⟪#D3E1F7 아주 밝은 파랑⟫", ["⟪#7CA6EA 밝은 파랑⟫", "⟪#2A6FDB 파랑⟫", "⟪#14326B 어두운 파랑⟫"], "같은 파랑이지만 흰색에 가까울수록 명도가 높아."));
+GEN[32].push(TQ("다음 중 명도가 가장 낮은 색은?", "⟪#2A0608 아주 어두운 빨강⟫", ["⟪#8C1515 어두운 빨강⟫", "⟪#E03030 빨강⟫", "⟪#F4A6A6 밝은 빨강⟫"], "검정에 가까울수록 명도가 낮아."));
+GEN[32].push(TQ("다음 중 채도가 가장 높은 색은?", "⟪#F01010 선명한 빨강⟫", ["⟪#C43C3C 조금 탁한 빨강⟫", "⟪#A05F5F 탁한 빨강⟫", "⟪#8A7676 회색에 가까운 빨강⟫"], "회색이 적게 섞일수록 맑고 선명해."));
+GEN[32].push(TQ("다음 중 채도가 가장 낮은 색은?", "⟪#8C8672 회색에 가까운 노랑⟫", ["⟪#FFC400 선명한 노랑⟫", "⟪#D4AE2C 조금 탁한 노랑⟫", "⟪#AE9850 탁한 노랑⟫"], "회색에 가까워질수록 채도가 낮아."));
+GEN[32].push(TQ("네 가지 색 견본 가운데 무채색은?", "⟪#8C8C8C 회색⟫", ["⟪#96643C 갈색⟫", "⟪#5082B4 탁한 파랑⟫", "⟪#DC82A0 분홍⟫"], "색상이 느껴지지 않고 밝기만 있는 색이 무채색이야."));
+GEN[32].push(TQ("네 가지 색 견본 가운데 유채색은?", "⟪#A54646 탁한 빨강⟫", ["⟪#1E1E1E 검정⟫", "⟪#787878 회색⟫", "⟪#D2D2D2 밝은 회색⟫"], "탁해 보여도 빨강이라는 색상이 있으면 유채색이야."));
+GEN[32].push(TQ("다음 중 순색에 가장 가까운 색은?", "⟪#0090FD 선명한 파랑⟫", ["⟪#B4D8F6 연한 파랑⟫", "⟪#5F8098 탁한 파랑⟫", "⟪#0A3358 어두운 파랑⟫"], "흰색, 회색, 검정이 섞이지 않은 가장 선명한 파랑을 찾으면 돼."));
+GEN[32].push(TQ("⟪#C41E1E 빨강⟫ 이 색에서 색상은 그대로 두고 명도를 높인 색은?", "⟪#F29A9A 밝은 빨강⟫", ["⟪#5A0C0C 어두운 빨강⟫", "⟪#F5E08C 밝은 노랑⟫", "⟪#A5C3F2 밝은 파랑⟫"], "빨강 계열이면서 더 밝은 색을 골라야 해."));
+GEN[32].push(TQ("⟪#1E80E0 파랑⟫ 이 색에서 색상은 그대로 두고 채도를 낮춘 색은?", "⟪#5F80A0 탁한 파랑⟫", ["⟪#0078FF 더 선명한 파랑⟫", "⟪#C03030 빨강⟫", "⟪#3CA03C 초록⟫"], "파랑 계열이면서 회색이 섞여 탁해진 색을 골라야 해."));
+GEN[32].push(TQ("⟪#3C3C3C 어두운 회색⟫ ⟪#C8C8C8 밝은 회색⟫ 두 색은 무엇이 다를까?", "명도", ["색상", "채도", "색상과 채도"], "둘 다 무채색이라 명도만 달라."));
+GEN[32].push(TQ("⟪#FC1D01 빨강⟫ ⟪#0090FD 파랑⟫ 두 순색을 구별해 주는 가장 뚜렷한 차이는?", "색상", ["회색이 섞인 정도", "흰색이 섞인 정도", "검정이 섞인 정도"], "빨강과 파랑은 색의 종류, 곧 색상이 달라."));
+GEN[33] = []; UNITS[33] = '미술. 색상환과 색의 관계';
+GEN[33].push(TQ("색상이 변하는 순서대로 색을 둥글게 늘어놓은 것은?", "색상환", ["명도표", "팔레트", "무채색표"], "'환(環)'은 고리라는 뜻이야. 색의 고리지."));
+GEN[33].push(TQ("수업에서 배운 색상환은 몇 가지 색으로 이루어졌을까?", "20색", ["7색", "11색", "14색"], "11은 명도의 단계 수, 14는 빨강과 노랑의 채도 단계 수야."));
+GEN[33].push(TQ("색상환에 들어가지 않는 색은?", "회색", ["청록", "귤색", "자주"], "무채색에는 색상이 없어서 색상환에 들어가지 않아."));
+GEN[33].push(TQ("20색상환에서 빨강과 노랑 사이에 있는 색은?", "주황", ["파랑", "초록", "보라"], "빨강 → 다홍 → 주황 → 귤색 → 노랑 순서로 이어져."));
+GEN[33].push(TQ("20색상환에서 노랑과 녹색 사이에 있는 색은?", "연두", ["자주", "남색", "다홍"], "노랑 → 노란연두 → 연두 → 풀색 → 녹색 순서야."));
+GEN[33].push(TQ("색상환에서 서로 가까이 있는 색은?", "유사색", ["보색", "반대색", "무채색"], "'비슷한 색'이라는 뜻이야. 빨강과 다홍이 유사색이지."));
+GEN[33].push(TQ("색상환에서 정확히 마주 보는 두 색의 관계는?", "보색", ["유사색", "순색", "무채색"], "원의 지름으로 이은 두 색이 보색이야."));
+GEN[33].push(TQ("색상환에서 보색과 그 가까이에 있는, 멀리 떨어진 색들을 부르는 말은?", "반대색", ["유사색", "무채색", "순색"], "보색은 정확히 마주 보는 한 색이고, 반대색은 그 주변 색까지 넓게 가리켜."));
+GEN[33].push(TQ("보색끼리 나란히 놓으면 어떤 효과가 있을까?", "서로를 돋보이게 한다.", ["서로 비슷해 구별되지 않는다.", "둘 다 무채색으로 바뀐다.", "둘 다 흐릿하고 탁해 보인다."], "대비가 강해서 두 색이 더 또렷하고 선명해 보여."));
+GEN[33].push(TQ("유사색끼리 배색하면 주로 어떤 느낌이 들까?", "부드럽고 통일감이 있다.", ["강하게 대비되어 튄다.", "색상이 전혀 느껴지지 않는다.", "늘 어둡고 무거워 보인다."], "비슷한 색끼리는 자연스럽게 어울려."));
+GEN[33].push(TQ("빨강의 보색은?", "청록", ["주황", "연지", "노랑"], "20색상환에서 빨강의 맞은편에 청록이 있어."));
+GEN[33].push(TQ("노랑의 보색은?", "남색", ["연두", "주황", "빨강"], "20색상환에서 노랑의 맞은편은 남색이야."));
+GEN[33].push(TQ("다음 중 유사색끼리 짝 지은 것은?", "파랑과 감청", ["파랑과 주황", "빨강과 청록", "연두와 보라"], "나머지는 모두 마주 보는 보색 관계야."));
+GEN[33].push(TQ("다음 중 보색끼리 짝 지은 것은?", "주황과 파랑", ["주황과 귤색", "녹색과 초록", "보라와 남보라"], "나머지는 색상환에서 바로 이웃한 유사색이야."));
+GEN[33].push(TQ("초록 잎 사이의 빨간 꽃이 유난히 눈에 띄는 까닭은?", "두 색의 대비가 강해서", ["두 색이 유사색이라서", "두 색이 모두 무채색이라서", "두 색의 색상이 같아서"], "초록 계열과 빨강은 색상환에서 반대쪽에 있어 서로를 돋보이게 해."));
+GEN[33].push(TQ("⟪#FC1D01 빨강⟫ 이 색의 보색은?", "⟪#0293A4 청록⟫", ["⟪#FD5101 다홍⟫", "⟪#FDE202 노랑⟫", "⟪#CE0154 자주⟫"], "색상환에서 빨강과 정확히 마주 보는 색은 청록이야."));
+GEN[33].push(TQ("⟪#FDE202 노랑⟫ 이 색의 보색은?", "⟪#002BCD 남색⟫", ["⟪#FEBC02 귤색⟫", "⟪#A3C700 연두⟫", "⟪#FC1D01 빨강⟫"], "색상환에서 노랑과 정확히 마주 보는 색은 남색이야."));
+GEN[33].push(TQ("⟪#FD8701 주황⟫ 이 색의 보색은?", "⟪#0090FD 파랑⟫", ["⟪#FDE202 노랑⟫", "⟪#FC1D01 빨강⟫", "⟪#5BB71E 풀색⟫"], "주황의 맞은편에는 파랑이 있어."));
+GEN[33].push(TQ("⟪#4C0198 보라⟫ 이 색의 보색은?", "⟪#A3C700 연두⟫", ["⟪#002BCD 남색⟫", "⟪#CE0154 자주⟫", "⟪#0293A4 청록⟫"], "보라의 맞은편에는 연두가 있어."));
+GEN[33].push(TQ("⟪#0090FD 파랑⟫ 이 색의 유사색은?", "⟪#0066F4 감청⟫", ["⟪#FD8701 주황⟫", "⟪#FC1D01 빨강⟫", "⟪#FDE202 노랑⟫"], "파랑 바로 옆에는 감청과 바다색이 있어."));
+GEN[33].push(TQ("⟪#FDE202 노랑⟫ 이 색의 유사색은?", "⟪#FEBC02 귤색⟫", ["⟪#002BCD 남색⟫", "⟪#4C0198 보라⟫", "⟪#0293A4 청록⟫"], "노랑 바로 옆에는 귤색과 노란연두가 있어."));
+GEN[33].push(TQ("⟪#028E5E 초록⟫ 이 색의 유사색은?", "⟪#099730 녹색⟫", ["⟪#E20330 연지⟫", "⟪#CE0154 자주⟫", "⟪#FD8701 주황⟫"], "초록 바로 옆에는 녹색과 청록이 있어."));
+GEN[33].push(TQ("다음 중 유사색으로 이루어진 배색은?", "⟪#FC1D01 빨강⟫ ⟪#FD5101 다홍⟫", ["⟪#FC1D01 빨강⟫ ⟪#0293A4 청록⟫", "⟪#FDE202 노랑⟫ ⟪#002BCD 남색⟫", "⟪#FD8701 주황⟫ ⟪#0090FD 파랑⟫"], "색상환에서 이웃한 두 색을 찾으면 돼. 나머지는 모두 보색이야."));
+GEN[33].push(TQ("다음 중 보색으로 이루어진 배색은?", "⟪#DDE203 노란연두⟫ ⟪#1701A2 남보라⟫", ["⟪#FC1D01 빨강⟫ ⟪#FD5101 다홍⟫", "⟪#0090FD 파랑⟫ ⟪#0066F4 감청⟫", "⟪#FDE202 노랑⟫ ⟪#FEBC02 귤색⟫"], "색상환에서 정확히 마주 보는 두 색을 찾으면 돼."));
 // ================== 과목별 문제 모으기와 보상 (뮤·세레비) ==================
 // 과목을 더할 때: 새 단원 번호를 GEN·UNITS 에 만들고(eng_bank.js 참고) 아래에 한 줄 더한다. keys 는 문제를 뽑는 묶음, w 는 세는 말, sec 는 급소를 노리는 시간(초), link 는 통신 대전 제한 시간(초)
 // 문제는 '문제 글'로 구별한다. 그래서 문제를 더하거나 순서를 바꿔도 학생 기록이 어긋나지 않는다(문제 글을 고치면 새 문제로 센다).
@@ -10017,6 +10090,7 @@ const SUBJECTS = [
   { id: 'math', name: '수학', units: [7, 8, 9, 10, 11, 12], keys: [7, '8a', '8b', 9, 10, '11a', '11b', 12], w: '유형', sec: 15, link: 20, reward: { id: 233, lv: 50, shiny: 1, say: '도형과 숫자로 이루어진 포켓몬이\n네 계산을 지켜보고 있었단다. 색이 특별하구나!' } },
   { id: 'tech', name: '기술', units: TECH_OPEN, keys: TECH_OPEN, locked: TECH_ALL.filter(u => !TECH_OPEN.includes(u)), w: '문제', sec: 8, link: 10, reward: { id: 212, lv: 50, shiny: 1, say: '강철처럼 단단한 몸을 지닌 포켓몬이\n네 기술 실력에 반해 찾아왔단다. 색이 특별하구나!' } },
   { id: 'sci', name: '과학', units: [28, 29, 30, 31], keys: [28, 29, 30, 31], w: '문제', sec: 8, link: 10, reward: { id: 197, lv: 50, shiny: 1, say: '달빛의 파동을 받아 진화한다는 포켓몬이\n네 과학 실력을 알아보고 찾아왔단다. 색이 특별하구나!' } },
+  { id: 'art', name: '미술', units: [32, 33], keys: [32, 33], w: '문제', sec: 8, link: 10, reward: { id: 235, lv: 50, shiny: 1, say: '꼬리를 붓 삼아 그림을 그리는 포켓몬이\n네 색 감각에 반해 찾아왔단다. 색이 특별하구나!' } },
 ];
 { // 수학의 소단원과 과목별 단원 이름표
   const up = (k, u, old) => { SUBS[k] = [u, MATH_SUBS[old]]; };
@@ -10031,13 +10105,13 @@ const modeName = () => (MODES.find(m => m[0] === (S && S.mode || 'kor')) || MODE
 const qSubject = () => { const m = S && S.mode || 'kor'; return m === 'mix' ? pick(SUBJECTS) : SUBJECTS.find(s => s.id === m) || SUBJECTS[0]; }; // 랜덤은 과목을 먼저 고르게 뽑는다
 const enPlain = s => { // 글로 옮길 때: 영어의 밑줄 표시, 수학의 분수·지수·순환마디 표시를 보통 글자로 바꾼다
   s = String(s == null ? '' : s); if (s[0] === '\u2063') return s.replace(/\u2063/g, '').replace(/[{}]/g, '');
-  if (s[0] === '\u2064') return s.replace(/\u2064/g, '');
+  if (s[0] === '\u2064') return s.replace(/\u2064/g, '').replace(/⟪#\w+ ([^⟫]+)⟫/g, '[$1]');
   const wrap = x => /[ +−×÷]/.test(x.trim()) ? `(${x})` : x;
   return s.replace(/\[([^\[\]|]*)\|([^\[\]|]*)\]/g, (m, a, b) => `${wrap(a)}/${wrap(b)}`).replace(/⟨(\d+)⟩/g, '($1 반복)').replace(/\^\{([^}]*)\}/g, '^($1)').replace(/⟦([^¦]*)¦([^⟧]*)⟧/g, '{ $1, $2 }');
 };
 // 문제와 해설이 창보다 길면 넘치지 않을 때까지 글자를 줄인다
 function quizFit(el) { for (const z of [1, .94, .88, .82, .76, .7, .64]) { el.querySelectorAll('.qrow, .qo, .qf').forEach(x => { x.style.zoom = z; }); if (el.scrollHeight - el.clientHeight <= 2) return; } }
-const plainHtml = s => String(s).slice(1).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\n/g, '<br>'); // 기술·과학 문제: 글자를 기울이지 않는다
+const plainHtml = s => String(s).slice(1).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\n/g, '<br>').replace(/⟪(#\w+) ([^⟫]+)⟫ ?/g, '<span class="sw"><em style="background:$1"></em><small>$2</small></span>'); // 기술·과학 문제: 글자를 기울이지 않는다. 미술의 색 견본은 ⟪#색번호 이름⟫
 function enHtml(s) { return '<span class="en">' + String(s).slice(1).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\{([^}]*)\}/g, '<u>$1</u>').replace(/\n/g, '<br>') + '</span>'; }
 const QBOOK = (() => { // [{ key: 다섯 글자, text: 문제, ans: 정답, u, i, sub }]
   const hash = s => { let h = 5381, g = 52711; for (let i = 0; i < s.length; i++) { const c = s.charCodeAt(i); h = Math.imul(h, 33) ^ c; g = Math.imul(g, 31) + c | 0; } return (((h >>> 0) * 4096 + (g >>> 20)) % 60466176).toString(36).padStart(5, '0'); };
@@ -10097,9 +10171,9 @@ function unitRows() {
   return out;
 }
 // 색이 다른 포켓몬: 그림 이름 뒤에 * 를 붙여 부른다 (도감과 저장에는 보통 이름만 쓴다)
-const SHINY_HUE = { 149: 95, 233: 150, 130: 0, 212: 0, 197: 0 };
-// 색을 돌리지 않고 직접 정한 색: 붉은 갸라도스(파란 몸만 붉게), 초록 핫삼(붉은 몸만 초록으로), 푸른 고리 블래키(노란 고리만 푸르게)
-const SHINY_PAL = { 130: { '57,90,214': [214, 49, 49] }, 212: { '214,66,66': [90, 181, 57] }, 197: { '140,123,0': [41, 115, 206] } };
+const SHINY_HUE = { 149: 95, 233: 150, 130: 0, 212: 0, 197: 0, 235: 0 };
+// 색을 돌리지 않고 직접 정한 색: 붉은 갸라도스(파란 몸만 붉게), 초록 핫삼(붉은 몸만 초록으로), 푸른 고리 블래키(노란 고리만 푸르게), 하늘색 루브도(노란 부분만 하늘색으로)
+const SHINY_PAL = { 130: { '57,90,214': [214, 49, 49] }, 212: { '214,66,66': [90, 181, 57] }, 197: { '140,123,0': [41, 115, 206] }, 235: { '189,173,66': [90, 181, 206] } };
 for (const id of Object.keys(SHINY_HUE)) { const k = g2sp(+id); Object.defineProperty(SP, k + '*', { value: SP[k], enumerable: false }); }
 const skin = m => m.shiny && SP[m.sp + '*'] ? m.sp + '*' : m.sp;
 function shinyPal(sp, pal) {
