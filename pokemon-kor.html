@@ -5514,7 +5514,8 @@ const F2 = (() => {
   function flowerTile(th, frame) {
     return mk('f' + th + frame, c => {
       const t = TH[th]; ground(c, t, 2);
-      [[2, 3, '#f0506a'], [10, 9, '#ffffff'], [11, 2, '#f8c838'], [3, 10, '#ffffff']].forEach(([x, y, col], i) => {
+      [[2, 3, '#f0506a'], [10, 9, '#ffffff'], [11, 2, '#f8c838'], [3, 10, '#ffffff']].forEach(([x, y, c0], i) => {
+        const col = t.fl ? t.fl[i] : c0; // fl: 마을 꽃 색(johto_look.js)
         const o = frame && i % 2 ? 1 : 0;
         P(c, x + 1, y + 3, shade(t.g, -.3), 1, 2);
         draw(c, FLOWER, { p: col, y: '#e89a20' }, x + o, y);
@@ -5642,7 +5643,7 @@ function drawWorld(now) {
   const tx0 = Math.max(0, Math.floor(camX / 16)), ty0 = Math.max(0, Math.floor(camY / 16)), wf = Math.floor(now / 500) % 2;
   for (let ty = ty0; ty <= ty0 + 10 && ty < CUR.h; ty++) for (let tx = tx0; tx <= tx0 + 15 && tx < CUR.w; tx++) ctx.drawImage(tileFor(tileAt(tx, ty), tx, ty, wf), tx * 16 - camX, ty * 16 - camY);
   if (CUR.ship) drawShip(CUR.ship.x * 16 - camX, CUR.ship.y * 16 - camY + Math.round(Math.sin(now / 700)));
-  if (CUR.look) for (const b of CUR.blds) ctx.drawImage(KBLD(b), b.x * 16 - camX, b.y * 16 - camY);
+  if (CUR.look) for (const b of CUR.blds) { ctx.drawImage(KBLD(b), b.x * 16 - camX, b.y * 16 - camY); JDECO(b, b.x * 16 - camX, b.y * 16 - camY, now); }
   for (const b of CUR.blds) {
     const em = b.emblem || ({ C: '+', M: 'M' })[b.roof]; if (!em) continue;
     const x = (b.x + b.w / 2) * 16 - camX, y = (b.y + 1) * 16 - camY;
@@ -7446,7 +7447,8 @@ function drawKWater(sx, sy, now) {
   for (let x = 0; x < 16; x += 3) { const o = (Math.floor(now / 70) + x * 5) % 12; ctx.fillStyle = '#a8dcfa'; ctx.fillRect(sx + x, sy - 4 + o, 1, 7); }
   ctx.fillStyle = '#ffffff'; for (let x = 0; x < 16; x += 4) ctx.fillRect(sx + x + (Math.floor(now / 120) % 2), sy + 14, 3, 2);
 }
-const kGymCol = () => { const d = Object.values(CUR.warps).find(w => /^gymK\d$/.test(w.to)); return KGYMS[d ? +d.to.slice(4) : 0].col; };
+const kGymCol = () => { const j = Object.values(CUR.warps).find(w => /^gym\d$/.test(w.to)); if (j) return GYM_COL[+j.to.slice(3)]; // 성도 체육관
+  const d = Object.values(CUR.warps).find(w => /^gymK\d$/.test(w.to)); return KGYMS[d ? +d.to.slice(4) : 0].col; };
 
 // ================== 관동 2단계 앞부분: 이야기·행동 ==================
 PALS.LK3 = { h: '#2e5a3a', a: '#2e5a3a', c: '#6ab86a', p: '#3a7a4a' };
@@ -7831,6 +7833,9 @@ const KBLD = (() => {
     panel(c, x, y, w, h, col) { P(c, x, y, col, w, h); P(c, x, y + 6, shade(col, .28), w, 1); P(c, x, y + 7, shade(col, -.16), w, 1); for (let i = 8; i < w; i += 16) P(c, x + i, y, shade(col, -.12), 1, h); },
     plaster(c, x, y, w, h, col) { P(c, x, y, col, w, h); for (let i = 0; i < w; i++) if ((i * 7) % 11 < 2) P(c, x + i, y + 6 + (i * 13) % 18, shade(col, -.07), 2, 1); },
     plank(c, x, y, w, h, col) { P(c, x, y, col, w, h); for (let j = 3; j < h; j += 4) { P(c, x, y + j, shade(col, -.17), w, 1); P(c, x + (j * 9) % w, y + j - 3, shade(col, -.17), 1, 3); } },
+    hanok(c, x, y, w, h, col, L) { P(c, x, y, col, w, h); for (let i = 0; i < w; i++) if ((i * 7) % 13 < 2) P(c, x + i, y + 8 + (i * 11) % 14, shade(col, -.06), 2, 1); for (let i = 14; i < w - 8; i += 16) { P(c, x + i - 1, y, shade(L.trim, -.35), 3, h); P(c, x + i - 1, y, L.trim, 2, h); } P(c, x, y + 7, shade(L.trim, -.35), w, 2); P(c, x, y + 7, L.trim, w, 1); },
+    mud(c, x, y, w, h, col) { P(c, x, y, col, w, h); for (let i = 0; i < w * 1.4; i++) { const a = (i * 37) % w, b = (i * 23) % h; P(c, x + a, y + b, shade(col, i % 3 ? -.13 : .2), Math.min(1 + i % 3, w - a), 1); } },
+    dam(c, x, y, w, h, col) { WALLS.plaster(c, x, y, w, h, col); WALLS.stone(c, x, y + 19, w, h - 19, '#8c8a8c'); P(c, x, y + 18, '#4c4a4c', w, 1); },
     log(c, x, y, w, h, col) { for (let j = 0; j < h; j += 5) { P(c, x, y + j, col, w, 5); P(c, x, y + j, shade(col, .22), w, 1); P(c, x, y + j + 3, shade(col, -.15), w, 1); P(c, x, y + j + 4, shade(col, -.42), w, 1); } },
     stone(c, x, y, w, h, col) { P(c, x, y, shade(col, -.3), w, h); for (let j = 0, r = 0; j < h; j += 6, r++) for (let i = -(r % 2) * 5, n = r; i < w; n++) { const bw = [10, 7, 9, 12][n % 4], a = Math.max(0, i), b = Math.min(w, i + bw - 1); if (b > a) { P(c, x + a, y + j, shade(col, [0, .08, -.08, .03][(n + r) % 4]), b - a, Math.min(5, h - j)); P(c, x + a, y + j, shade(col, .2), b - a, 1); } i += bw; } },
   };
@@ -7845,6 +7850,31 @@ const KBLD = (() => {
     }
     P(c, inset, top, k, W - inset * 2, 1); P(c, inset + 1, top + 1, lt, W - inset * 2 - 2, 2); P(c, inset + 1, top + 3, dk, W - inset * 2 - 2, 1);
     P(c, 0, bot - 3, lt, W, 1); P(c, 0, bot - 2, dk, W, 2); P(c, 0, bot, k, W, 1);
+  }
+  // 기와지붕(한옥): 세로 골, 하얀 용마루, 양 끝이 들린 처마
+  function roofGiwa(c, x0, W, top, bot, col, inset) {
+    const k = shade(col, -.6), dk = shade(col, -.32), lt = shade(col, .26), vl = shade(col, .45);
+    for (let x = 0; x < W; x++) {
+      const u = Math.abs(x - (W - 1) / 2) / (W / 2), up = Math.round(5 * u ** 7), e = Math.min(x, W - 1 - x), t = top + (e < inset ? Math.round((inset - e) * 1.3) + 1 : 0), b = bot - up, m = x % 5;
+      if (t >= b) continue;
+      P(c, x0 + x, t, [dk, lt, col, col, shade(col, -.14)][m], 1, b - t); for (let y = t + 3 + (m === 0 ? 2 : 0); y < b - 3; y += 6) if (m) P(c, x0 + x, y, shade(col, m === 1 ? .1 : -.2)); // 기왓장 마디
+      P(c, x0 + x, t, k); P(c, x0 + x, b - 3, k); P(c, x0 + x, b - 2, m === 0 ? k : vl); P(c, x0 + x, b - 1, m === 0 ? k : lt); P(c, x0 + x, b, k);
+    }
+    P(c, x0 + inset - 1, top - 1, k, W - inset * 2 + 2, 5); P(c, x0 + inset, top, lt, W - inset * 2, 1); P(c, x0 + inset, top + 1, '#f4f0e6', W - inset * 2, 1); P(c, x0 + inset, top + 2, dk, W - inset * 2, 1);
+    for (const x of [inset - 2, W - inset - 2]) { P(c, x0 + x, top - 2, k, 4, 6); P(c, x0 + x + 1, top - 1, lt, 2, 3); } // 용마루 끝
+  }
+  // 초가지붕: 둥근 볏짚과 새끼줄
+  function roofThatch(c, W, top, bot, col) {
+    const k = shade(col, -.6), n = bot - top;
+    for (let j = 0; j <= n; j++) {
+      const v = 1 - Math.min(1, j / (n * .8)), e = Math.round(13 * (1 - Math.sqrt(1 - v * v))), w = W - e * 2;
+      P(c, e, top + j, k, w, 1); P(c, e + 1, top + j, j < 5 ? shade(col, .16) : j > n - 7 ? shade(col, -.12) : col, w - 2, 1);
+      for (let i = 0; i < w - 6; i += 5) { const h = (i * 7 + j * 11) % 13; if (h < 5) P(c, e + 2 + i, top + j, shade(col, h < 2 ? .28 : -.2), 3, 1); }
+    }
+    P(c, 13, top, k, W - 26, 1); P(c, 9, top + 1, k, 4, 1); P(c, W - 13, top + 1, k, 4, 1);
+    for (let x = 10; x < W - 8; x += 12) for (let j = 2; j < n - 2; j++) P(c, x + (j / 5 | 0) % 2, top + j, shade(col, -.38)); // 새끼줄
+    for (const y of [top + 11, top + 21]) for (let x = 5; x < W - 5; x++) P(c, x, y + Math.round(Math.sin(x / 4)), shade(col, -.38));
+    for (let x = 1; x < W - 1; x += 2) P(c, x, bot, shade(col, -.3), 1, 1 + x * 7 % 3); // 처마 끝 볏짚
   }
   // 평평한 지붕: 난간과 옥상 바닥
   function roofFlat(c, W, top, bot, col) {
@@ -7873,25 +7903,36 @@ const KBLD = (() => {
     P(c, x, y, shade(col, -.4), w, 1);
   }
   function build(b, dx, id) {
-    const t = b.roof, L0 = KLOOK[id], L = L0.wcs ? { ...L0, wc: L0.wcs[t] } : L0, W = b.w * 16, cv = document.createElement('canvas'); cv.width = W; cv.height = 64; const c = cv.getContext('2d');
-    const col = t === 'G' ? kGymCol() : L.roof[t] || ROOF[t], dX = dx * 16;
-    (WALLS[L.wall] || WALLS.brick)(c, 2, 32, W - 4, 32, L.wc);
+    const t = b.roof, L0 = { ...KLOOK[id], ...((KLOOK[id].byEm || {})[b.emblem] || {}) }, L = L0.wcs ? { ...L0, wc: L0.wcs[t] } : L0, shp = (L.roofs || {})[t] || ((t === 'H' || t === 'C') && L.flat !== t ? 'hip' : 'flat'), W = b.w * 16, cv = document.createElement('canvas'); cv.width = W; cv.height = 64; const c = cv.getContext('2d');
+    const col = t === 'G' ? kGymCol() : L.roofc || L.roof[t] || ROOF[t], dX = dx * 16;
+    (WALLS[L.wall] || WALLS.brick)(c, 2, 32, W - 4, 32, L.wc, L);
     P(c, 2, 58, shade(L.base, -.4), W - 4, 1); P(c, 2, 59, L.base, W - 4, 5); for (let x = 7; x < W - 3; x += 9) P(c, x, 59, shade(L.base, -.22), 1, 5); P(c, 2, 59, shade(L.base, .25), W - 4, 1);
     for (const x of [2, W - 6]) for (let y = 32; y < 58; y += 6) { P(c, x, y, L.trim, 4, 5); P(c, x, y + 5, shade(L.trim, -.3), 4, 1); } // 모서리 돌
     P(c, 1, 32, shade(L.wc, -.55), 1, 32); P(c, W - 2, 32, shade(L.wc, -.55), 1, 32);
     if (L.deco === 'wave') for (let x = 6; x < W - 6; x++) if (Math.abs(x - dX - 8) > 9) P(c, x, 55 + Math.round(Math.sin(x * Math.PI / 6)), '#6cbce8', 1, 2); // 물결 띠
     for (let i = 0; i < b.w; i++) { const x = i * 16 + 2; if (i === dx) continue; if (i === 0 || i === b.w - 1 || t !== 'H') win(c, x + (i === 0 ? 4 : i === b.w - 1 ? -4 : 0), 42, L, t === 'H'); }
     door(c, dX, 48, L, t);
-    if ((t === 'H' || t === 'C') && L.flat !== t) roofHip(c, W, 2, 35, col, 9); else roofFlat(c, W, 1, 35, col);
+    if (L.pagoda) { // 여러 층 탑: 위층이 좁다
+      const x = 14; P(c, x, 9, shade(L.wc, -.5), W - x * 2, 14); P(c, x + 1, 9, L.wc, W - x * 2 - 2, 14); for (let i = x + 1; i < W - x; i += 9) P(c, i, 9, L.trim, 2, 14);
+      roofGiwa(c, 6, W - 12, 3, 13, col, 9); roofGiwa(c, 0, W, 20, 36, col, 6); P(c, W / 2 - 1, 0, '#e8c050', 2, 4);
+    } else if (shp === 'giwa') roofGiwa(c, 0, W, 3, 36, col, 8); else if (shp === 'thatch') roofThatch(c, W, 2, 34, col); else if (shp === 'hip') roofHip(c, W, 2, 35, col, 9); else roofFlat(c, W, 1, 35, col);
     P(c, 2, 36, 'rgba(20,10,20,.28)', W - 4, 3); // 처마 그늘
-    if (t === 'H' && !L.flat) { const x = W - 20; P(c, x, 0, shade(L.wc, -.55), 9, 13); WALLS.brick(c, x + 1, 2, 7, 10, L.wc); P(c, x, 0, L.trim, 9, 2); P(c, x, 2, shade(L.trim, -.35), 9, 1); }
+    if (t === 'H' && !L.flat && shp === 'hip') { const x = W - 20; P(c, x, 0, shade(L.wc, -.55), 9, 13); WALLS.brick(c, x + 1, 2, 7, 10, L.wc); P(c, x, 0, L.trim, 9, 2); P(c, x, 2, shade(L.trim, -.35), 9, 1); }
     if (t === 'M') awning(c, 3, 37, W - 6, col);
     if (t === 'C') awning(c, dX - 3, 41, 22, col);
     if (t === 'G') { for (const x of [dX - 5, dX + 16]) { P(c, x, 38, shade(L.trim, -.5), 5, 26); P(c, x + 1, 38, L.trim, 3, 26); P(c, x + 3, 38, shade(L.trim, -.18), 1, 26); } P(c, dX - 7, 37, shade(L.trim, -.5), 30, 5); P(c, dX - 6, 38, L.trim, 28, 3); }
     if (L.deco === 'port' && t === 'H') draw(c, ['..rwwr..', '.rrwwrr.', 'rr....rr', 'ww....ww', 'ww....ww', 'rr....rr', '.rrwwrr.', '..rwwr..'], { r: '#e04838', w: '#fbf6ea' }, dX + 19, 45); // 구명 튜브
     if (L.deco === 'flag' && t !== 'M') for (let i = 0, x = 6; x < W - 8; x += 6, i++) { const col = ['#e8505c', '#f8a038', '#f8dc48', '#58b860', '#4898e0', '#9464d0'][i % 6]; P(c, x, 37, col, 5, 2); P(c, x + 1, 39, col, 3, 1); P(c, x + 2, 40, col); } // 무지개 깃발
-    if (L.deco === 'lamp') { const x = dX + 17; P(c, x - 1, 45, 'rgba(255,214,110,.35)', 7, 9); P(c, x, 45, '#241c34', 5, 1); P(c, x, 46, '#ffd870', 5, 5); P(c, x + 2, 46, '#241c34', 1, 5); P(c, x, 51, '#241c34', 5, 1); } // 등불
+    if (L.deco === 'lamp' && !(t === 'G' && L.roofs)) { const x = dX + 17; P(c, x - 1, 45, 'rgba(255,214,110,.35)', 7, 9); P(c, x, 45, '#241c34', 5, 1); P(c, x, 46, '#ffd870', 5, 5); P(c, x + 2, 46, '#241c34', 1, 5); P(c, x, 51, '#241c34', 5, 1); } // 등불
     if (L.deco === 'beam' && t !== 'M') { P(c, 2, 39, shade(L.trim, -.2), W - 4, 2); P(c, 2, 39, L.trim, W - 4, 1); } // 들보
+    // ----- 성도 마을 장식 (johto_look.js) -----
+    if (L.deco === 'shrub' && t !== 'M') for (let x = 4; x < W - 9; x += 9) { if (x + 9 > dX - 1 && x < dX + 17) continue; P(c, x, 58, '#2c6434', 9, 6); P(c, x + 1, 56, '#2c6434', 7, 2); P(c, x + 1, 57, '#54a04c', 7, 5); for (const [a, b] of [[1, 57], [5, 56], [3, 60], [7, 60]]) { P(c, x + a, b, L.fcol[0], 2, 2); P(c, x + a, b, L.fcol[1]); } }
+    if (L.deco === 'eave') { P(c, 2, 38, '#2c7c6c', W - 4, 3); for (let x = 3; x < W - 4; x += 6) { P(c, x, 38, '#e8c050', 2, 1); P(c, x + 3, 39, '#e05040', 2, 1); } P(c, 2, 41, '#7c2820', W - 4, 1); } // 단청
+    if (L.deco === 'gold') { P(c, 2, 39, '#8c6420', W - 4, 3); P(c, 2, 39, '#f8d868', W - 4, 1); P(c, 2, 40, '#dca838', W - 4, 1); }
+    if (L.deco === 'sail') { for (let x = 6; x < W - 6; x++) if (Math.abs(x - dX - 8) > 9) P(c, x, 56 + Math.round(Math.sin(x * Math.PI / 6)), '#d4f0f8', 1, 1); if (t === 'H') draw(c, ['..aa..', '.a..a.', '..aa..', 'aaaaaa', '..aa..', 'a.aa.a', 'aaaaaa', '.aaaa.'], { a: '#f0f4f4' }, dX + 19, 44); } // 물결과 닻
+    if (L.columns) for (let i = 0; i <= b.w; i++) { const x = Math.min(W - 8, Math.max(2, i * 16 - 3)); if (x + 6 > dX && x < dX + 16) continue; P(c, x, 37, '#8c88a4', 6, 27); P(c, x + 1, 38, '#fdfcff', 4, 25); P(c, x + 4, 40, '#d0ccdc', 1, 21); P(c, x, 37, '#e8c458', 6, 3); P(c, x - 1, 61, '#c4c0d0', 8, 3); }
+    if (L.antenna) { const x = W - 18; for (const [w, y] of [[2, 0], [6, 8], [10, 16]]) P(c, x + 5 - w / 2, y, '#3c4458', w, 1); for (let y = 0; y < 24; y++) { const e = Math.round(y / 4); P(c, x + 5 - e, y, '#e8ecf4'); P(c, x + 4 + e, y, '#3c4458'); } P(c, x + 4, 0, '#f04848', 2, 2); }
+    if (L.light && b.emblem === L.light) { const x = W - 22; P(c, x, 3, '#24405c', 16, 34); for (let y = 6; y < 36; y += 6) P(c, x + 1, y, y / 6 % 2 ? '#e84c44' : '#fbfcfa', 14, 6); P(c, x + 12, 6, 'rgba(20,20,50,.2)', 3, 31); P(c, x - 1, 4, '#24405c', 18, 2); P(c, x + 3, 0, '#24405c', 10, 4); }
     return cv;
   }
   return b => {
@@ -7900,6 +7941,64 @@ const KBLD = (() => {
     return cache[k] = build(b, d || 0, id);
   };
 })();
+// ================== 성도 마을 모습 (kanto_look.js 의 KBLD 로 그린다) ==================
+// 값은 KLOOK 과 같고, 여기서 더한 것: roofs(건물 종류별 지붕 모양: giwa 기와 / thatch 초가 / flat 평평 / hip 경사), byEm(간판 글자별로 다른 값), ground.fl(꽃 색 4개)
+//  벽 재료 hanok(회벽과 나무 기둥) mud(황토벽) dam(아래는 돌담, 위는 회벽) / deco: shrub(벽 아래 꽃나무, fcol 꽃 색) eave(붉은 기둥 단청) gold(금빛 띠) sail(물결 띠와 닻)
+//  움직이는 것(풍차, 연기, 등대 불빛)은 아래 JDECO. 그림만 바꾼다. 지도 좌표·문·부딪힘은 그대로다.
+const GIWA = { H: 'giwa', C: 'giwa', M: 'giwa', B: 'giwa', G: 'giwa' };
+const JLOOK = {
+  town: { // 연두마을: 풍차가 있는 시골집
+    ground: { g: '#b4e67c', g2: '#98d062', path: '#ecd8a4', path2: '#d0b880', fl: ['#f8d848', '#ffffff', '#f8a8c0', '#ffffff'] },
+    wall: 'plank', wc: '#f6ecd0', trim: '#8c6844', base: '#a8a090', roof: { H: '#7cab48', B: '#4c8c5c' }, roofs: { B: 'hip' }, mill: '9' },
+  bunsu: { // 무궁시티: 무궁화가 핀 아담한 마을
+    ground: { g: '#bce69c', g2: '#a0d080', path: '#f0e0cc', path2: '#d4bea4', t3: '#7cc464', fl: ['#f08cb8', '#fbe4f0', '#e86ca4', '#ffffff'] }, pave: 'cobble',
+    wall: 'plaster', wc: '#fdf6f2', trim: '#c8809c', base: '#b8a4a4', roof: { H: '#d87ca0', C: '#d84848', M: '#3a6ad0' }, deco: 'shrub', fcol: ['#f49cc4', '#c8285c'] },
+  cycle: { // 도라지시티: 보랏빛 도라지꽃과 나무 기와집
+    ground: { g: '#98d480', g2: '#80c06c', path: '#d8c49c', path2: '#b8a07c', fl: ['#8c6cd8', '#b89cf0', '#7858c8', '#f4f0ff'] },
+    wall: 'hanok', wc: '#f4ead4', trim: '#7c5234', base: '#8c8880', roof: { H: '#64589c', C: '#c04040', M: '#3860b8', B: '#54487c' }, roofs: GIWA, deco: 'shrub', fcol: ['#9478e0', '#f4e8a0'], byEm: { 탑: { pagoda: 1, wc: '#a87848' } } },
+  expo: { // 고동마을: 숯을 굽는 통나무집
+    ground: { g: '#a4cc78', g2: '#8cb464', path: '#c4a880', path2: '#a48860', t1: '#1c3c1c', t2: '#3a6a2c', t3: '#68943c' },
+    wall: 'log', wc: '#8c6444', trim: '#dcc09c', base: '#5c5650', roof: { H: '#5c4c44', C: '#bc4440', M: '#345ca4', B: '#4c4a50' }, smoke: 'H' },
+  ineq: { // 금빛시티: 황금빛 큰 건물과 보도블록
+    ground: { g: '#d0e48c', g2: '#b8d070', path: '#ece4cc', path2: '#c8b890', blk: 'tree', t1: '#2c5420', t2: '#4c8430', t3: '#8cb848', fl: ['#f8c838', '#fff0a0', '#f0a030', '#ffffff'] }, pave: 'slab',
+    wall: 'panel', wc: '#f4e0a0', trim: '#fffaf0', base: '#a08c68', roof: { H: '#c08a30', C: '#d84848', M: '#3a68c8', B: '#d8a430' }, flat: 'H', deco: 'gold', byEm: { 탑: { antenna: 1, wc: '#e8eaf0', roofc: '#6c7c9c' }, '?': { wc: '#e8b0c8', roofc: '#a84c84' } } },
+  func: { // 인주시티: 단풍과 붉은 기둥의 전통 기와집
+    ground: { g: '#dcd488', g2: '#c4b86c', path: '#e4ccb0', path2: '#c4a484', t1: '#6c2418', t2: '#cc4c2c', t3: '#f49440', fl: ['#e8582c', '#f8b840', '#d83c2c', '#fbe8b0'] }, pave: 'slab',
+    wall: 'hanok', wc: '#fbf2e0', trim: '#b83c2c', base: '#a09888', roof: { H: '#585c68', C: '#c44040', M: '#3860b4', B: '#484c5c' }, roofs: GIWA, deco: 'eave', byEm: { 탑: { pagoda: 1, wc: '#74645c', trim: '#4c3c38', roofc: '#48403e', deco: '' }, 金: { pagoda: 1, wc: '#fbf2e0', roofc: '#b88828' } } },
+  harbor: { // 담청시티: 흰 벽과 푸른 지붕의 항구
+    ground: { g: '#a8e4c0', g2: '#8cd0a8', path: '#e0dcd0', path2: '#b8b4a8' }, pave: 'brick',
+    wall: 'plaster', wc: '#fbfcfa', trim: '#4c84b8', base: '#7c8ca0', roof: { H: '#3c94c4', C: '#d84c4c', M: '#3464c0', B: '#2c6c9c' }, deco: 'port', light: '등' },
+  island: { // 진청시티: 바닷가 절벽의 돌집
+    ground: { g: '#b0dca8', g2: '#98c890', path: '#ece0bc', path2: '#ccbc94', t1: '#14403c', t2: '#24705c', t3: '#58a478' },
+    wall: 'stone', wc: '#8c9cac', trim: '#f0f4f4', base: '#54626e', roof: { H: '#2c5c84', C: '#cc4848', M: '#3a68bc' }, deco: 'sail', byEm: { 약: { roofc: '#3c8c6c' } } },
+  pita: { // 황토마을: 황토벽과 초가지붕
+    ground: { g: '#c4d888', g2: '#a8c06c', path: '#d8a878', path2: '#b8845a', fl: ['#f8c848', '#ffffff', '#e87840', '#fff0b0'] },
+    wall: 'mud', wc: '#d0985c', trim: '#6c4830', base: '#9c8468', roof: { H: '#dcb45c', C: '#c04840', M: '#3c60ac' }, roofs: { H: 'thatch', C: 'giwa', M: 'giwa', G: 'giwa' } },
+  prob: { // 검은먹시티: 먹빛 기와와 돌담
+    ground: { g: '#a4bc9c', g2: '#8ca484', path: '#c0bcb8', path2: '#94908e', blk: 'tree', t1: '#141c20', t2: '#2c4440', t3: '#58746c', fl: ['#f8f4ec', '#d0d4dc', '#e86464', '#ffffff'] }, pave: 'cobble',
+    wall: 'dam', wc: '#f0ece2', trim: '#3c3838', base: '#5c5c60', roof: { H: '#3c4048', C: '#a83c3c', M: '#34549c' }, roofs: GIWA, deco: 'lamp' },
+  plateau: { // 석영고원: 흰 대리석과 금빛의 전당
+    ground: { g: '#c4d4c8', g2: '#acbcb0', path: '#f0eef4', path2: '#c4c0d0', blk: 'tree', t1: '#1c3438', t2: '#38606a', t3: '#74a0a0', fl: ['#f8d860', '#ffffff', '#a8b8f0', '#ffffff'] }, pave: 'slab',
+    wall: 'panel', wc: '#f4f2f8', trim: '#e0b850', base: '#9c98b0', glass: ['#5c60b8', '#b4b8f4'], roof: { C: '#d04850', B: '#4c4888' }, deco: 'gold', byEm: { '★': { columns: 1 } } },
+  sea: { wall: 'stone', wc: '#6c747c', trim: '#a8b0b4', base: '#444c54', roof: { B: '#4c545c' }, ground: {} }, // 소용돌이섬 입구
+  kroute10: { wall: 'panel', wc: '#d4d8dc', trim: '#f4f6f8', base: '#74787e', roof: { B: '#c8a02c' }, ground: {}, byEm: { 전: { antenna: 1 } } }, // 발전소
+};
+Object.assign(KLOOK, JLOOK);
+for (const id in JLOOK) { TH['look_' + id] = { ...TH[MAPS[id].theme], ...JLOOK[id].ground, pave: JLOOK[id].pave }; MAPS[id].look = 'look_' + id; }
+
+// 건물 위에서 움직이는 것. x, y 는 화면에서 건물 왼쪽 위
+function JDECO(b, x, y, now) {
+  const L = JLOOK[CUR.id]; if (!L || x < -120 || x > 260 || y < -90 || y > 190) return;
+  const W = b.w * 16, R = (px, py, col, w = 1, h = 1) => { ctx.fillStyle = col; ctx.fillRect(Math.round(px), Math.round(py), w, h); };
+  if (L.mill && b.roof === 'H' && b.y === +L.mill) { // 풍차 날개
+    const cx = x + W / 2, cy = y + 17, a = now / 1400; ctx.save(); ctx.translate(cx, cy);
+    for (let i = 0; i < 4; i++) { ctx.save(); ctx.rotate(a + i * Math.PI / 2); ctx.fillStyle = '#5c4028'; ctx.fillRect(-1, 0, 2, 21); ctx.fillStyle = '#6c5030'; ctx.fillRect(1, 5, 7, 16); ctx.fillStyle = '#fbf6e6'; ctx.fillRect(2, 6, 5, 14); ctx.fillStyle = '#d8ccac'; for (let j = 9; j < 20; j += 4) ctx.fillRect(2, j, 5, 1); ctx.restore(); }
+    ctx.restore(); R(cx - 3, cy - 3, '#4c3420', 6, 6); R(cx - 2, cy - 2, '#d8a040', 4, 4); R(cx - 2, cy - 2, '#f8d888', 2, 1);
+  }
+  if (L.smoke === b.roof) for (let i = 0; i < 4; i++) { const k = (now / 3200 + i / 4) % 1, s = 3 + Math.round(k * 5); ctx.globalAlpha = .55 * (1 - k); R(x + W - 16 + Math.sin(k * 5 + i) * 3 + k * 6 - s / 2, y - 1 - k * 20 - s / 2, '#f0eeea', s, s); } // 숯 굽는 연기
+  if (L.light && b.emblem === L.light) { const on = Math.sin(now / 500) > -.2; ctx.globalAlpha = on ? .28 : .1; ctx.fillStyle = '#fff0a0'; ctx.beginPath(); ctx.arc(x + W - 14, y + 1, 10, 0, 7); ctx.fill(); ctx.globalAlpha = 1; R(x + W - 17, y - 1, on ? '#fff6b8' : '#d8b850', 6, 5); } // 등대 불빛
+  ctx.globalAlpha = 1;
+}
 // ================== 빠져 있던 야생 포켓몬 채우기 (뮤 151, 세레비 251 만 이벤트용으로 남겨 둔다) ==================
 // 지도와 트레이너를 다 만든 뒤에 넣는다. 그래서 트레이너 팀과 도감 번호는 그대로다. 숫자는 전국도감 번호
 {
