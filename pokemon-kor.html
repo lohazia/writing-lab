@@ -6226,7 +6226,7 @@ function drawWorld(now) {
     if (e.id === 'wellcat' || e.id === 'wellfree') { drawWellCats(sx, sy, now, e.id === 'wellcat'); continue; }
     if (e.kind === 'faketree') { NATURE.fakeTree(sx, sy, now); continue; }
     const bigSp = { legend: e.sp, friday: g2sp(131), redfish: g2sp(130) + '*', beasts: e.sp || 'beastO', sick: g2sp(181) }[e.kind];
-    if (bigSp) { const k = e.kind === 'faketree' ? 22 : 30; drawMon(bigSp, 'front', sx + 8 - k / 2, sy + 14 - k + (e.kind === 'faketree' ? Math.round(Math.sin(now / 150)) : Math.sin(now / 400) * 2), k); continue; }
+    if (bigSp) { const k = e.kind === 'faketree' ? 22 : [150, 181].includes(GOLD_ID[bigSp]) ? 24 : 30; drawMon(bigSp, 'front', sx + 8 - k / 2, sy + 14 - k + (e.kind === 'faketree' ? Math.round(Math.sin(now / 150)) : Math.sin(now / 400) * 2), k); continue; }
     ctx.fillStyle = '#0003'; ctx.fillRect(sx + 3, sy + 13, 10, 2);
     { const nf = e.mv && e.mv.p > .12 && e.mv.p < .88 ? ((e.x + e.y) % 2 ? 1 : 2) : 0; ctx.drawImage(chSprite(e.pal || 't3', e.dir || 'down', nf), sx, sy - 3, 16, 16); }
     if (e.alert) { ctx.fillStyle = '#fff'; ctx.fillRect(sx + 4, sy - 15, 8, 10); ctx.fillStyle = '#202028'; ctx.fillRect(sx + 4, sy - 15, 8, 1); ctx.fillRect(sx + 4, sy - 6, 8, 1); ctx.fillStyle = '#d02a2a'; ctx.fillRect(sx + 7, sy - 13, 2, 4); ctx.fillRect(sx + 7, sy - 8, 2, 1); }
