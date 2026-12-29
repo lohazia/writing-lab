@@ -301,6 +301,8 @@ button:focus-visible{outline:3px solid #6ab0ff;outline-offset:2px}
 .tcard[data-bg]{background-image:none}.tcard[data-bg=sky]{background:#8cc8f0;border-color:#3c78b0}.tcard[data-bg=pink]{background:#f4b4c8;border-color:#b85c80}.tcard[data-bg=leaf]{background:#7cb878;border-color:#38703c}.tcard[data-bg=sun]{background:linear-gradient(#f8c878,#e87858);border-color:#a84830}.tcard[data-bg=night]{background:radial-gradient(#fff6c0 8%,transparent 10%) 0 0/3.2cqw 3.2cqw,#2c3468;border-color:#141a40}.tcard[data-bg=gold]{background:linear-gradient(135deg,#f8e08c,#d09820 50%,#f8e08c);border-color:#8a6010}
 .tc-ttl{font-size:.62em;color:#a83c58;margin-right:.6em}
 .drow{padding:.15cqw 1cqw}.drow button{padding:.4cqw 0}
+
+.cosbox .dr{justify-content:space-between}.cosbox .dp img{height:36cqw}#ui .cosbox .crow{display:grid;grid-template-columns:1fr auto 20cqw;gap:1.4cqw;align-items:center;text-align:left;padding:.2cqw 1.4cqw;min-height:0;line-height:1.25;border-radius:1.2cqw;border:.4cqw solid transparent;background:none;font-weight:700;font-size:3cqw;color:var(--ink)}#ui .cosbox .crow small{font-size:2.3cqw;color:#7a7a90}#ui .cosbox .crow b{text-align:right;font-size:2.7cqw}#ui .cosbox .crow.on{background:#fff0b4;border-color:#d0a030}#ui .cosbox .crow.lock span{color:#8a8a98}
 .submitbox textarea{font-family:inherit;font-size:2.7cqw;line-height:1.55;word-break:keep-all;overflow-wrap:anywhere}.wm-goal{background:#ffd21e;box-shadow:0 0 0 .6cqw rgba(255,210,30,.45);animation:wmgoal .9s steps(2,jump-none) infinite;z-index:4}.wm-goal b{top:50%;left:150%;transform:translateY(-50%);color:#3a2a00;background:#ffd21e}@keyframes wmgoal{0%{opacity:1}100%{opacity:.25}}.en{font-family:'Noto Sans KR','Noto Sans CJK KR','Apple SD Gothic Neo','Malgun Gothic',Roboto,Arial,sans-serif;font-style:normal;word-spacing:normal;letter-spacing:0}.en u{text-underline-offset:.18em;text-decoration-thickness:.09em}.tc-t{padding:.1cqw 1.4cqw;border-radius:1cqw;color:#8a8aa8}.tc-t.on{background:#2a2a8a;color:#fff}.tc-t:only-child{background:none;color:#2a2a8a;padding:0}.tc-tabs{display:flex;gap:.8cqw}.tc-t[data-pg]{cursor:pointer}.tc-h{font-size:2.1cqw;color:#77738a}
 .tc-r{display:flex;align-items:center;justify-content:center;gap:.4cqw;min-height:0}.tcard .tc-info{font-size:2.7cqw;row-gap:.1cqw}.tcard .tc-info .nm{font-size:3.8cqw}.tcard .tc-hero{height:18cqw}.tcard{gap:.9cqw}.tc-b .bd{position:static;width:9.6cqw;height:9.6cqw}.tc-b .face{height:8.4cqw}.tc-b .slot{position:static;width:8.4cqw;height:8.4cqw;margin:1cqw;box-sizing:border-box;display:grid;place-items:center;font-style:normal;color:#b8b4a8;font-size:3cqw}
 .bp-art{position:relative;width:24cqw;height:24cqw;margin:0 auto 1cqw;display:grid;place-items:center}.badgepop .bp-art img{position:relative;width:23cqw;margin:0}.badgepop{overflow:hidden;min-width:34cqw;top:5%;padding:1.4cqw 3cqw}
@@ -7848,11 +7850,11 @@ function shopStock(kind) {
   if (kind === 'dept') return ['potion', 'spotion', 'hpotion', 'awake', 'parlyz', 'burnh', 'fullheal', 'ether', 'ball', 'sball', 'hball', 'revive'].concat(b >= 3 ? ['pencil', 'eraser', 'ruler', 'compass', 'protractor'] : [], b >= 5 ? ['xshare'] : []);
   return ITEM_ORDER.filter(id => list.includes(id));
 }
-async function shop(kind = 'basic') {
+async function itemShop(kind = 'basic') {
   let i = 0; const stock = shopStock(kind);
   while (true) {
     i = await chooseList({ title: kind === 'dept' ? '부등호 백화점' : '상점', sub: `소지금 ${S.money}원`, start: i, rows: stock.map(id => `<span class="grow">${ITEMS[id].name}<br><span class="sm">${ITEMS[id].desc}</span></span><span>${ITEMS[id].price}원</span><span class="sm" style="width:12%;text-align:right">×${S.bag[id] || 0}</span>`), foot: 'A: 1개 사기 · B: 나가기 · 배지가 늘수록 파는 물건이 많아져요' });
-    if (i < 0) return say('또 오세요!');
+    if (i < 0) return;
     const id = stock[i];
     if (S.money < ITEMS[id].price) { toast('돈이 부족해요!'); SFX.no(); continue; }
     S.money -= ITEMS[id].price; S.bag[id] = (S.bag[id] || 0) + 1; SFX.ball(); toast(`${jo(ITEMS[id].name, '을를')} 샀어요!`);
@@ -8592,7 +8594,7 @@ const heroBack = () => decoPic('back', myLook(), S && S.deco); // deco.js
 function chooseLook(first) {
   return new Promise(res => {
     const el = document.createElement('div'), n = LOOK_NAMES.length; let idx = myLook(), over = false; el.className = 'panel box lookbox';
-    el.innerHTML = `<h3><span>어떤 모습으로 할까?</span><small>${first ? '나중에 메뉴의 「꾸미기」에서 바꿀 수 있어요' : 'B: 취소'}</small></h3><div class="lks"></div>`;
+    el.innerHTML = `<h3><span>어떤 모습으로 할까?</span><small>${first ? '다른 캐릭터는 나중에 상점에서 살 수 있어요' : 'B: 취소'}</small></h3><div class="lks"></div>`;
     const bs = LOOK_NAMES.map((t, i) => { const b = document.createElement('button'); b.innerHTML = `<img src="${lookFront(i)}" alt=""><span>${t}</span>`; b.onclick = () => { if (idx === i) return done(i); idx = i; SFX.mv(); draw(); }; el.lastChild.appendChild(b); return b; });
     ui.appendChild(el);
     const draw = () => bs.forEach((b, i) => b.classList.toggle('on', i === idx));
@@ -10444,8 +10446,15 @@ const DECO_MASK = {"look0": ["data:image/webp;base64,UklGRnoOAABXRUJQVlA4TG0OAAA
 const dSolved = id => qCount(id)[0], dAll = () => SUBJECTS.reduce((n, s) => n + dSolved(s.id), 0), dBadge = () => S.badges.filter(Boolean).length + (S.kbadges || []).filter(Boolean).length;
 const byB = n => [() => dBadge() >= n, `배지 ${n}개`, () => `${dBadge()}/${n}`], byQ = (id, n) => [() => dSolved(id) >= n, `${SUBJECTS.find(s => s.id === id).name} ${n}${SUBJECTS.find(s => s.id === id).w === '유형' ? '유형' : '문제'} 맞히기`, () => `${dSolved(id)}/${n}`], byA = n => [() => dAll() >= n, `모든 과목 ${n}문제 맞히기`, () => `${dAll()}/${n}`];
 const byChamp = [() => !!S.champ, '성도 챔피언 되기', () => ''], byDex = n => [() => Object.keys(S.caught || {}).length >= n, `포켓몬 ${n}종 잡기`, () => `${Object.keys(S.caught || {}).length}/${n}`];
+// 코스튬(캐릭터·의상)은 상점에서 산다. S.own = { l: 산 캐릭터 번호, f: 산 의상 }. 처음 고른 캐릭터는 산 것으로 친다. [값, 팔기 시작하는 배지 수]
+const LOOK_PRICE = 5000, FIT_SHOP = { gym: [2000, 1], exp: [5000, 4], coat: [8000, 8] };
+function myOwn() { // 예전 저장: 지금 쓰는 캐릭터와 배지로 이미 열렸던 의상을 산 것으로 해 준다
+  const o = S.own; if (o && Array.isArray(o.l) && Array.isArray(o.f)) return o;
+  return S.own = { l: [myLook()], f: Object.keys(FIT_SHOP).filter(f => dBadge() >= FIT_SHOP[f][1] || (S.deco || {}).fit === f) };
+}
+const hasLook = v => myOwn().l.includes(v), byShop = f => [() => myOwn().f.includes(f), '상점의 「코스튬」에서 사기', () => ''];
 const DECO = {
-  fit: [['', '교복'], ['gym', '체육복', '', byB(1)], ['exp', '탐험가 옷', '', byB(4)], ['coat', '겨울 코트', '', byB(8)], ['han', '생활한복', '', byQ('kor', 150)], ['cape', '챔피언 망토', '', byChamp]], // 의상: 그림은 look_data.js 의 look1_gym·back1_gym, 필드 모습은 아래 FIT_SPEC
+  fit: [['', '교복'], ['gym', '체육복', '', byShop('gym')], ['exp', '탐험가 옷', '', byShop('exp')], ['coat', '겨울 코트', '', byShop('coat')], ['han', '생활한복', '', byQ('kor', 150)], ['cape', '챔피언 망토', '', byChamp]], // 의상: 그림은 look_data.js 의 look1_gym·back1_gym, 필드 모습은 아래 FIT_SPEC
   // [id, 이름, 색, 조건]. 조건이 없으면 처음부터 쓸 수 있다
   h: [['', '원래 색'], ['br', '밤색', '#8a5236'], ['bk', '검정', '#40404c'], ['gd', '금색', '#e8b850', byB(2)], ['bl', '파랑', '#5a7ed0', byB(4)], ['pk', '분홍', '#ec90b0', byB(6)], ['sv', '은색', '#b8c0d0', byB(8)], ['gn', '초록', '#58a878', byB(12)], ['rd', '빨강', '#d8503c', byB(16)]],
   t: [['', '원래 색'], ['wn', '자주', '#8a2c44'], ['gn', '초록', '#2f6e54'], ['sk', '하늘', '#5c98c8', byB(3)], ['vt', '보라', '#6a4a98', byB(5)], ['bk', '검정', '#3c3c48', byB(7)], ['or', '주황', '#d07838', byB(10)], ['pk', '분홍', '#d8809c', byB(13)], ['wh', '하양', '#d4d8e4', byB(16)]],
@@ -10520,18 +10529,56 @@ function decoMenu() {
     const rows = rowsK.map((k, i) => { const d = document.createElement('div'); d.className = 'drow'; d.innerHTML = `<span class="dk">${k === 'look' ? '캐릭터' : DNAME[k]}</span><button>◀</button><span class="dv"></span><button>▶</button>`; d.onclick = () => { r = i; draw(); }; const [a, b] = d.querySelectorAll('button'); a.onclick = e => { e.stopPropagation(); r = i; move(-1); }; b.onclick = e => { e.stopPropagation(); r = i; move(1); }; box.appendChild(d); return d; });
     ui.appendChild(el);
     const off2 = k => (k === 'fit' && !lookHasItem(sel.look)) || (k === 'i' && !lookHasItem(sel.look)) || (k === 'hat' && !lookHasHat(sel.look));
-    function apply() { if (sel.look) S.look = sel.look; else delete S.look; const d = {}; for (const k of DKEYS) { const o = DECO[k][sel[k]]; if (o[0] && dOpen(o)) d[k] = o[0]; else if (o[0] && cur[k]) d[k] = cur[k]; } for (const k of DKEYS) if (d[k]) cur[k] = d[k]; else delete cur[k]; if (Object.keys(d).length) S.deco = d; else delete S.deco; }
+    function apply() { if (hasLook(sel.look)) { if (sel.look) S.look = sel.look; else delete S.look; } const d = {}; for (const k of DKEYS) { const o = DECO[k][sel[k]]; if (o[0] && dOpen(o)) d[k] = o[0]; else if (o[0] && cur[k]) d[k] = cur[k]; } for (const k of DKEYS) if (d[k]) cur[k] = d[k]; else delete cur[k]; if (Object.keys(d).length) S.deco = d; else delete S.deco; }
     function move(n) { const k = rowsK[r]; if (off2(k)) return SFX.no(); const len = k === 'look' ? LOOK_NAMES.length : DECO[k].length; sel[k] = (sel[k] + n + len) % len; SFX.mv(); apply(); draw(); }
     function draw() {
       const see = {}; DKEYS.forEach(k => { see[k] = DECO[k][sel[k]][0]; }); // 잠긴 것도 미리 볼 수 있다
       img.src = picURL(decoPic('look', sel.look, see)); el.querySelector('.dttl').textContent = decoTitle(see); const g = cv.getContext('2d'); g.clearRect(0, 0, 96, 48); const keep = [S.look, S.deco]; S.look = sel.look; S.deco = see; g.drawImage(heroSprite('down', 0), 0, 0); g.drawImage(heroSprite('up', 0), 48, 0); [S.look, S.deco] = keep; if (!S.look) delete S.look; if (!S.deco) delete S.deco;
-      rowsK.forEach((k, i) => { const d = rows[i], o = k === 'look' ? [0, LOOK_NAMES[sel.look]] : DECO[k][sel[k]], lock = k !== 'look' && !dOpen(o); d.classList.toggle('on', i === r); d.classList.toggle('lock', lock); d.classList.toggle('off', off2(k)); d.querySelector('.dv').innerHTML = off2(k) ? '—' : `${o[2] ? `<i style="background:${o[2]}"></i>` : ''}${lock ? '🔒 ' : ''}${o[1]}`; });
-      const k = rowsK[r], o = k === 'look' ? null : DECO[k][sel[k]]; foot.textContent = off2(k) ? (k === 'hat' ? '초록 모자는 이미 모자를 쓰고 있어요.' : k === 'fit' ? '초록 모자는 의상을 갈아입을 수 없어요.' : '초록 모자는 소품색을 바꿀 수 없어요.') : o && !dOpen(o) ? `잠겨 있어요. 여는 방법: ${o[3][1]} ${o[3][2]() ? `(지금 ${o[3][2]()})` : ''}` : k === 'look' ? '누구로 모험할지 골라요.' : k === 'ttl' ? '트레이너 카드와 통신 대전에서 이름 앞에 나와요.' : k === 'card' ? '트레이너 카드의 테두리 색이에요.' : `${DECO[k].filter(dOpen).length}/${DECO[k].length}개 열림`;
+      rowsK.forEach((k, i) => { const d = rows[i], o = k === 'look' ? [0, LOOK_NAMES[sel.look]] : DECO[k][sel[k]], lock = k === 'look' ? !hasLook(sel.look) : !dOpen(o); d.classList.toggle('on', i === r); d.classList.toggle('lock', lock); d.classList.toggle('off', off2(k)); d.querySelector('.dv').innerHTML = off2(k) ? '—' : `${o[2] ? `<i style="background:${o[2]}"></i>` : ''}${lock ? '🔒 ' : ''}${o[1]}`; });
+      const k = rowsK[r], o = k === 'look' ? null : DECO[k][sel[k]]; foot.textContent = off2(k) ? (k === 'hat' ? '초록 모자는 이미 모자를 쓰고 있어요.' : k === 'fit' ? '초록 모자는 의상을 갈아입을 수 없어요.' : '초록 모자는 소품색을 바꿀 수 없어요.') : o && !dOpen(o) ? `잠겨 있어요. 여는 방법: ${o[3][1]} ${o[3][2]() ? `(지금 ${o[3][2]()})` : ''}` : k === 'look' ? hasLook(sel.look) ? '누구로 모험할지 골라요. 다른 캐릭터는 상점의 「코스튬」에서 살 수 있어요.' : '아직 없는 캐릭터예요. 상점의 「코스튬」에서 살 수 있어요.' : k === 'ttl' ? '트레이너 카드와 통신 대전에서 이름 앞에 나와요.' : k === 'card' ? '트레이너 카드의 테두리 색이에요.' : `${DECO[k].filter(dOpen).length}/${DECO[k].length}개 열림`;
     }
     const done = () => { if (over) return; over = true; off(); el.remove(); if (CUR) save(); res(); };
     const off = pushHandler(a => { if (a === 'up') { r = (r + rows.length - 1) % rows.length; SFX.mv(); draw(); } else if (a === 'down') { r = (r + 1) % rows.length; SFX.mv(); draw(); } else if (a === 'left') move(-1); else if (a === 'right' || a === 'a') move(1); else if (a === 'b') { SFX.sel(); done(); } });
     draw();
   });
+}
+
+// ----- 상점의 코스튬 코너 -----
+function costumeList(start) { // 고른 줄의 번호, 닫으면 -1
+  return new Promise(res => {
+    const rows = [...LOOK_NAMES.map((n, v) => ({ n, v, price: LOOK_PRICE })), ...Object.keys(FIT_SHOP).map(f => ({ n: dGet('fit', f)[1], f, price: FIT_SHOP[f][0], need: FIT_SHOP[f][1] }))];
+    rows.forEach(o => { o.own = o.f ? myOwn().f.includes(o.f) : hasLook(o.v); o.lock = !o.own && o.need > dBadge(); });
+    const el = document.createElement('div'); el.className = 'panel box decobox cosbox'; let r = start, over = false;
+    el.innerHTML = `<h3><span>코스튬</span><small>소지금 ${S.money.toLocaleString()}원 · B: 닫기</small></h3><div class="dc"><div class="dp"><img alt=""></div><div class="dr"></div></div><div class="df"></div>`;
+    const box = el.querySelector('.dr'), img = el.querySelector('img'), foot = el.querySelector('.df');
+    const D = rows.map((o, i) => { const b = document.createElement('button'); b.className = 'crow' + (o.lock ? ' lock' : ''); b.innerHTML = `<span>${o.lock ? '🔒 ' : ''}${o.n}</span><small>${o.f ? '의상' : '캐릭터'}</small><b>${o.own ? '가지고 있음' : o.price.toLocaleString() + '원'}</b>`; b.onclick = () => { if (r === i) return fin(i); r = i; SFX.mv(); draw(); }; box.appendChild(b); return b; });
+    const draw = () => { const o = rows[r]; D.forEach((b, i) => b.classList.toggle('on', i === r)); img.src = picURL(o.f ? decoPic('look', myLook() || 1, { ...S.deco, fit: o.f }) : decoPic('look', o.v, S.deco));
+      foot.textContent = o.own ? '이미 가지고 있어요. 고르면 바로 입어요.' : o.lock ? `배지 ${o.need}개를 모으면 살 수 있어요. (지금 ${dBadge()}개)` : S.money < o.price ? `${(o.price - S.money).toLocaleString()}원이 더 있어야 해요. 승부에서 이기면 돈을 받아요.` : o.f && !myLook() ? '초록 모자는 의상을 입을 수 없어요. 다른 캐릭터가 입을 수 있어요.' : '한 번 사면 「꾸미기」에서 언제든 갈아입을 수 있어요.'; };
+    const fin = i => { if (over) return; if (i >= 0) { const o = rows[i]; if (!o.own && (o.lock || S.money < o.price)) return SFX.no(); } over = true; off(); el.remove(); SFX.sel(); res(i < 0 ? null : { ...rows[i], i }); };
+    ui.appendChild(el);
+    const off = pushHandler(a => { if (a === 'up') { r = (r + rows.length - 1) % rows.length; SFX.mv(); draw(); } else if (a === 'down') { r = (r + 1) % rows.length; SFX.mv(); draw(); } else if (a === 'a') fin(r); else if (a === 'b') fin(-1); });
+    draw();
+  });
+}
+async function costumeShop() {
+  let at = 0;
+  for (;;) {
+    const o = await costumeList(at); if (!o) return; at = o.i;
+    if (!o.own) {
+      const warn = o.f && !myLook() ? '\n(지금 캐릭터인 초록 모자는 입을 수 없다.)' : '';
+      await say(`${jo(o.n, '은는')} ${o.price.toLocaleString()}원입니다. 사시겠어요?${warn}`, { wait: false }); const yes = await yesno(); hideTb(); if (!yes) continue;
+      S.money -= o.price; if (o.f) myOwn().f.push(o.f); else myOwn().l.push(o.v); save(); SFX.ball(); toast(`${jo(o.n, '을를')} 샀어요!`);
+      if (o.f && !myLook()) continue;
+      await say('지금 바로 바꿔 입을까요?', { wait: false }); const now = await yesno(); hideTb(); if (!now) continue;
+    }
+    if (o.f && !myLook()) { SFX.no(); toast('초록 모자는 의상을 입을 수 없어요.'); continue; }
+    if (o.f) S.deco = { ...S.deco, fit: o.f }; else if (o.v) S.look = o.v; else delete S.look;
+    save(); toast('갈아입었어요!');
+  }
+}
+async function shop(kind = 'basic') {
+  let i = 0;
+  for (;;) { i = await choose(['물건 사기', '코스튬 보기', '나가기'], { start: i, style: { right: '1.5%', bottom: '40%' } }); if (i === 0) await itemShop(kind); else if (i === 1) await costumeShop(); else return say('또 오세요!'); }
 }
 // ================== 문제 과목 고르기, 수학판 저장 코드 옮겨 오기, 달리기·빠른 도구 ==================
 async function subjectMenu(first) {
@@ -11102,7 +11149,7 @@ function worldMap(region) {
 }
 function startWorld() {
   mathImport(S);
-  kBadges(); if (!S.flags.silverRule) { S.flags.silverRule = 1; if (S.champ) S.flags.silverOld = 1; } // 이미 챔피언이던 저장은 은빛산에 계속 들어갈 수 있다
+  kBadges(); myOwn(); if (!S.flags.silverRule) { S.flags.silverRule = 1; if (S.champ) S.flags.silverOld = 1; } // 이미 챔피언이던 저장은 은빛산에 계속 들어갈 수 있다
   for (const m of [...(S.party || []), ...(S.box || [])]) if (m && SP[m.sp] && m.lvl < 100 && m.xp >= need(m.lvl, m)) m.xp = need(m.lvl, m) - 1; // 성장 유형이 바뀐 포켓몬의 경험치 보정
   setTimeout(() => S.linkTrade ? tradeResume() : tradeEvoLater(), 1500);
   if (!S.keys.map && (S.flags.rival1 || S.badges.some(Boolean))) S.keys.map = 1; // 예전 저장: 지도 지급
