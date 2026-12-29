@@ -2888,7 +2888,7 @@ API.hide1.m.warps[API.hide1.get(14, 1)].x = 13; API.hide1.m.warps[API.hide1.get(
   door(a, 3, 2, 4, 'H', 2, 'home'); door(a, 13, 2, 5, 'B', 2, 'lab', { emblem: '연' }); door(a, 3, 9, 4, 'H', 1, 'townH2');
   a.rect(5, 6, 5, 7, '=').rect(15, 6, 15, 7, '=').rect(5, 7, 10, 7, '=').rect(4, 13, 10, 13, '=');
   a.rect(14, 11, 16, 13, '~').set(13, 10, '*').set(17, 10, '*').rect(15, 14, 17, 14, '*');
-  a.sign(12, 12, '연두마을\n모든 계산이 시작되는 곳');
+  a.sign(12, 12, '연두마을\n새 학기 첫날처럼 설레는 마을');
   gateGuard(a, 10, 1, 11, 1, () => S.party.length > 0, '연구소 조수: 잠깐! 포켓몬 없이 풀숲에 들어가면 위험해!\n오른쪽 연구소의 공박사님께 먼저 가 봐.', '연구소 조수: 북쪽 29번 도로를 지나면 무궁시티야. 조심해!', 'guard', 'aide');
   gateGuard(a, 20, 7, 19, 6, () => S.badges.every(Boolean), '경비원: 동쪽은 석영고원으로 가는 26·27번 도로야.\n배지 8개를 모두 모은 트레이너만 갈 수 있어!', '경비원: 배지 8개! 석영고원으로 가는 길이 열렸다!');
   a.ent({ id: 'tkid', kind: 'npc', x: 7, y: 11, dir: 'down', pal: 'kid', wander: true, lines: ['START(Shift 키)를 누르면 메뉴가 열려!', '"오답노트"에 틀린 문제가 다 모인대. 시험 전에 꼭 봐!', '29번 도로 중간에서 서쪽으로 빠지면 46번 도로가 나와. 보물이 숨어 있대!', '턱이 진 언덕은 위에서 아래로 뛰어내릴 수만 있어. 돌아가는 길을 찾아봐!'] });
@@ -2917,7 +2917,7 @@ townGen('expo', { name: '고동마을', theme: 'town', unit: '2a', w: 22, h: 18,
   { x: 2, y: 11, w: 4, roof: 'M', d: 2, to: 'mart', ret: 1, arrive: [4, 6] }, { x: 13, y: 11, w: 4, roof: 'H', d: 1, to: 'expoH' }, { x: 7, y: 12, w: 3, roof: 'B', d: 1, to: 'well', emblem: '井' }] });
 gateGuard(API.expo, 5, 6, 4, 6, () => S.flags.wellClear, '로켓단 조무래기: 체육관 관장? 지금 우물에서 우리 일을 막으러 갔다가 혼쭐났지~\n덤비려면 우물로 와라! 히히!', '관장 정윤이 체육관으로 돌아왔다!', 'grunt', 'expogrunt');
 gateGuard(API.expo, 11, 16, 12, 16, () => S.badges[1], '경비원: 남쪽 너도밤나무숲은 길이 험해. 인섹트배지가 있어야 지나갈 수 있어!', '경비원: 인섹트배지 확인! 숲의 작은 나무는 가위로 자르면 돼.', 'guard', 'expoS');
-API.expo.sign(9, 6, '고동마을\n거듭제곱으로 쑥쑥 크는 마을');
+API.expo.sign(9, 6, '고동마을\n볼 장인의 망치 소리가 물결처럼 퍼지는 마을');
 // 인섹트배지를 받고 남쪽(너도밤나무숲) 길로 나갈 때 라이벌을 만난다
 API.expo.ev(11, 16, 'rival2', () => rivalBattle(2), () => S.badges[1]);
 // 너도밤나무숲
@@ -2928,7 +2928,7 @@ routeGen('route4', { name: '34번 도로', theme: 'plain', unit: '2b', w: 26, h:
 townGen('ineq', { name: '금빛시티', theme: 'casino', unit: '2b', w: 30, h: 24, exits: ['N', 'S'], blds: [
   { x: 2, y: 2, w: 6, roof: 'G', d: 3, to: 'gym2', emblem: 'Ⅱ' }, { x: 8, y: 2, w: 6, roof: 'B', d: 3, to: 'radio1', emblem: '탑' }, { x: 17, y: 2, w: 4, roof: 'C', d: 2, to: 'center', ret: 1 }, { x: 23, y: 2, w: 4, roof: 'H', d: 1, to: 'ineqFlower', emblem: '꽃' },
   { x: 2, y: 14, w: 6, roof: 'M', d: 3, to: 'dept', emblem: '백' }, { x: 8, y: 14, w: 4, roof: 'H', d: 1, to: 'ineqBike', emblem: '자' }, { x: 17, y: 14, w: 6, roof: 'B', d: 3, to: 'casino', emblem: '?' }, { x: 24, y: 14, w: 4, roof: 'H', d: 1, to: 'ineqH' }] });
-API.ineq.sign(13, 11, '금빛시티\n크고 작음이 분명한 대도시');
+API.ineq.sign(13, 11, '금빛시티\n라디오 전파가 온 나라로 뻗어 가는 대도시');
 API.ineq.ent({ id: 'ineqn', kind: 'npc', x: 20, y: 9, dir: 'down', pal: 't2', wander: true, lines: ['방송탑 1층에서 퀴즈를 5문제 연속으로 맞히면 라디오 카드를 준대!', '자전거 가게 아저씨가 공짜로 자전거를 빌려준다던데?', '너도밤나무숲 동쪽으로 빠지면 36번 도로를 돌아 34번 도로로 올 수 있대.', '튜브가 생기면 길가의 연못 한가운데 섬에도 가 봐. 물건이 놓여 있더라!'] });
 routeGen('route5', { name: '35번 도로', theme: 'plain', unit: 3, w: 26, h: 36, cx: 2, wild: ['sheep', 'dog', 'bird', 'mouse'], lv: [14, 17], ends: [['N', 15], ['S', 13]], trainers: 4, items: [['hpotion', 1], ['hball', 1]], hidden: [['hball', 1]], flowers: 8, seed: 83 });
 { const a = API.route5, W = a.m.w; a.rect(2, 1, W - 3, 2, 'T'); a.set(15, 1, '=').set(15, 2, '=').set(15, 3, '='); a.ent({ id: 'fakeTree', kind: 'faketree', x: 15, y: 2, dir: 'down' }); relocate(a, 4); }
@@ -2936,7 +2936,7 @@ routeGen('route5', { name: '35번 도로', theme: 'plain', unit: 3, w: 26, h: 36
 townGen('func', { name: '인주시티', theme: 'plain', unit: 3, w: 26, h: 20, exits: ['N', 'W', 'E'], blds: [
   { x: 2, y: 2, w: 6, roof: 'G', d: 3, to: 'gym3', emblem: 'Ⅲ' }, { x: 8, y: 2, w: 4, roof: 'M', d: 2, to: 'mart', ret: 1, arrive: [4, 6] }, { x: 16, y: 2, w: 4, roof: 'C', d: 2, to: 'center', ret: 1 },
   { x: 2, y: 12, w: 6, roof: 'B', d: 3, to: 'burn1', emblem: '탑' }, { x: 8, y: 12, w: 4, roof: 'H', d: 1, to: 'funcH' }, { x: 16, y: 12, w: 6, roof: 'B', d: 3, to: 'gold1', emblem: '金' }] });
-API.func.sign(14, 9, '인주시티\n모든 것이 대응하는 도시').sign(10, 16, '불탄탑\n오래전 화재로 불탄 탑');
+API.func.sign(14, 9, '인주시티\n주황 노을과 파란 하늘이 마주 보는 도시').sign(10, 16, '불탄탑\n오래전 화재로 불탄 탑');
 gateGuard(API.func, 19, 16, 20, 16, () => S.keys.gfeather, '수행자: 이 방울탑은 황금 깃털을 가진 자만 오를 수 있다.', '수행자: 황금 깃털…! 올라가거라.', 'monk', 'goldguard');
 gateGuard(API.func, 24, 10, 23, 9, () => S.badges[5], '경비원: 동쪽 42번 도로는 위험해. 스틸배지를 얻고 와!\n(서쪽 담청시티 → 남쪽 바다 → 진청시티 순서로 가 보렴)', '경비원: 스틸배지! 동쪽으로 가도 좋아.');
 routeGen('route6', { name: '38번 도로', theme: 'plain', unit: 4, w: 44, h: 21, cx: 2, pond: 1, wild: ['tri', 'spider', 'fighter', 'owl'], lv: [18, 21], ends: [['E', 7], ['W', 6], ['S', 22]], trainers: 5, items: [['hpotion', 1], ['hball', 1]], hidden: [['ether', 1]], flowers: 5, seed: 97 });
@@ -2946,7 +2946,7 @@ townGen('harbor', { name: '담청시티', theme: 'lake', unit: '5a', w: 24, h: 2
   { x: 2, y: 11, w: 4, roof: 'M', d: 2, to: 'mart', ret: 1, arrive: [4, 6] }, { x: 7, y: 11, w: 4, roof: 'H', d: 1, to: 'harborH' }, { x: 15, y: 11, w: 5, roof: 'B', d: 2, to: 'light1', emblem: '등' }] });
 API.harbor.rect(2, 17, 21, 20, '~').rect(12, 16, 12, 16, '=');
 gateGuard(API.harbor, 5, 6, 4, 6, () => S.flags.cured, '체육관 문에 쪽지가 붙어 있다.\n"전룡이 아파서 등대에 있습니다. — 관장 원지"', '관장 원지가 체육관으로 돌아왔다!', 'guard', 'harborgym');
-API.harbor.sign(10, 8, '담청시티\n작은 배와 큰 배가 꼭 닮은 항구');
+API.harbor.sign(10, 8, '담청시티\nWelcome! 온 세상의 배를 반기는 항구');
 routeGen('sea', { old: 1, name: '바닷길', theme: 'lake', unit: 4, w: 24, h: 32, wild: ['fish', 'croc'], waterWild: ['fish', 'octo', 'croc', 'fish'], lv: [20, 24], ends: [['N', 12], ['S', 12]], trainers: 4, tlist: [{ title: '수영 선수', name: '파도', pal: 'swim', team: [['fish', 22], ['octo', 22]], line: '직각으로 꺾어 헤엄치면 피타고라스 거리!', lose: '빗변으로 갔어야 했어!' }, { title: '수영 선수', name: '물결', pal: 'swim', team: [['croc', 23]], line: '진청시티까지 경주하자!', lose: '내가 졌다!' }, { title: '낚시꾼', name: '바다', pal: 'swim', team: [['fish', 21], ['fish', 21], ['fish2', 24]], line: '닮은 물고기만 잡혀…', lose: '넓이비는 1 : 4였구나…' }, { title: '수영 선수', name: '해류', pal: 'swim', team: [['octo', 24]], line: '바다 동굴 소문 알아?', lose: '은빛 깃털이 있어야 들어간대.' }], items: [['hpotion', 1]], trees: 0, seed: 109 });
 { const a = API.sea; for (let y = 2; y <= 29; y++) for (let x = 2; x <= 21; x++) if (a.get(x, y) !== 'T') a.set(x, y, '~'); a.rect(3, 13, 7, 16, '.').rect(4, 14, 6, 15, ','); a.rect(15, 20, 19, 24, '.'); a.m.ents.forEach(e => { if (e.kind === 'item') { e.x = 5; e.y = 13; } });
   a.bld(15, 20, 3, 'B', 1, 'seacave', 7, 12, { emblem: '洞' }); a.rect(16, 24, 16, 24, '.');
@@ -2955,7 +2955,7 @@ routeGen('sea', { old: 1, name: '바닷길', theme: 'lake', unit: 4, w: 24, h: 3
 townGen('island', { name: '진청시티', theme: 'lake', unit: 4, w: 22, h: 18, exits: ['N'], blds: [
   { x: 2, y: 2, w: 6, roof: 'G', d: 3, to: 'gym4', emblem: 'Ⅳ' }, { x: 14, y: 2, w: 4, roof: 'C', d: 2, to: 'center', ret: 1 },
   { x: 2, y: 11, w: 4, roof: 'M', d: 2, to: 'mart', ret: 1, arrive: [4, 6] }, { x: 14, y: 11, w: 4, roof: 'H', d: 1, to: 'pharmacy', emblem: '약' }, { x: 7, y: 11, w: 4, roof: 'H', d: 1, to: 'islandH' }] });
-API.island.sign(10, 6, '진청시티\n똑같은 모양의 바위들이 있는 섬');
+API.island.sign(10, 6, '진청시티\n파도가 오랜 세월 바위를 조각한 섬');
 routeGen('route7', { name: '42번 도로', theme: 'plain', unit: '5b', w: 44, h: 21, cx: 2, pond: 1, wild: ['dino', 'fish', 'catpsy', 'ghost'], lv: [25, 28], ends: [['W', 6], ['E', 8]], trainers: 5, items: [['hpotion', 2], ['candy', 1]], hidden: [['hball', 2]], flowers: 4, seed: 131 });
 // 황토마을
 townGen('pita', { name: '황토마을', theme: 'town', unit: '5b', w: 22, h: 18, exits: ['W', 'N', 'E'], blds: [
@@ -2971,7 +2971,7 @@ routeGen('lake', { old: 1, name: '분노의호수', theme: 'lake', unit: '5b', w
 townGen('prob', { name: '검은먹시티', theme: 'casino', unit: 6, w: 24, h: 20, exits: ['N', 'W'], blds: [
   { x: 2, y: 2, w: 6, roof: 'G', d: 3, to: 'gym7', emblem: 'Ⅵ' }, { x: 15, y: 2, w: 4, roof: 'C', d: 2, to: 'center', ret: 1 },
   { x: 2, y: 12, w: 4, roof: 'M', d: 2, to: 'mart', ret: 1, arrive: [4, 6] }, { x: 15, y: 12, w: 4, roof: 'H', d: 1, to: 'probH' }] });
-API.prob.sign(9, 6, '검은먹시티\n0과 1 사이에서 모든 것이 결정되는 도시');
+API.prob.sign(9, 6, '검은먹시티\n용의 옛이야기가 대대로 전해지는 도시');
 gateGuard(API.prob, 12, 1, 13, 1, () => S.badges[7] || S.flags.denTrial, '검은먹시티 사람: 북쪽 용의굴은 체육관 관장의 허락이 있어야 들어갈 수 있어.', '용의굴로 가는 길이 열려 있다.', 'elder', 'denguard');
 // 26·27번 도로 → 승리의길 → 석영고원 → 은빛산
 routeGen('route27', { name: '26·27번 도로', theme: 'lake', unit: 0, w: 46, h: 21, cx: 2, wild: ['bird2', 'croc2', 'dog2', 'fighter', 'octo'], waterWild: ['fish2', 'octo2'], lv: [31, 35], ends: [['W', 7], ['E', 8], ['N', 23]], trainers: 6, items: [['hpotion', 2], ['revive', 1]], hidden: [['revive', 1]], water: [[12, 1, 15, 14], [26, 1, 27, 14]], flowers: 5, seed: 173 });
