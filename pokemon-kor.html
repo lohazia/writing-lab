@@ -5645,7 +5645,8 @@ function drawWorld(now) {
   if (CUR.ship) drawShip(CUR.ship.x * 16 - camX, CUR.ship.y * 16 - camY + Math.round(Math.sin(now / 700)));
   if (CUR.look) for (const b of CUR.blds) { ctx.drawImage(KBLD(b), b.x * 16 - camX, b.y * 16 - camY); JDECO(b, b.x * 16 - camX, b.y * 16 - camY, now); }
   for (const b of CUR.blds) {
-    const em = b.emblem || ({ C: '+', M: 'M' })[b.roof]; if (!em) continue;
+    if (drawSign(b, camX, camY)) continue;
+    const em = b.emblem; if (!em) continue;
     const x = (b.x + b.w / 2) * 16 - camX, y = (b.y + 1) * 16 - camY;
     if (y < -20 || y > 180 || x < -20 || x > 260) continue;
     ctx.fillStyle = '#fff'; ctx.fillRect(x - 9, y - 7, 18, 14); ctx.fillStyle = '#26263a'; ctx.fillRect(x - 9, y - 7, 18, 1); ctx.fillRect(x - 9, y + 6, 18, 1); ctx.fillRect(x - 9, y - 7, 1, 14); ctx.fillRect(x + 8, y - 7, 1, 14);
@@ -7999,6 +8000,67 @@ function JDECO(b, x, y, now) {
   if (L.light && b.emblem === L.light) { const on = Math.sin(now / 500) > -.2; ctx.globalAlpha = on ? .28 : .1; ctx.fillStyle = '#fff0a0'; ctx.beginPath(); ctx.arc(x + W - 14, y + 1, 10, 0, 7); ctx.fill(); ctx.globalAlpha = 1; R(x + W - 17, y - 1, on ? '#fff6b8' : '#d8b850', 6, 5); } // 등대 불빛
   ctx.globalAlpha = 1;
 }
+// ================== 건물 간판: 그림 + 이름 (문이 이어지는 곳의 지도 id 로 정한다) ==================
+// 새 건물: SIGN 에 '지도 id': ['이름', '그림', 간판 색]. 없는 건물(보통 민가)은 간판이 없다. 이름은 다섯 글자까지
+const SIGN = {
+  center: ['보건실', 'cross', '#d83c44'], mart: ['상점', 'bag', '#2c5cc4'],
+  lab: ['연구소', 'flask', '#2c7c54'], bunsuH: ['안내소', 'info', '#a85880'], cycleH: ['팬클럽', 'heart', '#b0487c'], mt1: ['도라지탑', 'pagoda', '#4c3c78'], expoH: ['볼 공방', 'hammer', '#6c4c34'], well: ['우물', 'drop', '#34607c'],
+  radio1: ['라디오타워', 'wave', '#3c4c70'], ineqFlower: ['꽃집', 'flower', '#3c8c50'], dept: ['백화점', 'bag', '#2c5cc4'], ineqBike: ['자전거', 'bike', '#b8582c'], casino: ['게임장', 'dice', '#8c3474'], ineqH: ['작명소', 'pen', '#7c5c2c'],
+  burn1: ['불탄탑', 'flame', '#3c302c'], gold1: ['방울탑', 'bell', '#8c6414'], funcH: ['무용실', 'note', '#a43c5c'], light1: ['등대', 'beam', '#24507c'], harborH: ['선원 집', 'anchor', '#2c5c84'], seacave: ['동굴', 'cave', '#3c4850'],
+  pharmacy: ['약국', 'pill', '#2c7c5c'], pitaShop: ['기념품', 'gift', '#a8482c'], league1: ['사천왕', 'star', '#3c3878'],
+  kvermNews: ['신문사', 'pen', '#2c4464'], kvermInn: ['여관', 'bed', '#7c4c3c'], ksaffDict: ['사전실', 'book', '#54546c'], kceruLib: ['자료관', 'book', '#2c6c9c'], krainShow: ['전시관', 'frame', '#7448a4'], krainHome: ['꽃차', 'cup', '#c0603c'],
+  kviolHall: ['쉼터', 'talk', '#443868'], kfuchHall: ['상담소', 'talk', '#a44870'], kcinnLab: ['연구소', 'flask', '#5c3430'], kcinnSpa: ['온천', 'spa', '#a43c24'], kpallLab: ['연구소', 'flask', '#3c6c48'], kviriSchool: ['학교', 'cap', '#3c5c30'], kpewtMus: ['박물관', 'column', '#484c58'], kpower: ['발전소', 'bolt', '#8c6810'],
+};
+// 간판 재질: wood 나무판 / board 현판(어두운 판과 금테) / metal 밝은 판 / stone 돌판
+const SIGN_MAT = { town: 'wood', bunsu: 'wood', cycle: 'board', expo: 'wood', ineq: 'metal', func: 'board', harbor: 'metal', island: 'stone', sea: 'stone', pita: 'wood', prob: 'board', plateau: 'board', kverm: 'metal', ksaff: 'metal', kceru: 'metal', krain: 'metal', kviol: 'stone', kfuch: 'wood', kcinn: 'stone', kpall: 'wood', kviri: 'wood', kpewt: 'stone', kroute10: 'metal' };
+const drawSign = (() => {
+  const cache = {}, FONT = 'bold 8px "Noto Sans KR","Noto Sans CJK KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif';
+  const probe = document.createElement('canvas').getContext('2d');
+  // 그림은 10×10 칸 기준. a 는 주된 색, d 는 바탕색(파낸 자리)
+  const ICON = {
+    cross: p => { p.R(3.5, 1, 3, 8); p.R(1, 3.5, 8, 3); }, bag: p => { p.L('M3.2 4 V2.8 A1.8 1.8 0 0 1 6.8 2.8 V4', 1); p.F('M1.6 3.8 H8.4 L9 9.2 H1 Z'); p.L('M3.4 5.4 Q5 7.6 6.6 5.4', .8, p.d); },
+    flask: p => { p.F('M3.6 .8 H6.4 V1.8 H6 V4 L9 8.4 Q9 9.4 8.2 9.4 H1.8 Q1 9.4 1 8.4 L4 4 V1.8 H3.6 Z'); p.F('M3.6 6 H6.4 L7.8 8.3 H2.2 Z', p.d); p.C(4.4, 7.4, .5); p.C(5.8, 6.9, .4); }, info: p => { p.C(5, 5, 4.3); p.C(5, 2.9, .75, p.d); p.R(4.3, 4.2, 1.4, 3.8, p.d); },
+    heart: p => p.F('M5 9 L1.4 5.2 A2.2 2.2 0 0 1 5 2.6 A2.2 2.2 0 0 1 8.6 5.2 Z'), pagoda: p => { p.F('M5 .4 L8 3 H2 Z M5 3 L9 6.2 H1 Z'); p.R(2.6, 6.2, 4.8, 3.2); p.R(4.2, 7.2, 1.6, 2.2, p.d); },
+    hammer: p => { p.L('M2 9 L6 4.6', 1.4); p.F('M3.8 2.8 L5.8 .8 L9.2 4.2 L7.2 6.2 Z'); }, drop: p => { p.F('M5 .8 Q8.4 5 8.2 6.6 A3.2 3 0 0 1 1.8 6.6 Q1.6 5 5 .8 Z'); p.L('M3.4 6.6 Q3.6 8 5 8.2', .8, p.d); },
+    wave: p => { p.C(5, 5.4, 1.1); p.R(4.5, 5.4, 1, 4); p.L('M2.8 7.4 A3 3 0 0 1 2.8 3.4 M7.2 7.4 A3 3 0 0 0 7.2 3.4 M1.2 8.6 A5 5 0 0 1 1.2 2.2 M8.8 8.6 A5 5 0 0 0 8.8 2.2', .9); }, flower: p => { for (let i = 0; i < 5; i++) { const a = i * 1.2566 - 1.57; p.C(5 + Math.cos(a) * 2.6, 5 + Math.sin(a) * 2.6, 1.8); } p.C(5, 5, 1.4, '#f8c838'); },
+    bike: p => { p.O(2.4, 6.6, 1.9); p.O(7.6, 6.6, 1.9); p.L('M2.4 6.6 L4 3.4 H6.6 L7.6 6.6 M4 3.4 L5.2 6.6 L6.6 3.4 L6.4 2 H7.6 M3.2 2.8 H4.6', .8); }, dice: p => { p.F('M1.2 1.2 H8.8 V8.8 H1.2 Z'); [[3, 3], [7, 3], [5, 5], [3, 7], [7, 7]].forEach(([x, y]) => p.C(x, y, .8, p.d)); },
+    pen: p => { p.F('M1 9 L1.8 6.2 L7 1 L9 3 L3.8 8.2 Z'); p.L('M6 2 L8 4', .6, p.d); }, flame: p => { p.F('M5.4 .4 Q8.8 4 8.4 6.6 A3.4 3 0 0 1 1.6 6.6 Q1.6 4.6 3.2 3.2 Q3.4 4.6 4.4 4.8 Q5.8 3 5.4 .4 Z', '#f8a040'); p.F('M5 5.4 Q7 7 5 9.2 Q3 7.2 5 5.4 Z', '#fff0a0'); },
+    bell: p => { p.F('M5 .8 Q8 1.2 8 5 L9 7.6 H1 L2 5 Q2 1.2 5 .8 Z'); p.C(5, 8.4, 1); }, note: p => { p.C(2.8, 7.6, 1.6); p.C(7.4, 6.8, 1.6); p.L('M4 7.4 V2 L8.6 1.2 V6.6 M4 3.2 L8.6 2.4', 1); }, beam: p => { p.F('M3.6 3.4 H6.4 L7.2 9.4 H2.8 Z'); p.R(3.4, 1.2, 3.2, 1.6); p.F('M3 1 L.4 0 V3.6 L3 2.8 Z M7 1 L9.6 0 V3.6 L7 2.8 Z', '#ffe890'); },
+    anchor: p => { p.O(5, 1.8, 1); p.L('M5 2.8 V9 M3 4.4 H7 M1.2 6 Q1.6 9 5 9 Q8.4 9 8.8 6', 1); }, cave: p => { p.F('M.8 9.2 L2 3.6 L4.4 1 L7.4 2 L9.2 9.2 Z'); p.F('M3 9.2 V6.6 A2 2 0 0 1 7 6.6 V9.2 Z', p.d); }, pill: p => { p.R(3.8, 1, 2.4, 8); p.R(1, 3.8, 8, 2.4); p.C(5, 5, 1, p.d); },
+    gift: p => { p.R(1.2, 4.6, 7.6, 4.6); p.R(.8, 3, 8.4, 1.6); p.R(4.4, 3, 1.2, 6.2, p.d); p.L('M5 3 Q2 .4 3 2.6 M5 3 Q8 .4 7 2.6', .8); }, star: p => p.F('M5 .4 L6.4 3.6 L9.8 3.9 L7.2 6.2 L8 9.6 L5 7.8 L2 9.6 L2.8 6.2 L.2 3.9 L3.6 3.6 Z', '#f8d050'), bed: p => { p.R(.6, 2, 1, 7); p.R(1.6, 5, 7.8, 2.4); p.R(8.6, 5, 1, 4); p.C(3.2, 4, 1.1); },
+    book: p => { p.F('M5 2.2 Q3 1 .8 1.6 V8.4 Q3 7.8 5 9 Q7 7.8 9.2 8.4 V1.6 Q7 1 5 2.2 Z'); p.L('M5 2.6 V8.6', .7, p.d); p.L('M2 3.4 L3.8 3.8 M2 5.2 L3.8 5.6 M8 3.4 L6.2 3.8 M8 5.2 L6.2 5.6', .5, p.d); }, frame: p => { p.R(.8, 1.4, 8.4, 7.4); p.R(1.9, 2.5, 6.2, 5.2, p.d); p.F('M2.2 7.4 L4.2 4.4 L5.6 6.2 L6.6 5.2 L7.8 7.4 Z'); p.C(6.6, 3.8, .7); },
+    cup: p => { p.F('M1.2 4 H7.4 V6.6 Q7 9 4.3 9 Q1.6 9 1.2 6.6 Z'); p.L('M7.4 4.8 Q9.4 4.8 9 6.2 Q8.6 7.2 7.2 7', .9); p.L('M3 2.8 Q2.4 1.8 3 .8 M5.4 2.8 Q4.8 1.8 5.4 .8', .7); }, talk: p => { p.F('M1 1.6 H9 V7 H5 L2.8 9.2 V7 H1 Z'); [3, 5, 7].forEach(x => p.C(x, 4.3, .65, p.d)); }, spa: p => { p.L('M3 6 Q2 4.4 3 3 Q3.8 2 3 .8 M5 6 Q4 4.4 5 3 Q5.8 2 5 .8 M7 6 Q6 4.4 7 3 Q7.8 2 7 .8', .8); p.L('M1.6 5.6 Q0 9 5 9 Q10 9 8.4 5.6', 1.1); },
+    cap: p => { p.F('M5 1.2 L9.8 3.8 L5 6.4 L.2 3.8 Z'); p.F('M2.4 5.6 L5 7 L7.6 5.6 V7.6 Q5 9.4 2.4 7.6 Z'); p.L('M8.8 4.2 V7.4', .7); }, column: p => { p.F('M5 .6 L9.4 3 H.6 Z'); [1.4, 4.2, 7].forEach(x => p.R(x, 3.8, 1.6, 3.8)); p.R(.6, 8.2, 8.8, 1.2); }, bolt: p => p.F('M6 .4 L1.8 5.6 H4.6 L3.8 9.6 L8.2 4.2 H5.4 Z', '#ffe460'),
+    gym: p => { p.F('M2.6 1 H7.4 V4 Q7 6.4 5 6.6 Q3 6.4 2.6 4 Z', '#f8d860'); p.L('M2.6 1.8 H1 Q1 4.2 3 4.4 M7.4 1.8 H9 Q9 4.2 7 4.4', .8, '#f8d860'); p.R(4.4, 6.2, 1.2, 1.8, '#f8d860'); p.R(2.8, 8, 4.4, 1.4, '#f8d860'); },
+  };
+  function make(name, icon, col, mat) {
+    probe.font = FONT; const tw = Math.ceil(probe.measureText(name).width), W = tw + 20, H = 16, cv = document.createElement('canvas'); cv.width = W * 3; cv.height = (H + 1) * 3; const c = cv.getContext('2d'); c.scale(3, 3);
+    const R = (x, y, w, h, f) => { c.fillStyle = f; c.fillRect(x, y, w, h); }, k = '#1e1a26';
+    R(1, 2, W - 1, H - 1, 'rgba(10,8,20,.35)'); R(1, 0, W - 2, H - 1, k); R(0, 1, W, H - 3, k); // 그림자와 테두리
+    let ink = '#ffffff', bg = col;
+    if (mat === 'wood') { bg = '#ecc88c'; ink = '#46260f'; R(1, 1, W - 2, H - 3, '#8a5a2c'); R(2, 2, W - 4, H - 5, bg); for (let y = 4; y < H - 4; y += 3) R(2 + y % 5, y + .3, W - 9, .35, '#d4a868'); R(2, 2, W - 4, .7, '#f8e0b4'); }
+    else if (mat === 'board') { bg = shade(col, -.45); ink = '#fbf0cc'; R(1, 1, W - 2, H - 3, '#c89c3c'); R(1, 1, W - 2, .8, '#f4dc88'); R(2.2, 2.2, W - 4.4, H - 5.4, k); R(2.6, 2.6, W - 5.2, H - 6.2, bg); }
+    else if (mat === 'stone') { bg = '#d4d2cc'; ink = '#2c2c38'; R(1, 1, W - 2, H - 3, '#8c8c90'); R(2, 2, W - 4, H - 5, bg); R(2, 2, W - 4, .8, '#f0efea'); for (let i = 0; i < W; i += 5) R(3 + i % (W - 7), 4 + i * 7 % 8, 1.4, .5, '#b8b6b0'); }
+    else { bg = '#fdfcf8'; ink = '#24283c'; R(1, 1, W - 2, H - 3, col); R(1, 1, W - 2, .8, shade(col, .35)); R(2, 2, W - 4, H - 5, bg); }
+    // 그림 칸: 건물 종류의 색을 지켜서 멀리서도 알아본다
+    R(2, 2, 12, H - 5, shade(col, -.35)); R(2, 2, 11.4, H - 5, col); R(2, 2, 11.4, .7, shade(col, .3));
+    c.save(); c.translate(2.9, 2.6); c.scale(.96, .96); c.lineCap = c.lineJoin = 'round';
+    ICON[icon]({ d: col, R: (x, y, w, h, f = '#fff') => { c.fillStyle = f; c.fillRect(x, y, w, h); }, C: (x, y, r, f = '#fff') => { c.fillStyle = f; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill(); }, O: (x, y, r) => { c.strokeStyle = '#fff'; c.lineWidth = .9; c.beginPath(); c.arc(x, y, r, 0, 7); c.stroke(); }, F: (d, f = '#fff') => { c.fillStyle = f; c.fill(new Path2D(d)); }, L: (d, w, f = '#fff') => { c.strokeStyle = f; c.lineWidth = w; c.stroke(new Path2D(d)); } }); c.restore();
+    c.font = FONT; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = ink; c.fillText(name, 14 + (W - 16) / 2, 7.8);
+    return { cv, W, H: H + 1 };
+  }
+  const get = b => {
+    const key = CUR.id + b.x + ',' + b.y; if (key in cache) return cache[key];
+    let to = ''; for (let i = 0; i < b.w; i++) { const t = tileAt(b.x + i, b.y + 3); if (/\d/.test(t) && CUR.warps[t]) to = CUR.warps[t].to; }
+    const s = /^gym/.test(to) ? ['체육관', 'gym', shade(kGymCol(), -.12)] : SIGN[to];
+    return cache[key] = s ? make(...s, SIGN_MAT[CUR.id] || 'metal') : null;
+  };
+  return (b, camX, camY) => { // 등대·안테나가 있는 건물은 간판을 왼쪽으로 비킨다
+    const g = get(b); if (!g) return false; const J = KLOOK[CUR.id] || {}, side = (J.light && b.emblem === J.light) || ((J.byEm || {})[b.emblem] || {}).antenna ? 9 : 0;
+    const x = Math.round(b.x * 16 + b.w * 8 - g.W / 2 - side) - camX, y = b.y * 16 + 9 - camY; if (x > 250 || x < -g.W || y > 170 || y < -20) return true;
+    ctx.drawImage(g.cv, x, y, g.W, g.H); return true;
+  };
+})();
 // ================== 빠져 있던 야생 포켓몬 채우기 (뮤 151, 세레비 251 만 이벤트용으로 남겨 둔다) ==================
 // 지도와 트레이너를 다 만든 뒤에 넣는다. 그래서 트레이너 팀과 도감 번호는 그대로다. 숫자는 전국도감 번호
 {
