@@ -276,7 +276,14 @@ button:focus-visible{outline:3px solid #6ab0ff;outline-offset:2px}
 .tc-bt h4{display:flex;justify-content:space-between;align-items:center}
 .tc-k{display:inline-flex;align-items:center;gap:.5cqw}.tc-k img{width:3.4cqw;height:3.4cqw}.tc-k i{width:2.8cqw;height:2.8cqw;border:.3cqw dashed #b8b4a8;border-radius:50%}
 .wm-lb.soon{color:#a9b6d4;background:rgba(16,24,44,.6);font-weight:400}
-.submitbox textarea{font-family:inherit;font-size:2.7cqw;line-height:1.55;word-break:keep-all;overflow-wrap:anywhere}.wm-goal{background:#ffd21e;box-shadow:0 0 0 .6cqw rgba(255,210,30,.45);animation:wmgoal .9s steps(2,jump-none) infinite;z-index:4}.wm-goal b{top:50%;left:150%;transform:translateY(-50%);color:#3a2a00;background:#ffd21e}@keyframes wmgoal{0%{opacity:1}100%{opacity:.25}}.en{font-family:'Noto Sans KR','Noto Sans CJK KR','Apple SD Gothic Neo','Malgun Gothic',Roboto,Arial,sans-serif;font-style:normal;word-spacing:normal;letter-spacing:0}.en u{text-underline-offset:.18em;text-decoration-thickness:.09em}</style>
+.submitbox textarea{font-family:inherit;font-size:2.7cqw;line-height:1.55;word-break:keep-all;overflow-wrap:anywhere}.wm-goal{background:#ffd21e;box-shadow:0 0 0 .6cqw rgba(255,210,30,.45);animation:wmgoal .9s steps(2,jump-none) infinite;z-index:4}.wm-goal b{top:50%;left:150%;transform:translateY(-50%);color:#3a2a00;background:#ffd21e}@keyframes wmgoal{0%{opacity:1}100%{opacity:.25}}.en{font-family:'Noto Sans KR','Noto Sans CJK KR','Apple SD Gothic Neo','Malgun Gothic',Roboto,Arial,sans-serif;font-style:normal;word-spacing:normal;letter-spacing:0}.en u{text-underline-offset:.18em;text-decoration-thickness:.09em}.tc-t{padding:.1cqw 1.4cqw;border-radius:1cqw;color:#8a8aa8}.tc-t.on{background:#2a2a8a;color:#fff}.tc-t:only-child{background:none;color:#2a2a8a;padding:0}.tc-tabs{display:flex;gap:.8cqw}.tc-t[data-pg]{cursor:pointer}.tc-h{font-size:2.1cqw;color:#77738a}
+.tc-r{display:flex;align-items:center;justify-content:center;gap:.4cqw;min-height:0}.tcard .tc-info{font-size:2.7cqw;row-gap:.1cqw}.tcard .tc-info .nm{font-size:3.8cqw}.tcard .tc-hero{height:18cqw}.tcard{gap:.9cqw}.tc-b .bd{position:static;width:9.6cqw;height:9.6cqw}.tc-b .face{height:8.4cqw}.tc-b .slot{position:static;width:8.4cqw;height:8.4cqw;margin:1cqw;box-sizing:border-box;display:grid;place-items:center;font-style:normal;color:#b8b4a8;font-size:3cqw}
+.bp-art{position:relative;width:24cqw;height:24cqw;margin:0 auto 1cqw;display:grid;place-items:center}.badgepop .bp-art img{position:relative;width:23cqw;margin:0}.badgepop{overflow:hidden;min-width:34cqw;top:5%;padding:1.4cqw 3cqw}
+.bp-ray{position:absolute;inset:-14cqw;background:repeating-conic-gradient(#ffe9a0 0 15deg,transparent 0 30deg);-webkit-mask:radial-gradient(#000 25%,transparent 68%);mask:radial-gradient(#000 25%,transparent 68%);animation:bpturn 14s linear infinite}
+.bp-art b{position:absolute;left:50%;top:50%;margin:-1.6cqw;font-size:3.6cqw;line-height:1;color:#f59a00;opacity:0;animation:bpspark 1.3s ease-out infinite}.badgepop>span{position:relative;font-size:3.4cqw}
+@keyframes bpturn{to{transform:rotate(360deg)}}@keyframes bpspark{0%{transform:scale(.2);opacity:0}30%{opacity:1}100%{transform:translate(var(--x),var(--y)) scale(1.1);opacity:0}}
+.badgeicons{padding-left:2.6cqw}.bi-r{display:flex;align-items:center;gap:.5cqw}.bi-r .bi-t{min-width:16cqw}.badgeicons .bi-r img{width:5.6cqw;height:5.6cqw;margin:0}.bi-r i{width:4.4cqw;height:4.4cqw;margin:.6cqw;box-sizing:border-box;border:.3cqw dashed #b8b4a8;border-radius:50%}
+</style>
 
 <div id="app">
   <div id="console">
@@ -1848,25 +1855,94 @@ function personFace(key, R = 3) {
 }
 
 // ---------- 배지 8종 (20×20 좌표) ----------
-const BADGE_ART = [
-  K => { K.E('#2a7a6a', 10, 10, 9, 9); K.E('#5ad0b8', 10, 10, 7.4, 7.4); K.E('#2a7a6a', 10, 10, 4.6, 4.6); K.E('#e6fff8', 10, 10, 3, 3); K.S('#1e5a4e', 1.2, 'M10 10 m0 -2.2 a2.2 2.2 0 1 1 -2.2 2.2 a3.6 3.6 0 1 1 3.6 3.6'); K.E('#ffffff', 6.4, 5.6, 1.2, .8, -.6); },
-  K => { K.F('#9a5a1a', 'M10 1 L18.6 6 L18.6 14 L10 19 L1.4 14 L1.4 6 Z'); K.F('#e8a040', 'M10 3 L16.8 7 L16.8 13 L10 17 L3.2 13 L3.2 7 Z'); K.T('x', 8.6, 11, 9, '#5a2a0a', 'serif'); K.T('2', 13.4, 6.8, 5, '#c02a1a', 'sans-serif'); K.F('#fff2c0', 'M5 6.4 L9 4.4 L8 6 Z'); },
-  K => { K.F('#a02a5a', 'M11 1.6 L2 10 L11 18.4 L18 18.4 L9 10 L18 1.6 Z'); K.F('#f06aa0', 'M11 3.6 L4.4 10 L11 16.4 L15 16.4 L8.6 10 L15 3.6 Z'); K.F('#ffd0e4', 'M10.6 4.6 L6.2 9 L7.4 9 L11.6 4.6 Z'); K.E('#fff0f6', 16, 10, 1.6, 1.6); },
-  K => { K.F('#a07a10', 'M1.6 17.6 L18.4 17.6 L18.4 2.6 Z'); K.F('#f8d040', 'M4.6 16 L16.8 16 L16.8 6.4 Z'); K.L('#ffffff', 1.2, [[2, 17], [18, 3]]); K.F('#a07a10', 'M13 16 L16.8 16 L16.8 12.2 L13 12.2 Z'); K.F('#fff6c0', 'M14 15 L15.8 15 L15.8 13.2 L14 13.2 Z'); },
-  K => { K.F('#5a2a9a', 'M6 2 L12 13 L0.6 13 Z'); K.F('#5a2a9a', 'M14 7 L19.4 18 L8 18 Z'); K.F('#a07ae8', 'M6 4.6 L10.2 12 L1.8 12 Z'); K.F('#c8a8ff', 'M14 9.6 L17.8 17 L10 17 Z'); K.L('#ffffff', .8, [[3.6, 7.6], [4.6, 8.4]]); K.L('#ffffff', .8, [[16, 12.4], [17, 13.2]]); },
-  K => { K.F('#1a4a8a', 'M10 0.8 L19 18.6 L1 18.6 Z'); K.F('#5aa8f0', 'M10 3.4 L17 17 L3 17 Z'); K.F('#1a4a8a', 'M10 9 L13.2 15.4 L6.8 15.4 Z'); K.F('#d8f0ff', 'M10 11 L11.8 14.4 L8.2 14.4 Z'); K.F('#ffffff', 'M8.6 5.8 L9.6 4.6 L7.6 9 Z'); },
-  K => { K.F('#1e6a3a', 'M2 2 L18 2 L18 18 L2 18 Z'); K.F('#5ac07a', 'M3.6 3.6 L16.4 3.6 L16.4 16.4 L3.6 16.4 Z'); K.L('#ffffff', 1.4, [[6, 6], [6, 14], [14, 14]], 'butt'); K.L('#1e6a3a', 1, [[6, 10.6], [9.4, 10.6], [9.4, 14]], 'butt'); K.E('#f0d060', 14.6, 5.4, 1.4, 1.4); },
-  K => { K.F('#3a1a6a', 'M10 1 L18.4 5.4 L18.4 14.6 L10 19 L1.6 14.6 L1.6 5.4 Z'); K.F('#ffffff', 'M10 2.8 L16.8 6.4 L10 9.8 L3.2 6.4 Z'); K.F('#d8d0f0', 'M3.2 7.6 L9.4 10.8 L9.4 17.4 L3.2 14 Z'); K.F('#b8a8e0', 'M16.8 7.6 L10.6 10.8 L10.6 17.4 L16.8 14 Z'); K.E('#d0304a', 10, 6.3, 1, .6); [[5, 10.6], [7.6, 14.4]].forEach(([x, y]) => K.E('#3a1a6a', x, y, .7, .8)); [[12.6, 10.4], [14.4, 12.2], [12.6, 14.4], [14.4, 15.6]].forEach(([x, y]) => K.E('#3a1a6a', x, y, .6, .7)); },
-];
-const badgeCache = {};
-function badgeCanvas(i, px = 60) {
-  const ck = i + '@' + px; if (badgeCache[ck]) return badgeCache[ck];
-  const R = px / 20, cvs = document.createElement('canvas'); cvs.width = cvs.height = px; const c = cvs.getContext('2d');
-  const palM = new Map(), rec = col => { if (typeof col === 'string' && col[0] === '#' && !palM.has(col)) palM.set(col, hexRGB(col)); return col; };
-  c.scale(R, R); BADGE_ART[i](vecKit(c, rec)); crispify(c, px, px, palM, R, { noLines: true });
-  return badgeCache[ck] = cvs;
+// ================== 배지 16개: 성도는 축구 클럽 문장 느낌, 관동은 야구 엠블럼 느낌 ==================
+// 구단 마크를 본뜨지 않은 자체 디자인. SVG(120×120)로 그린다. 순서: 성도 0~7, 관동 8~15
+const BADGE_SVG = (() => {
+const lg=(id,a,b,c)=>`<linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${a}"/><stop offset=".5" stop-color="${b}"/><stop offset="1" stop-color="${c}"/></linearGradient>`;
+const METAL={gold:['#fff0b0','#dba63a','#8a5a14'],sil:['#ffffff','#b4c0d0','#5d6a80'],brz:['#ffdcb8','#c98248','#74401a']};
+const SH={ // 방패 모양: 중심 (60,56)
+ a:'M60 6 Q80 16 104 14 Q108 66 60 108 Q12 66 16 14 Q40 16 60 6Z',
+ b:'M18 12 H102 V56 Q102 90 60 109 Q18 90 18 56Z',
+ c:'M60 5 A51 51 0 1 1 59.9 5Z',
+ d:'M60 5 L101 20 L106 62 L60 109 L14 62 L19 20Z'};
+const sc=(d,k,f,ex='')=>`<path d="${d}" transform="translate(60 56) scale(${k}) translate(-60 -56)" fill="${f}" ${ex}/>`;
+const ribbon=(t,c,dk)=>`<g stroke="#1a1c2c" stroke-width="2" stroke-linejoin="round"><path d="M4 84 L24 80 V100 L4 105 L11 94Z M116 84 L96 80 V100 L116 105 L109 94Z" fill="${dk}"/><path d="M14 78 Q60 90 106 78 V98 Q60 110 14 98Z" fill="${c}"/></g><path d="M16 81 Q60 93 104 81" stroke="#fff" stroke-opacity=".45" stroke-width="1.6" fill="none"/><text x="60" y="100.5" text-anchor="middle" font-family="'Noto Sans KR','Noto Sans CJK KR',sans-serif" font-weight="900" font-size="15" letter-spacing="1" fill="#fff">${t}</text>`;
+function johto(sh,metal,f,pat,icon,name,rc,rd){const d=SH[sh];return lg('m',...METAL[metal])+lg('f',...f)+`<clipPath id="cp">${sc(d,.83,'#000')}</clipPath>`+sc(d,1,'#1a1c2c')+sc(d,.955,'url(#m)')+sc(d,.855,'#1a1c2c')+sc(d,.83,'url(#f)')+`<g clip-path="url(#cp)">${pat}</g>`+icon+ribbon(name,rc,rd)}
+const O='stroke="#1a1c2c" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"';
+const rays=(c,o,x=60,y=50)=>[...Array(12)].map((_,i)=>`<path d="M${x} ${y} L${x-9} ${y-80} H${x+9}Z" fill="${c}" opacity="${o}" transform="rotate(${i*30} ${x} ${y})"/>`).join('');
+const star=(x,y,r,f,ex='')=>{let p='';for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,q=i%2?r*.45:r;p+=(i?'L':'M')+(x+q*Math.cos(a)).toFixed(1)+' '+(y+q*Math.sin(a)).toFixed(1)}return `<path d="${p}Z" fill="${f}" ${ex}/>`};
+const gear=(x,y,r,n,f)=>[...Array(n)].map((_,i)=>`<rect x="${x-4}" y="${y-r-5}" width="8" height="10" rx="1.5" fill="${f}" ${O} transform="rotate(${i*360/n} ${x} ${y})"/>`).join('')+`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" ${O}/>`;
+const flake=()=>[0,60,120,180,240,300].map(a=>`<g transform="rotate(${a} 60 48)"><path d="M60 48 V19 M60 28 L52 21 M60 28 L68 21 M60 37 L53 31 M60 37 L67 31"/></g>`).join('');
+const wing=`<g ${O}><path d="M30 68 Q28 34 56 25 Q80 17 95 23 Q90 35 76 38 Q89 38 89 42 Q82 51 68 52 Q79 53 77 57 Q68 64 58 63 Q64 66 61 69 Q46 77 30 68Z" fill="#fff"/></g><path d="M37 64 Q37 45 58 36 M45 66 Q50 54 68 51 M42 57 Q50 43 75 38" fill="none" stroke="#74aede" stroke-width="2.6" stroke-linecap="round"/><circle cx="35" cy="69" r="6" fill="#ffd45a" ${O}/>`;
+const J=[
+ johto('a','sil',['#bfe6ff','#4a9fe0','#1c5aa0'],'<path d="M0 74 Q20 60 40 74 T80 74 T120 74 V120 H0Z" fill="#fff" opacity=".28"/>',wing,'윙','#2f6fb8','#1c4a80'),
+ johto('d','gold',['#d2f090','#6cb238','#2b661e'],'<path d="M60 0 V100 M60 38 L16 14 M60 38 L104 14 M60 66 L10 42 M60 66 L110 42" stroke="#3b8428" stroke-width="2.500" fill="none"/>',
+  `<g ${O}><path d="M58 50 Q41 17 27 32 Q25 51 56 56Z M62 50 Q79 17 93 32 Q95 51 64 56Z" fill="#f59038"/><path d="M57 56 Q34 58 38 71 Q48 80 58 62Z M63 56 Q86 58 82 71 Q72 80 62 62Z" fill="#ffcb62"/></g><circle cx="38" cy="36" r="4" fill="#fff3d0"/><circle cx="82" cy="36" r="4" fill="#fff3d0"/><path d="M60 41 V72" stroke="#3a1c10" stroke-width="6.500" stroke-linecap="round"/><path d="M59 40 Q54 29 49 28 M61 40 Q66 29 71 28" stroke="#3a1c10" stroke-width="2.400" fill="none" stroke-linecap="round"/>`,'인섹트','#b8581a','#7a350c'),
+ johto('b','gold',['#fbe3c8','#d9a878','#8f5f3a'],'<path d="M60 0 H120 V60 H60Z M0 60 H60 V120 H0Z" fill="#fff" opacity=".28"/>',
+  `<path d="M46 14 L55 42 H65 L74 14Z" fill="#d8485a" ${O}/><path d="M56 14 L58 40 H62 L64 14Z" fill="#fff"/><circle cx="60" cy="54" r="21" fill="#ffd65a" ${O}/><circle cx="60" cy="54" r="15.500" fill="#f0ae2c"/>`+star(60,55,12,'#fffbe6','stroke="#9a6414" stroke-width="1.500" stroke-linejoin="round"'),'레귤러','#9c3f56','#672538'),
+ johto('c','sil',['#8a63c8','#4a2d86','#1d1140'],'<circle cx="84" cy="30" r="9" fill="#f6e9a8"/><circle cx="88" cy="27" r="8" fill="#54358f"/><circle cx="32" cy="34" r="1.800" fill="#fff"/><circle cx="40" cy="22" r="1.300" fill="#fff"/><circle cx="92" cy="56" r="1.500" fill="#fff"/><path d="M10 74 Q34 62 58 74 T110 72 V120 H10Z" fill="#c9a8ff" opacity=".25"/>',
+  `<path d="M62 16 Q88 42 81 60 Q75 77 60 77 Q43 76 40 60 Q39 48 49 40 Q50 50 56 49 Q67 36 62 16Z" fill="#49b8f0" ${O}/><path d="M61 33 Q77 50 72 62 Q68 72 60 72 Q49 71 48 61 Q48 55 52 51 Q55 57 60 53 Q65 46 61 33Z" fill="#d8fbff"/><circle cx="55" cy="61" r="3" fill="#1d1140"/><circle cx="66" cy="61" r="3" fill="#1d1140"/>`,'팬텀','#6a3fae','#40246e'),
+ johto('d','brz',['#ffc27a','#e0642c','#8e2814'],rays('#fff','.2'),
+  `<path d="M60 11 L67 24 L82 17 L80 32 L96 35 L84 47 L95 60 L79 62 L78 76 L60 70 L42 76 L41 62 L25 60 L36 47 L24 35 L40 32 L38 17 L53 24Z" fill="#ffe25a" ${O}/><g ${O}><rect x="42" y="33" width="36" height="29" rx="8" fill="#fff"/><path d="M51 34 V47 M60 34 V47 M69 34 V47" fill="none"/><path d="M42 47 H67 Q72 47 72 52 Q72 57 67 57 H54" fill="#fff"/><rect x="48" y="62" width="25" height="8" rx="2" fill="#d23c34"/></g>`,'쇼크','#a83420','#6c1c10'),
+ johto('b','sil',['#dfe8f0','#8a9bb0','#44536a'],'<path d="M-10 60 L60 -10 M10 80 L90 0 M30 100 L110 20 M50 120 L130 40" stroke="#fff" stroke-width="6" opacity=".2"/>',
+  gear(60,47,23,10,'#5b6b84')+`<path d="M60 29 L76 34 V48 Q75 60 60 67 Q45 60 44 48 V34Z" fill="#e9f0f7" ${O}/><path d="M60 29 L76 34 V48 Q75 60 60 67Z" fill="#a9b8ca"/><path d="M60 29 L76 34 V48 Q75 60 60 67 Q45 60 44 48 V34Z" fill="none" ${O}/>`,'스틸','#4c607c','#2c3a50'),
+ johto('a','sil',['#f2fdff','#8fdcee','#3a93bc'],'<path d="M0 100 L34 58 L52 76 L78 52 L120 100Z" fill="#fff" opacity=".45"/>',
+  `<g fill="none" stroke="#1c4f74" stroke-width="8" stroke-linecap="round">${flake()}</g><g fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round">${flake()}</g><circle cx="60" cy="48" r="4.500" fill="#7fd6f0"/>`,'아이스','#2f86b0','#1b587a'),
+ johto('c','gold',['#5c5fd0','#34308e','#171444'],`<circle cx="60" cy="76" r="33" fill="#ff9a3c"/><circle cx="60" cy="76" r="25" fill="#ffd25a"/>`+rays('#ffd25a','.22',60,76),
+  `<g ${O}><path d="M46 34 Q34 30 33 12 Q43 20 54 24Z M74 34 Q86 30 87 12 Q77 20 66 24Z" fill="#ffd45a"/><path d="M42 40 L24 36 L31 47 L23 54 L38 58Z M78 40 L96 36 L89 47 L97 54 L82 58Z" fill="#e8543c"/><path d="M60 20 L70 27 Q84 34 80 50 L74 60 Q76 80 60 81 Q44 80 46 60 L40 50 Q36 34 50 27Z" fill="#3fb8a0"/><path d="M60 26 L65 40 L60 58 L55 40Z" fill="#a4f0d8"/><path d="M43 42 L55 48 Q50 54 44 50Z M77 42 L65 48 Q70 54 76 50Z" fill="#fff6c0"/><path d="M50 64 Q60 58 70 64 Q72 77 60 78 Q48 77 50 64Z" fill="#7fdcc0"/></g><circle cx="49.5" cy="48.500" r="2.200" fill="#1a1c2c"/><circle cx="70.500" cy="48.500" r="2.200" fill="#1a1c2c"/><circle cx="56" cy="67" r="1.800" fill="#1a1c2c"/><circle cx="64" cy="67" r="1.800" fill="#1a1c2c"/><path d="M48 68 Q36 66 30 74 M72 68 Q84 66 90 74" stroke="#1a1c2c" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M48 68 Q36 66 30 74 M72 68 Q84 66 90 74" stroke="#ffd45a" stroke-width="2.200" fill="none" stroke-linecap="round"/>`,'라이징','#3b3aa0','#22205e')];
+// ── 관동: 야구 틀 ──
+const seam=(c='#cf3b3b')=>{let s='';for(const m of [1,-1]){const X=x=>60+m*(x-60);s+=`<path d="M${X(24)} 20 Q${X(44)} 60 ${X(24)} 100" stroke="${c}" stroke-width="2.200" fill="none"/>`;for(let i=0;i<8;i++){const t=(i+.5)/8,y=20+80*t,x=24*(1-t)**2+88*t*(1-t)+24*t*t;s+=`<path d="M${X(x-4)} ${y-2.500} L${X(x)} ${y} L${X(x+4)} ${y-2.500}" stroke="${c}" stroke-width="1.900" fill="none" stroke-linecap="round"/>`}}return s};
+const ball=(rim,icon)=>lg('m',...rim)+`<radialGradient id="bl" cx=".38" cy=".3" r=".8"><stop offset="0" stop-color="#fff"/><stop offset=".7" stop-color="#f1eada"/><stop offset="1" stop-color="#c9bda2"/></radialGradient><circle cx="60" cy="60" r="56" fill="#1a1c2c"/><circle cx="60" cy="60" r="53" fill="url(#m)"/><circle cx="60" cy="60" r="46" fill="#1a1c2c"/><circle cx="60" cy="60" r="44" fill="url(#bl)"/>${seam()}${icon}`;
+const bat=`<path d="M57.500 116 H62.500 L62 100 Q62 70 67 40 Q69 10 60 4 Q51 10 53 40 Q58 70 58 100Z" fill="url(#wd)" ${O}/><path d="M57 112 H63 V118 H57Z" fill="#6a3a18" ${O}/><path d="M57 20 Q56 40 58.500 60" stroke="#fff3d6" stroke-width="2" fill="none" stroke-linecap="round" opacity=".8"/>`;
+const bats=(f,icon,base='')=>lg('wd','#ffe0a8','#d39a52','#8a5524')+lg('m',...METAL.gold)+lg('f',...f)+`<g transform="translate(60 60) scale(1.13) translate(-60 -60)"><g transform="rotate(45 60 60)">${bat}</g><g transform="rotate(-45 60 60)">${bat}</g><circle cx="60" cy="60" r="38" fill="#1a1c2c"/><circle cx="60" cy="60" r="35.500" fill="url(#m)"/><circle cx="60" cy="60" r="30" fill="#1a1c2c"/><circle cx="60" cy="60" r="28.500" fill="url(#f)"/>${icon}</g>`;
+const dia=(f,icon)=>lg('m',...METAL.sil)+lg('f',...f)+`<g stroke-linejoin="round"><path d="M60 5 L115 60 L60 115 L5 60Z" fill="url(#m)" stroke="#1a1c2c" stroke-width="5"/><path d="M60 19 L101 60 L60 101 L19 60Z" fill="#c98a52" stroke="#1a1c2c" stroke-width="2"/><path d="M60 29 L91 60 L60 91 L29 60Z" fill="url(#f)" stroke="#fff" stroke-width="2"/></g>${[[60,16],[104,60],[16,60]].map(([x,y])=>`<rect x="${x-6}" y="${y-6}" width="12" height="12" fill="#fff" ${O} transform="rotate(45 ${x} ${y})"/>`).join('')}<path d="M53 97 H67 V104 L60 111 L53 104Z" fill="#fff" ${O}/>${icon}`;
+const plate=(f,icon)=>lg('m',...METAL.gold)+lg('f',...f)+`<g stroke-linejoin="round"><path d="M10 10 H110 V66 L60 114 L10 66Z" fill="url(#m)" stroke="#1a1c2c" stroke-width="5"/><path d="M20 20 H100 V62 L60 101 L20 62Z" fill="url(#f)" stroke="#1a1c2c" stroke-width="2.500"/></g><path d="M25 25 H95 V60 L60 94 L25 60Z" fill="none" stroke="#fff" stroke-width="1.800" stroke-dasharray="5 4" opacity=".75"/>${icon}`;
+const K=[
+ ball(['#7fa4ff','#3355c0','#141f5c'],`<path d="M72 8 L32 64 H54 L44 112 L90 50 H66Z" fill="#ffd93a" stroke="#1a1c2c" stroke-width="3" stroke-linejoin="round"/><path d="M68 20 L41 59 H54" fill="none" stroke="#fffbd8" stroke-width="3.500" stroke-linecap="round" stroke-linejoin="round"/>`),
+ dia(['#ffd0ec','#e070b4','#8a2f74'],`<path d="M36 40 H84 Q88 40 88 44 V68 Q88 72 84 72 H66 L56 84 V72 H36 Q32 72 32 68 V44 Q32 40 36 40Z" fill="#fff" ${O}/><path d="M60 68 L48 56 Q46 46 54 46 Q59 46 60 51 Q61 46 66 46 Q74 46 72 56Z" fill="#e03a74" ${O}/>`),
+ bats(['#b8ecff','#3f9fe0','#174f94'],`<path d="M60 27 Q80 50 80 64 Q79 82 60 83 Q41 82 40 64 Q40 50 60 27Z" fill="#5cc0f4" ${O}/><path d="M44 65 Q50 58 56 65 T68 65 T77 63" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M48 74 Q54 69 60 74 T72 73" stroke="#1d5fa0" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M50 53 Q53 45 58 40" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/>`),
+ plate(['#fdf6cf','#cfe58a','#6fa83c'],`<g ${O}><path d="M57 82 Q58 62 57 50 H63 Q62 62 63 82Z" fill="#3a8a3a"/><path d="M60 54 Q30 54 29 29 Q58 28 60 54Z" fill="#3fa046"/><path d="M60 54 Q90 54 91 29 Q62 28 60 54Z" fill="#7fd05a"/><path d="M44 80 Q60 70 76 80 L60 94Z" fill="#9a5f34"/></g><path d="M37 35 Q48 38 55 48 M83 35 Q72 38 65 48" stroke="#e6ffd0" stroke-width="2" fill="none" stroke-linecap="round"/>`),
+ dia(['#e9d0ff','#a86adc','#532a86'],`<g ${O}><path d="M60 88 L34 62 Q26 40 44 38 Q56 38 60 50 Q64 38 76 38 Q94 40 86 62Z" fill="#c884ee"/><path d="M60 88 L34 62 Q26 40 44 38 Q56 38 60 50Z" fill="#ff9ccc"/></g><path d="M47 57 V61 M73 57 V61" stroke="#1a1c2c" stroke-width="4.5" stroke-linecap="round"/><path d="M52 66 Q60 75 68 66" stroke="#1a1c2c" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M38 52 Q38 45 44 44" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/>`),
+ ball(['#ffb07a','#d8452a','#6e170c'],`<path d="M62 8 Q92 40 88 70 Q84 102 60 103 Q35 101 32 72 Q32 54 44 42 Q46 56 54 54 Q68 36 62 8Z" fill="#f25a2a" stroke="#1a1c2c" stroke-width="3" stroke-linejoin="round"/><path d="M62 42 Q80 62 76 78 Q72 95 60 96 Q46 95 45 78 Q45 69 51 63 Q54 71 59 67 Q66 58 62 42Z" fill="#ffb03a"/><path d="M61 66 Q70 76 68 84 Q66 92 60 92 Q53 91 53 83 Q55 76 61 66Z" fill="#fff2a8"/>`),
+ plate(['#efe6d2','#b3a288','#6a5b48'],`<g ${O}><path d="M30 66 L38 44 L56 33 L78 38 L91 58 L84 70 L60 80 L40 74Z" fill="#a39a8c"/><path d="M38 44 L56 33 L78 38 L66 52 L46 55Z" fill="#e4ded0"/><path d="M66 52 L78 38 L91 58 L84 70Z" fill="#7d7466"/><path d="M46 55 L66 52 L84 70 L60 80 L40 74Z" fill="#b9b0a0"/></g><path d="M52 60 L58 66 L55 73" stroke="#5a5146" stroke-width="2" fill="none" stroke-linecap="round"/>`),
+ bats(['#a8ffd8','#27a878','#0d4a38'],star(60,61,31,'#ffd95a','stroke="#1a1c2c" stroke-width="2.500" stroke-linejoin="round"')+star(60,61,20,'#fff3b8')+`<circle cx="60" cy="62" r="6.500" fill="#35c48e" ${O}/>`)];
+return [...J, ...K];
+})();
+const badgeUrl = [];
+function badgeIcon(i) { return badgeUrl[i] || (badgeUrl[i] = 'data:image/svg+xml,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" viewBox="0 0 120 120">${BADGE_SVG[i]}</svg>`)); }
+// 배지를 받는 순간: 빛줄기가 돌고 반짝이가 퍼진다
+function badgePop(i, name) {
+  const pop = document.createElement('div'); pop.className = 'badgepop';
+  pop.innerHTML = `<div class="bp-art"><i class="bp-ray"></i><img src="${badgeIcon(i)}" alt="">${[...Array(10)].map((_, k) => { const a = k * Math.PI / 5 + .3, r = k % 2 ? 17 : 13; return `<b style="--x:${(Math.cos(a) * r).toFixed(1)}cqw;--y:${(Math.sin(a) * r).toFixed(1)}cqw;animation-delay:${(.45 + k * .05).toFixed(2)}s">✦</b>`; }).join('')}</div><span>${name}</span>`;
+  ui.appendChild(pop); return pop;
 }
-function badgeIcon(i, px = 60) { const k = 'url' + i + '@' + px; return badgeCache[k] || (badgeCache[k] = badgeCanvas(i, px).toDataURL()); }
+// 트레이너 카드 배지 칸: 관동에 가면 두 쪽(성도·관동)
+function badgeCells(gyms, got, base, face) {
+  return gyms.map((G, i) => { const has = !!got[i];
+    return `<div class="tc-b ${has ? '' : 'no'}"><div class="tc-r">${has ? `<img class="bd" src="${badgeIcon(base + i)}" alt="">` : `<i class="slot">${i + 1}</i>`}<img class="face" src="${faceIcon(face + i)}" alt=""></div><span class="n">${has ? G.badge : G.name}</span></div>`; }).join('');
+}
+function cardBadges(pg) {
+  const n = a => a.filter(Boolean).length, two = !!S.flags.kantoIn, tab = (i, t, v) => `<span class="tc-t ${pg === i ? 'on' : ''}" data-pg="${i}">${t} 배지 ${n(v)} / 8</span>`;
+  return `<h4><span class="tc-tabs">${tab(0, two ? '성도' : '체육관', S.badges)}${two ? tab(1, '관동', kBadges()) : ''}</span>${two ? '<span class="tc-h">◀ ▶ 바꾸기 · B 닫기</span>' : ''}</h4><div class="tc-badges">${pg ? badgeCells(KGYMS, kBadges(), 8, 'LK') : badgeCells(GYMS, S.badges, 0, 'L')}</div>`;
+}
+function cardOverlay(top) {
+  return new Promise(res => {
+    let pg = 0; const el = document.createElement('div'); el.className = 'tcard'; el.innerHTML = `${top}<div class="tc-bt"></div>`; ui.appendChild(el);
+    const bt = el.querySelector('.tc-bt'), draw = () => { bt.innerHTML = cardBadges(pg); }, go = n => { if (n !== pg) { pg = n; SFX.sel(); draw(); } };
+    draw();
+    const off = pushHandler(a => {
+      if (S.flags.kantoIn && (a === 'left' || a === 'right')) return go(1 - pg);
+      if (S.flags.kantoIn && a === 'a' && !pg) return go(1);
+      if (a === 'a' || a === 'b') { off(); el.remove(); SFX.sel(); res(); }
+    });
+    el.addEventListener('click', e => { const t = e.target.closest('.tc-t'); if (t && S.flags.kantoIn) return go(+t.dataset.pg); off(); el.remove(); res(); });
+  });
+}
+// 성적표의 배지 줄
+function reportBadges() {
+  const row = (t, gyms, got, base) => `<span class="bi-r"><span class="bi-t">${t} ${got.filter(Boolean).length}/8</span>${gyms.map((G, i) => got[i] ? `<img src="${badgeIcon(base + i)}" alt="${G.badge}">` : '<i></i>').join('')}</span>`;
+  return row(S.flags.kantoIn ? '성도 배지' : '배지', GYMS, S.badges, 0) + (S.flags.kantoIn ? row('관동 배지', KGYMS, kBadges(), 8) : '');
+}
 function faceIcon(key) { const f = FACE_IMG[PIC_BY_PERSON[key]]; if (f) return f; const k = 'faceurl:' + key; return peopleCache[k] || (peopleCache[k] = personFace(key).toDataURL()); }
 
 // ---------- 계열별 고유 생김새 ----------
@@ -3139,7 +3215,6 @@ MAPS.harbor.ship = { x: 14, y: 17, w: 6, h: 3 };
 
 // ---------- 관장 그림·배지 (자체 디자인) ----------
 PEOPLE.LK0 = { name: '전하', sex: 'f', skin: '#eab88a', hair: { style: 'bob', col: '#2a4a6a' }, eye: { style: 'bright', col: '#2a6a8a' }, mouth: 'grin', cap: '#f0c020', capGlyph: '電', vest: '#e8702a', top: '#f4f4f4', bottom: '#2e4a66', shoe: '#5a3a1a', pose: 'hips' };
-BADGE_ART[8] = K => { K.E('#1e2a5a', 10, 10, 9, 9); K.E('#3a5ab8', 10, 10, 7.4, 7.4); K.F('#a86a10', 'M12.4 2.4 L4.8 11.2 L9.2 11.2 L7.2 17.8 L15.4 8.6 L10.8 8.6 Z'); K.F('#ffe050', 'M11.4 4.4 L6.6 10.2 L10.4 10.2 L8.8 15 L13.6 9.6 L9.6 9.6 Z'); };
 
 // ================== 1-나: 도로 3곳, 노랑시티, 블루시티 ==================
 // 길을 막고 선 고민 있는 사람: 공감하는 말을 고르면 비켜 준다 (첫 번째 답이 바른 답, 화면에서는 섞인다)
@@ -3386,7 +3461,6 @@ for (const [id, oy, n, closed, opened] of [
 link('ksaff', 'W', 'kroute7', 'E'); link('kroute7', 'W', 'krain', 'E'); link('ksaff', 'E', 'kroute8', 'W'); link('kroute8', 'E', 'kviol', 'W'); link('kviol', 'S', 'kroute12', 'N'); link('kroute12', 'W', 'kroute11', 'E');
 
 PEOPLE.LK3 = { name: '새순', sex: 'f', skin: '#f4d0b0', hair: { style: 'long', col: '#2e5a3a' }, eye: { style: 'calm', col: '#3a6a2a' }, mouth: 'smile', robe: '#6ab86a', sash: '#f0a0c0', bottom: '#3a7a4a', shoe: '#7a4a2a', pose: 'cross', emblem: '芽', ribbon: '#f07aa8' };
-BADGE_ART[11] = K => { K.E('#2a5a2a', 10, 10, 9, 9); K.E('#f6efc8', 10, 10, 7.4, 7.4); K.S('#3a8a3a', 1.8, 'M10 16 L10 9'); K.F('#2f8a3a', 'M10 10.4 Q3.6 10.4 3.8 4.8 Q10 4.8 10 10.4 Z'); K.F('#62c04a', 'M10 10.4 Q16.4 10.4 16.2 4.8 Q10 4.8 10 10.4 Z'); K.S('#8a5a2a', 1.6, 'M5.6 16 L14.4 16'); };
 // ================== 관동 2단계 나머지: 연분홍·홍련·태초·상록·회색, 도로 8곳, 발전소 ==================
 Object.assign(KEYS, {
   kpart0: { name: '처음 부품', desc: '발전소 부품. "우리는 왜 전기를 아껴야 할까?"라고 새겨져 있다.' },
@@ -3616,10 +3690,6 @@ PEOPLE.LK4 = { name: '도란', sex: 'f', skin: '#f6d4bc', hair: { style: 'pony',
 PEOPLE.LK5 = { name: '아궁', sex: 'm', skin: '#e2a878', hair: { style: 'bald', col: '#f0f0f0' }, eye: { style: 'old', col: '#5a2a1a' }, mouth: 'grin', beard: '#f0ece4', robe: '#c8401e', sash: '#f0b030', bottom: '#8a2a1a', shoe: '#3a1a12', pose: 'cross', emblem: '火' };
 PEOPLE.LK6 = { name: '반석', sex: 'm', skin: '#c8966a', hair: { style: 'short', col: '#4a4038' }, eye: { style: 'calm', col: '#3a3028' }, mouth: 'flat', vest: '#7a7468', top: '#d8d2c4', bottom: '#4a463e', shoe: '#2e2a26', pose: 'cross', headband: '#a89a80', hbGlyph: '石' };
 PEOPLE.LK7 = { name: '비추', sex: 'f', skin: '#f2dcc8', hair: { style: 'long', col: '#c8d4dc' }, eye: { style: 'sly', col: '#2a6a5a' }, mouth: 'smile', cape: '#1e5a46', capeIn: '#8ad8c0', top: '#f0f6f4', vest: '#2e7a5a', bottom: '#1e3a34', shoe: '#12241e', pose: 'card', earring: 1 };
-BADGE_ART[12] = K => { K.F('#6a2a6a', 'M10 18.6 L2 10 Q0.6 3 6 2.4 Q9 2.4 10 5 Q11 2.4 14 2.4 Q19.4 3 18 10 Z'); K.F('#f0a0d0', 'M10 16.2 L3.8 9.6 Q3 4.4 6.4 4.2 Q9 4.2 10 7.4 Z'); K.F('#c880e8', 'M10 16.2 L16.2 9.6 Q17 4.4 13.6 4.2 Q11 4.2 10 7.4 Z'); K.S('#ffffff', 1.3, 'M6.4 10 Q8.4 12.4 10 10.4 T13.6 10'); };
-BADGE_ART[13] = K => { K.F('#7a1e0e', 'M10 1 Q17 7 16.6 12.4 Q16 19 10 19 Q4 19 3.4 12.4 Q3.4 9 6 6.6 Q7 8.6 8 8.6 Q10.6 6 10 1 Z'); K.F('#f0642a', 'M10.8 4.4 Q15.2 9 14.8 12.6 Q14.2 17.4 10 17.4 Q5.6 17.4 5.2 12.6 Q5.2 11 6 9.8 Q7.4 10.8 8.6 10.2 Q11 8.4 10.8 4.4 Z'); K.F('#ffd84a', 'M10.2 10.6 Q12.8 13 12.2 15 Q11.4 16.8 10 16.8 Q8 16.8 7.8 14.6 Q9.8 13.6 10.2 10.6 Z'); };
-BADGE_ART[14] = K => { K.F('#3e3a34', 'M4 3 L15 2 L19 9 L16 17 L6 18 L1 11 Z'); K.F('#a8a090', 'M5 4.6 L14 3.8 L17 9.2 L14.8 15.4 L6.8 16.2 L3 10.8 Z'); K.F('#d6d0c2', 'M5 4.6 L14 3.8 L11 8.4 L5.6 9.4 L3 10.8 Z'); K.S('#5a544a', 1.2, 'M5.6 9.4 L11 8.4 L14.8 15.4'); };
-BADGE_ART[15] = K => { K.F('#12402e', 'M10 0.6 L12.8 6.6 L19.4 7.4 L14.6 12 L15.8 18.6 L10 15.4 L4.2 18.6 L5.4 12 L0.6 7.4 L7.2 6.6 Z'); K.F('#3ec890', 'M10 3.6 L12 8 L16.6 8.6 L13.2 11.6 L14 16 L10 13.8 L6 16 L6.8 11.6 L3.4 8.6 L8 8 Z'); K.E('#eafff6', 10, 10, 2.6, 2.6); };
 // ---------- 뮤츠 동굴 「생각의 동굴」 (블루시티 북쪽, 은빛산 마지막 대결 뒤에 열린다) ----------
 // 큰 지도(WORLD)에는 올리지 않는다. 그래서 탐험률과 LINKS 에 영향이 없다.
 {
@@ -3674,8 +3744,6 @@ for (const [a, as, b, bs] of LINKS) { // 지도에 그릴 '마을 사이 길' (�
 
 PEOPLE.LK1 = { name: '이심', sex: 'm', skin: '#f2cca8', hair: { style: 'slick', col: '#8a7aa8' }, eye: { style: 'calm', col: '#5a3a7a' }, mouth: 'smile', glasses: 'round', robe: '#7a3a8a', sash: '#f0d060', bottom: '#5a2a6a', shoe: '#2a1a32', pose: 'cross', emblem: '心' };
 PEOPLE.LK2 = { name: '여울', sex: 'f', skin: '#e8b48a', hair: { style: 'bob', col: '#1e6a8a' }, eye: { style: 'bright', col: '#1a5a7a' }, mouth: 'grin', coat: '#2e8ac8', top: '#f4fafc', bottom: '#1e3a5a', shorts: 1, shoe: '#f0f0f4', pose: 'hips', scarf: '#f0a030' };
-BADGE_ART[9] = K => { K.F('#7a2a6a', 'M2 3 L18 3 L18 14 L11 14 L7 19 L7 14 L2 14 Z'); K.F('#f0b0dc', 'M3.6 4.6 L16.4 4.6 L16.4 12.4 L3.6 12.4 Z'); K.F('#c8306a', 'M10 11.8 L6.4 8.2 Q6 5.6 8.2 5.6 Q9.6 5.6 10 7 Q10.4 5.6 11.8 5.6 Q14 5.6 13.6 8.2 Z'); };
-BADGE_ART[10] = K => { K.F('#174a7a', 'M10 1 L18 10 Q18 19 10 19 Q2 19 2 10 Z'); K.F('#5ab4ec', 'M10 3.4 L16.4 10.4 Q16 17.4 10 17.4 Q4 17.4 3.6 10.4 Z'); K.S('#ffffff', 1.5, 'M4.6 11 Q6.6 8.8 8.6 11 T12.6 11 T15.6 10.6'); K.S('#174a7a', 1.3, 'M5.6 14.4 Q7.4 12.6 9.2 14.4 T13 14.4'); };
 
 // ================== 포켓몬 골드 · 중2 국어 모험 엔진 ==================
 const $ = s => document.querySelector(s);
@@ -4806,7 +4874,7 @@ H.leader = async e => {
 async function awardBadge(n) {
   const G = GYMS[n];
   S.badges[n] = 1; SFX.badge();
-  const pop = document.createElement('div'); pop.className = 'badgepop'; pop.innerHTML = `<img src="${badgeIcon(n, 120)}" alt="">${G.badge}`; ui.appendChild(pop);
+  const pop = badgePop(n, G.badge);
   await say(`${jo(S.name, '은는')} 관장 ${G.name}에게서\n${jo(G.badge, '을를')} 받았다!`);
   pop.remove();
   for (const [it, k] of G.reward) await giveItem(it, k);
@@ -7310,17 +7378,13 @@ async function notesMenu() {
 function trainerCard() {
   const mins = Math.floor((S.playMs || 0) / 60000), seen = Object.keys(S.seen || {}).length, caught = Object.keys(S.caught || {}).length;
   const id = String((S.name || 'x').split('').reduce((a, ch) => (a * 31 + ch.charCodeAt(0)) % 99991, 7)).padStart(5, '0');
-  const cells = GYMS.map((G, i) => {
-    const has = !!S.badges[i];
-    return `<div class="tc-b ${has ? '' : 'no'}"><span class="no1">${i + 1}</span><img class="face" src="${faceIcon('L' + i)}" alt="">${has ? `<img class="bd" src="${badgeIcon(i, 72)}" alt="">` : '<i class="slot"></i>'}<span class="n">${has ? G.badge : G.name}</span></div>`;
-  }).join('');
-  return overlay(`<div class="tc-top"><div class="tc-info"><span class="nm">이름 / ${S.name}</span><span>ID No.</span><span class="v">${id}</span><span>소지금</span><span class="v">${S.money.toLocaleString()}원</span><span>도감</span><span class="v">만남 ${seen} · 잡음 ${caught}</span><span>모험 시간</span><span class="v">${Math.floor(mins / 60)}시간 ${mins % 60}분</span></div><img class="tc-hero" src="${HERO_IMG.front}" alt=""></div><div class="tc-bt"><h4>체육관 배지 ${S.badges.filter(Boolean).length} / 8${kantoCard()}</h4><div class="tc-badges">${cells}</div></div>`, 'tcard');
+  return cardOverlay(`<div class="tc-top"><div class="tc-info"><span class="nm">이름 / ${S.name}</span><span>ID No.</span><span class="v">${id}</span><span>소지금</span><span class="v">${S.money.toLocaleString()}원</span><span>도감</span><span class="v">만남 ${seen} · 잡음 ${caught}</span><span>모험 시간</span><span class="v">${Math.floor(mins / 60)}시간 ${mins % 60}분</span></div><img class="tc-hero" src="${HERO_IMG.front}" alt=""></div>`);
 }
 async function reportMenu() {
   const rows = unitRows();
   const tot = Object.values(S.stats).reduce((a, [n, ok]) => [a[0] + n, a[1] + ok], [0, 0]);
   const mins = Math.floor((S.playMs || 0) / 60000);
-  rows.unshift(`<span class="grow badgeicons">배지 ${S.badges.filter(Boolean).length}/8 ${GYMS.map((L, i) => S.badges[i] ? `<img src="${badgeIcon(i, 48)}" alt="${L.badge}">` : '<span style="color:#bbb">☆</span>').join('')}<br><span class="sm">전체 ${tot[0]}문제 · 정답률 ${tot[0] ? Math.round(tot[1] / tot[0] * 100) : 0}% · 도감 만남 ${Object.keys(S.seen).length}종 · 잡음 ${Object.keys(S.caught).length}종 · 플레이 ${Math.floor(mins / 60)}시간 ${mins % 60}분</span></span>`);
+  rows.unshift(`<span class="grow badgeicons">${reportBadges()}<span class="sm">전체 ${tot[0]}문제 · 정답률 ${tot[0] ? Math.round(tot[1] / tot[0] * 100) : 0}% · 도감 만남 ${Object.keys(S.seen).length}종 · 잡음 ${Object.keys(S.caught).length}종 · 플레이 ${Math.floor(mins / 60)}시간 ${mins % 60}분</span></span>`);
   rows.splice(1, 0, ...mythRows());
   await chooseList({ title: `${S.name}의 성적표`, sub: `소지금 ${S.money}원`, rows, foot: '정답률이 낮은 단원은 오답노트로 복습해요!' });
 }
@@ -7411,14 +7475,13 @@ H.kleader = async e => {
   const r = await battle({ kind: 'leader', team: mkTeam(), trainer: tr, money: G.team[G.team.length - 1][1] * 120, unit: G.unit });
   if (r !== 'win') return;
   B2[n] = 1; SFX.badge();
-  const pop = document.createElement('div'); pop.className = 'badgepop'; pop.innerHTML = `<img src="${badgeIcon(8 + n, 120)}" alt="">${G.badge}`; ui.appendChild(pop);
+  const pop = badgePop(8 + n, G.badge);
   await say(`${jo(S.name, '은는')} 관장 ${G.name}에게서\n${jo(G.badge, '을를')} 받았다! (관동 배지 ${B2.filter(Boolean).length}/8)`);
   pop.remove();
   for (const [it, k] of G.reward) await giveItem(it, k);
   await say(`관장 ${G.name}: ${G.after}`);
   if (B2.every(Boolean) && S.badges.every(Boolean)) await kAllBadges();
 };
-const kantoCard = () => S.flags.kantoIn ? `<span class="tc-k">관동 ${kBadges().filter(Boolean).length} / 8 ${kBadges().map((v, i) => v ? `<img src="${badgeIcon(8 + i, 48)}" alt="${KGYMS[i].badge}">` : '<i></i>').join('')}</span>` : '';
 
 PALS.LK1 = { h: '#8a7aa8', a: '#8a7aa8', c: '#7a3a8a', p: '#5a2a6a' };
 PALS.LK2 = { h: '#1e6a8a', a: '#1e6a8a', c: '#2e8ac8', p: '#1e3a5a' };
