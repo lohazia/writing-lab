@@ -6605,7 +6605,7 @@ async function linkBattle(who, room) {
   L = { who, other, code: room.code, turn: room.turn, oppName: cleanName(room[other].name) || '친구', st: { h: { team: room.h.team, act: 0 }, g: { team: room.g.team, act: 0 } } };
   const me = L.st[who], op = L.st[other];
   me.act = Math.max(0, me.team.findIndex(m => m.hp > 0)); op.act = Math.max(0, op.team.findIndex(m => m.hp > 0));
-  const o = { kind: 'link', team: op.team, trainer: { title: '통신 상대', name: L.oppName, pal: 't3', lose: '' } };
+  const o = { kind: 'link', team: op.team, trainer: { title: '통신 상대', name: L.oppName, pal: 'hero', lose: '' } };
   B = { o, idx: 0, e: op.team[op.act], p: me.team[me.act], part: new Set(), theme: 'hall', a: { eX: 0, eY: 0, pX: 0, pY: 0, eVis: false, pVis: false, eAlpha: 1, pAlpha: 1, eScale: 1, pScale: 1, flash: 0, eTr: true, pTr: true, eTrX: -170, pTrX: 160 } };
   const a = B.a;
   await flashTrans(); scene = 'battle';
@@ -8281,6 +8281,7 @@ for (const m of Object.values(MAPS)) for (const e of m.ents) if (/^LK?[0-7]$/.te
 for (let i = 0; i < 4; i++) MAPS['league' + (i + 1)].ents.find(e => e.kind === 'elite').pal = 'tr_e' + i;
 MAPS.summit.ents.find(e => e.kind === 'master').pal = 'tr_sen';
 const TR_PIC = {}; for (const k in TRAINER_IMG) { TR_PIC['tr_' + k] = new Image(); TR_PIC['tr_' + k].src = TRAINER_IMG[k]; }
+TR_PIC.hero = new Image(); TR_PIC.hero.src = HERO_IMG.front;
 for (const k in PIC_BY_PERSON) TR_PIC[k] = TR_PIC['tr_' + PIC_BY_PERSON[k]];
 // ================== 마을 사람·예전 트레이너의 필드 캐릭터 (hd_sprite.js 의 HD_SPEC 에 더한다) ==================
 // 전투 그림은 바꾸지 않는다. 값 설명은 hd_sprite.js 의 HD_SPEC 위에 있다. old: 주름, bald: 민머리, prop 'rod': 낚싯대, 'book': 책
