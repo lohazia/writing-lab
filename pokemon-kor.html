@@ -3967,6 +3967,8 @@ const HDS = (() => {
         case 'dragon': OL(`M${x} 5 L${x} 15.2`, '#a88040', .6); F(`M${x - .8 * k} 5.4 Q${x + k} 4.6 ${x} 3.4 Q${x - .7 * k} 2.4 ${x + .6 * k} 1.6 L${x + 1.8 * k} 2.5 L${x + .9 * k} 2.8 Q${x + 1.5 * k} 4.4 ${x + .5 * k} 5.6 Z`, '#ecc860'); E(x + .8 * k, 2.1, .16, .16, O); break;
         case 'net': OL(`M${x} 5.6 L${x} 15.2`, '#b08850', .5); E(x + .9 * k, 3.4, 1.5, 2, 'rgba(255,255,255,.75)', '#4888c0'); L(`M${x + .9 * k - .9} 2.4 L${x + .9 * k + .9} 4.4 M${x + .9 * k + .9} 2.4 L${x + .9 * k - .9} 4.4`, '#c0ccd4', .22); break;
         case 'guitar': break;
+        case 'rod': OL(`M${x} 14 L${x + .5 * k} .8`, '#b07c44', .4); L(`M${x + .5 * k} .8 Q${x + 1.9 * k} 3 ${x + 1.5 * k} 7`, '#eef4fa', .25); E(x + 1.5 * k, 7.4, .5, .6, '#e84838', 1); E(x + .2 * k, 12.4, .6, .6, '#8a94a4', 1); break;
+        case 'book': F(`M${x - 1.1} ${y - 1.3} L${x + 1.1} ${y - 1.3} L${x + 1.1} ${y + 1.2} L${x - 1.1} ${y + 1.2} Z`, '#b84c40'); L(`M${x - .5} ${y - .5} L${x + .6} ${y - .5}`, '#f8e8b8', .4); break;
         case 'wrench': OL(`M${x} ${y - .6} L${x} ${y + 1.9}`, '#c4ced8', .5); E(x, y + 2.3, .7, .6, '#c4ced8', 1); break;
         case 'hammer': OL(`M${x} ${y + .6} L${x} ${y - 2.2}`, wood, .5); F(`M${x - 1.2} ${y - 3} L${x + 1.2} ${y - 3} L${x + 1.2} ${y - 2.1} L${x - 1.2} ${y - 2.1} Z`, '#b0b8c4'); break;
         case 'spoon': OL(`M${x} ${y + .4} L${x} ${y - 2}`, '#b87c44', .4); E(x, y - 2.7, .75, .95, '#c88c54', 1); break;
@@ -4010,16 +4012,16 @@ const HDS = (() => {
       const hx = 8.6 + a * .5, hy = 11.4; // 팔
       if (!(s.cape && s.wing) || s.prop) { OL(`M8 9.4 L${hx} ${hy - .4}`, slv, 1.15); if (s.wrap) L(`M${hx - .4} ${hy - .9} L${hx + .3} ${hy - .7}`, s.wrap, .7); if (s.cuff) L(`M${hx - .5} ${hy - .6} L${hx + .5} ${hy - .6}`, s.cuff, .7); }
       if (s.pauld) E(7.9, 9, 1.2, .8, s.pauld, 1);
-      if (s.prop && s.prop !== 'guitar') { const px = /staff|stick|vine|net|dragon/.test(s.prop) ? 12.6 : hx + 1.6; OL(`M8.4 9.6 L${px - .3} ${10.4}`, slv, 1); prop(px, 10.6); E(px, 10.6, .7, .7, hand, 1); } else E(hx, hy, .7, .7, hand, 1);
+      if (s.prop && s.prop !== 'guitar') { const px = /staff|stick|vine|net|dragon|rod/.test(s.prop) ? 12.6 : hx + 1.6; OL(`M8.4 9.6 L${px - .3} ${10.4}`, slv, 1); prop(px, 10.6); E(px, 10.6, .7, .7, hand, 1); } else E(hx, hy, .7, .7, hand, 1);
       if (s.prop === 'guitar') { E(9.4, 11.4, 1.5, 1.3, '#e8b058', 1); OL('M10.6 10.8 L13.4 9.2', '#7c4c28', .5); E(9.4, 11.4, .45, .45, '#5c3c28'); }
       if (s.scarf) { F(`M5.6 8.1 Q8.4 9.4 11 8.3 L10.9 ${s.shawl ? 10.4 : 9.3} Q8.2 ${s.shawl ? 11.8 : 10.2} 5.4 ${s.shawl ? 10.6 : 9.2} Z`, s.scarf); }
       // 머리
       F('M4 6 Q3.6 1.4 8.4 1.4 Q12.8 1.6 12.6 6 Q12.4 8.8 9 8.9 Q4.8 9 4 6 Z', SK);
       const bang = hs === 'slick' ? 'L8.6 5 L9.4 3.6 L12 3.2' : hs === 'side' ? 'L9 4.8 L10 6.2 L11.4 4.4 L12.8 4.8' : 'L9 4.8 L10.2 5.6 L11 4.6 L12.5 5';
       const nape = /bob|long|braid|twin/.test(hs) ? 'Q3 9 5.4 9.2 Q7.9 9 7.9 6.4' : 'Q3.4 8.4 5.4 8.8 Q7.6 8.8 7.8 6.4';
-      if (hat) F(`M4 6 ${nape} ${bang} L12.4 3 L5 3 Z`, hc);
+      if (s.bald) { L('M6 2.8 Q7 2 8.6 2', shade(SK, .5), .6); } else if (hat) F(`M4 6 ${nape} ${bang} L12.4 3 L5 3 Z`, hc);
       else { F(hs === 'spiky' ? `M4 6 ${nape} ${bang} L13.4 3.4 L12.2 2.6 L12 .9 L10.2 1.3 L9 .3 L7.4 1.1 L5.4 .5 L5 1.9 L3 2.2 L3.9 3.6 L2.6 5 Z` : `M3.8 6 ${nape} ${bang} L12.6 3.6 Q12.2 .5 8.2 .5 Q3.6 .6 3.8 6 Z`, hc); L('M5.4 3 Q6.2 1.6 8.4 1.5', HL, .7); }
-      L('M5 6.4 Q5.3 7.6 6.2 8', HL, .4);
+      if (!s.bald) L('M5 6.4 Q5.3 7.6 6.2 8', HL, .4);
       E(8.2, 6.6, .6, .8, SK, 1); if (s.old) L('M10.4 7.9 L11.6 7.7', SD, .3);
       if (s.mask) F('M8.6 7 L12.5 6.9 Q12.2 8.8 9 8.9 Q8.4 8 8.6 7 Z', s.mask);
       E(11.2, 6.4, .42, .8, O); E(11.2, 6.7, .26, .42, s.eye); E(11.3, 6.05, .16, .22, '#fff'); if (s.brow) L('M10.4 5.3 L11.9 5.5', HD, .4);
@@ -4041,7 +4043,7 @@ const HDS = (() => {
     }
     // =================== 앞모습·뒷모습
     const u = fr, sw = fr === 1 ? .5 : fr === 2 ? -.5 : 0, by = len === 3 ? 14.6 : len === 2 ? 13.7 : 12.8, bx = len === 3 ? .8 : len === 2 ? .7 : 0;
-    const armX = 3.7 - W, tall = /staff|stick|vine|net|dragon/.test(s.prop || '');
+    const armX = 3.7 - W, tall = /staff|stick|vine|net|dragon|rod/.test(s.prop || '');
     const arms = () => [-1, 1].forEach(k => { const m = x => k < 0 ? x : 16 - x, y = 11.3 + k * sw, held = s.prop && s.prop !== 'guitar' && (up ? k > 0 : k < 0) && 1, raise = held && /spoon|sprig|meter|hammer|icewand|radio|flask/.test(s.prop) ? -1.2 : 0, hx = m(armX - (held ? .4 : 0) - (held && tall ? .7 : 0)), hy = held ? 11 + raise : y; if (held && up) prop(hx, hy); OL(`M${m(5.1 - W)} 9.3 L${hx} ${hy - .5}`, slv, s.wide ? 1.9 : 1.2); if (s.wrap) L(`M${hx - .6} ${hy - .9} L${hx + .6} ${hy - .9}`, s.wrap, .7); if (s.cuff) L(`M${hx - .6} ${hy - .7} L${hx + .6} ${hy - .7}`, s.cuff, .75); if (held && !up) prop(hx, hy); E(hx, hy, .65, .65, hand, 1); });
     if (!up) { // 앞에서 보이는 등 뒤 물건
       if (s.cape && !s.wing) F('M5 8.4 Q3 10 2 14 Q4 15 5.4 14 L10.6 14 Q12 15 14 14 Q13 10 11 8.4 Z', s.capeIn || shade(s.cape, -.3));
@@ -4095,7 +4097,8 @@ const HDS = (() => {
     if (hs === 'twin') [2.7, 13.3].forEach(x => { E(x, 7.8, 1.1, 1.8, hc, 1); L(`M${x - .4} 7 L${x - .3} 8.4`, HL, .4); });
     if (hs === 'braid') [3.4, 12.6].forEach((x, k) => [[0, 8.6], [k ? .3 : -.3, 9.9], [k ? .5 : -.5, 11.1]].forEach(([a, y], i) => E(x + a, y, .85 - i * .12, .75, hc, 1)));
     const crown = hs === 'spiky' ? 'M3.4 5.4 L2.2 4.2 L3.4 3.4 L2.8 1.8 L4.8 1.8 L5.6 .4 L7.2 1.2 L8.6 .2 L9.8 1.2 L11.6 .6 L11.8 2 L13.4 2.4 L12.6 3.6 L13.8 4.6 L12.6 5.6' : 'M3.2 5.4 Q2.8 .5 8 .5 Q13.2 .5 12.8 5.4';
-    if (up) {
+    if (up && s.bald) { F('M3.4 5.6 Q3.2 1.6 8 1.6 Q12.8 1.6 12.6 5.6 Q12.6 8.9 8 9 Q3.4 8.9 3.4 5.6 Z', SK); L('M5.4 3.2 Q6.2 2.3 7.6 2.3', shade(SK, .5), .7); }
+    else if (up) {
       const bot = hs === 'long' ? 'Q13.8 9 13 12.4 Q8 13.6 3 12.4 Q2.2 9 3.2 5.4 Z' : /bob|braid|twin/.test(hs) ? 'Q13.4 8.8 11.8 9.2 Q8 9.9 4.2 9.2 Q2.6 8.8 3.2 5.4 Z' : hs === 'bun' || hs === 'slick' ? 'Q12.8 8 11 8.6 Q8 9.2 5 8.6 Q3.2 8 3.2 5.4 Z' : 'Q12.8 8 11.4 8.7 L10.4 8.1 L9.2 9 L8 8.2 L6.8 9 L5.6 8.1 L4.6 8.7 Q3.2 8 3.2 5.4 Z';
       F(crown + ' ' + bot, hc); L(hs === 'long' ? 'M5.4 6 L5 11 M8 6.6 L8 12 M10.6 6 L11 11' : 'M5.6 6.2 L5.8 7.6 M8 6.4 L8 7.8 M10.4 6.2 L10.2 7.6', HD, .4); L('M4.6 3.2 Q5.4 1.6 7.4 1.4', HL, .7);
       if (hs === 'pony' || (hs === 'slick' && !s.cut)) { F('M7 6.2 Q6.4 9 7.4 11 Q8.6 11 9 9 Q9.4 7.4 9 6.2 Z', hc); L('M7 6.4 L9 6.4', '#6c4830', .6); } if (hs === 'bun') { E(8, 2.4, 2.5, 2, hc, 1); L('M4.6 3.4 L11.6 1.4', '#8a5434', .55); L('M7 1.6 Q8 1 9 1.4', '#fff', .4); }
@@ -4107,7 +4110,7 @@ const HDS = (() => {
       if (!s.mask) { E(4.9, 7.7, .5, .25, 'rgba(240,130,110,.55)'); E(11.1, 7.7, .5, .25, 'rgba(240,130,110,.55)'); if (s.mouth === 'open') F('M7.1 7.6 L8.9 7.6 Q8.7 8.6 8 8.6 Q7.3 8.6 7.1 7.6 Z', '#a8483c', '#6c2c24', .25); else L(s.mouth === 'flat' ? 'M7.5 8 L8.5 8' : 'M7.4 7.85 Q8 8.35 8.6 7.85', '#8a4a3a', .32); }
       const down = /bob|long|braid/.test(hs) ? ['L12.9 8.2 Q12.2 9 11.6 8.4 L11.8 5.4', 'L4.2 5.4 L4.4 8.4 Q3.8 9 3.1 8.2 Z'] : ['L12.7 6.9 L11.8 5.2', 'L4.2 5.2 L3.3 6.9 Z'];
       const mid = hs === 'slick' || hs === 'bun' ? 'Q11 3.2 8.2 3 Q5 3.2 4.2 5.2' : hs === 'side' ? 'L10.8 5.6 L10 4 L8.8 6 L7.4 4.4 L6.4 6.2 L5.2 4.8' : /bob|long/.test(hs) ? 'L10.6 5 L9.6 5.3 L8.4 4.9 L7.2 5.3 L6 4.9 L5 5.2' : 'L10.7 5.4 L9.6 4.5 L8.2 5.5 L7 4.5 L5.6 5.4 L4.5 4.9';
-      F(hat ? `M3.3 3.4 L12.7 3.4 ${down[0]} ${mid} ${down[1]}` : `${crown} ${down[0]} ${mid} ${down[1]}`, hc); if (!hat) L('M4.8 3.2 Q5.6 1.7 7.6 1.5', HL, .8); L('M9 3.9 L9.6 3.4 M5.4 4.4 L6.2 3.8', HL, .35);
+      if (s.bald) L('M5.4 3.2 Q6.2 2.3 7.6 2.3', shade(SK, .5), .7); else F(hat ? `M3.3 3.4 L12.7 3.4 ${down[0]} ${mid} ${down[1]}` : `${crown} ${down[0]} ${mid} ${down[1]}`, hc); if (!s.bald) { if (!hat) L('M4.8 3.2 Q5.6 1.7 7.6 1.5', HL, .8); L('M9 3.9 L9.6 3.4 M5.4 4.4 L6.2 3.8', HL, .35); }
       if (hs === 'bun') { E(8.6, .9, 1.9, .9, hc, 1); L('M8 1 L12.8 2', '#8a5434', .5); }
     }
     if (!up && tall) { c.save(); c.beginPath(); c.rect(0, 0, 3.4, 7); c.clip(); prop(armX - 1.1, 11); c.restore(); }
@@ -7723,6 +7726,60 @@ for (let i = 0; i < 4; i++) MAPS['league' + (i + 1)].ents.find(e => e.kind === '
 MAPS.summit.ents.find(e => e.kind === 'master').pal = 'tr_sen';
 const TR_PIC = {}; for (const k in TRAINER_IMG) { TR_PIC['tr_' + k] = new Image(); TR_PIC['tr_' + k].src = TRAINER_IMG[k]; }
 for (const k in PIC_BY_PERSON) TR_PIC[k] = TR_PIC['tr_' + PIC_BY_PERSON[k]];
+// ================== 마을 사람·예전 트레이너의 필드 캐릭터 (hd_sprite.js 의 HD_SPEC 에 더한다) ==================
+// 전투 그림은 바꾸지 않는다. 값 설명은 hd_sprite.js 의 HD_SPEC 위에 있다. old: 주름, bald: 민머리, prop 'rod': 낚싯대, 'book': 책
+Object.assign(HD_SPEC, {
+  // 연구소·보건실·기관
+  prof: { hair: ['mess', '#dcdee6'], gl: '#7c869c', old: 1, top: '#fafafc', inn: '#5c8060', len: 2, leg: '#6a5a4a', boot: '#5a4030', eye: '#5a4a3a', brow: 1 },
+  v_aide: { hair: ['side', '#5a4030'], top: '#f6f8fc', inn: '#6a9cc4', len: 2, leg: '#4a5468', boot: '#5a4438', eye: '#4a5a7a' },
+  v_curator: { hair: ['bun', '#4a3438'], gl: '#a87850', top: '#3c5070', inn: '#f4f0e4', len: 2, leg: '#2e3a50', boot: '#4a3430', eye: '#5a4a5a', prop: 'book' },
+  v_teacher: { hair: ['side', '#3a3230'], gl: '#50586c', top: '#8a6a50', inn: '#f6f2e6', lapel: '#7a5a42', len: 2, leg: '#4a4650', boot: '#4a342c', eye: '#4a3a34', prop: 'book' },
+  nurse: { hair: ['bun', '#e88aa8'], hat: ['visor', '#fdfdfd', '#fdfdfd'], top: '#fdfdfd', apron: '#fbd8e2', len: 3, low: '#fdfdfd', hem: '#f0a0b8', cuff: '#f0a0b8', belt: '#f0a0b8', leg: '#f6e8ec', boot: '#fdfdfd', eye: '#b04a6a' },
+  v_florist: { hair: ['braid', '#a8643c'], flower: 1, top: '#f4b8c8', apron: '#6cac64', len: 3, low: '#f8e4e8', belt: '#4c8c4c', leg: '#f0d8c0', boot: '#8a5a40', eye: '#4a7a4a', prop: 'sprig' },
+  guard: { hair: ['mess', '#2c2c34'], hat: ['capf', '#34508c'], top: '#4468a8', belt: '#2c2c34', leg: '#2e3c60', boot: '#24242c', medal: '#e8c050', eye: '#3a3a4a', brow: 1, mouth: 'flat' },
+  insp: { hair: ['side', '#26262e'], hat: ['brim', '#5c5248', '#34302c'], top: '#8a7a60', inn: '#f0ece0', lapel: '#75664e', len: 2, belt: '#5c4c38', leg: '#3a3a44', boot: '#2e2a2a', eye: '#3a4050', brow: 1, mouth: 'flat' },
+  // 가게
+  vendor: { hair: ['mess', '#4a3428'], hat: ['capf', '#3868c8'], top: '#f4f2ea', apron: '#3868c8', leg: '#4a4a58', boot: '#4a3830', eye: '#4a3a2a', mouth: 'open' },
+  v_bike: { hair: ['spiky', '#7a4a2c'], gog: '#a8e0ec', top: '#d86838', slv: '#f0e8d8', bib: '#50709c', leg: '#50709c', boot: '#5a4030', glove: '#6c4c34', eye: '#4a5a3a', mouth: 'open', prop: 'wrench' },
+  v_host: { hair: ['side', '#7a3c34'], top: '#2c3048', inn: '#f8f4ec', lapel: '#c0405a', len: 1, belt: '#c8a048', leg: '#2c3048', boot: '#24242c', cuff: '#f8f4ec', eye: '#6a3a3a', mouth: 'open' },
+  // 마을 사람
+  mom: { hair: ['pony', '#7a4a2e'], top: '#e88a6a', apron: '#fff4e0', len: 3, low: '#c86a50', belt: '#e8d4b0', leg: '#f0d8c0', boot: '#8a5a40', eye: '#5a3a2a' },
+  v_inn: { hair: ['bun', '#4a3230'], top: '#4c7c84', inn: '#f4ecd8', len: 3, low: '#3c646c', hem: '#e8c888', belt: '#c86048', wide: 1, leg: '#f0d8c0', boot: '#6a4a3a', eye: '#4a3a3a' },
+  elder: { hair: ['side', '#c4c6ce'], gl: '#8a7a68', old: 1, top: '#7c6850', inn: '#e8dcc0', len: 2, belt: '#5a4632', leg: '#5c5648', boot: '#4a382c', eye: '#5a4a3a', brow: 1, prop: 'cane' },
+  v_granny: { hair: ['bun', '#d8d8e0'], old: 1, top: '#8a5c84', len: 3, low: '#6c4c74', hem: '#d8b8d0', scarf: '#e0c8b0', shawl: 1, leg: '#e0d0c4', boot: '#6a4c44', eye: '#5a4a5a' },
+  v_counsel: { hair: ['bob', '#6a4a3a'], gl: '#b07a5a', top: '#8cb0a0', inn: '#fbf6e8', len: 2, leg: '#5a5868', boot: '#6a4c3c', eye: '#4a6a5a', prop: 'book' },
+  kid: { hair: ['mess', '#4a3426'], hat: ['capb', '#e0503c'], top: '#f4d04c', stripe: '#fdfdfd', leg: '#3c68a8', short: 1, sock: '#fdfdfd', boot: '#d04838', eye: '#4a3a2a', mouth: 'open' },
+  v_girl: { hair: ['twin', '#5a3a2c'], pinH: '#ffd84c', top: '#f49ab0', len: 3, low: '#f8d0dc', hem: '#fdfdfd', leg: '#f0d8c0', sock: '#fdfdfd', boot: '#c84c6c', eye: '#5a3a3a', mouth: 'open' },
+  t1: { hair: ['side', '#3c3034'], top: '#fafafa', inn: '#6a8cc0', slv: '#3c5488', hem: '#3c5488', leg: '#3c4460', boot: '#8a5a40', strap: '#a8643c', bag: '#c07c48', eye: '#3a4a6a' },
+  t2: { hair: ['long', '#6c4890'], top: '#f0a0b8', len: 3, low: '#5c6ca8', hem: '#8c9cd0', belt: '#fdf0e0', leg: '#f0d8c0', boot: '#7c4c5c', eye: '#5a4080' },
+  t3: { hair: ['mess', '#34302e'], top: '#3cac9c', zip: '#f4f4ec', slv: '#f4f4ec', leg: '#4a5068', boot: '#e8e4dc', eye: '#3a5a5a' },
+  t4: { hair: ['spiky', '#c88c3c'], top: '#e07844', inn: '#fbf4e4', len: 1, belt: '#5c4030', leg: '#4c5c7c', boot: '#6c4c38', eye: '#6a4a2a', mouth: 'open' },
+  v_mason: { hair: ['mess', '#4a3c34'], band: '#e8e0d0', top: '#a09480', slv: 'skin', apron: '#7a5a40', leg: '#5c5448', boot: '#4c3c30', skin: '#eeb88c', eye: '#4a3a2a', brow: 1, prop: 'hammer' },
+  // 트레이너
+  v_fish: { hair: ['mess', '#5a4230'], hat: ['brim', '#d0b880', '#6c8450'], top: '#6c8c58', slv: '#e8dcb8', inn: '#e8dcb8', belt: '#5c4630', leg: '#5c6480', boot: '#3c5c4c', bag: '#a87c48', strap: '#7c5838', eye: '#4a5a3a', prop: 'rod' },
+  v_fish2: { hair: ['pony', '#34303a'], hat: ['capf', '#e8a040'], top: '#e8a040', slv: '#f4ecd8', inn: '#f4ecd8', belt: '#5c4630', leg: '#4c6480', boot: '#4c5c50', eye: '#4a4a3a', mouth: 'open', prop: 'rod' },
+  v_swim: { hair: ['spiky', '#3c3434'], gog: '#a8ecfc', top: '#2c60b0', stripe: '#fdfdfd', leg: '#24447c', short: 1, boot: 'skin', eye: '#2a5a8a', mouth: 'open' },
+  v_swim2: { hair: ['bob', '#4c3a44'], hat: ['bandana', '#f4f8fc'], gog: '#ffd8a0', top: '#e0586c', stripe: '#fdfdfd', leg: '#38405c', short: 1, boot: 'skin', eye: '#5a3a4a' },
+  v_sailor: { hair: ['mess', '#6a4a34'], hat: ['bandana', '#fdfdfd'], top: '#fdfdfd', sailor: '#3468b0', belt: '#34405c', leg: '#3468b0', boot: '#34302e', eye: '#3a5a8a', brow: 1, prop: 'rope' },
+  ksailor: { hair: ['side', '#c0c0c8'], hat: ['capf', '#fdfdfd'], old: 1, top: '#28406c', inn: '#fdfdfd', len: 2, hem: '#e0b850', cuff: '#e0b850', medal: '#e0b850', leg: '#fdfdfd', boot: '#2c2a30', eye: '#3a5070', brow: 1 },
+  v_diver: { hair: ['bob', '#34303c'], gog: '#8ce8f4', top: '#2c3444', stripe: '#40c8c0', slv: '#2c3444', belt: '#e0b048', leg: '#2c3444', boot: '#40c8c0', glove: '#2c3444', pack: '#e0b048', eye: '#2a6a70' },
+  monk: { bald: 1, hair: ['slick', '#8a7a68'], top: '#c88434', gi: '#f0dcb0', len: 3, low: '#a86428', belt: '#7a3c24', wide: 1, leg: '#7a5a3a', boot: '#b08c58', eye: '#4a3a2a', brow: 1, mouth: 'flat' },
+  v_sage: { bald: 1, hair: ['slick', '#d0d0d4'], old: 1, top: '#6c4c8c', gi: '#e8d8a8', len: 3, low: '#523a70', hem: '#e0b850', belt: '#e0b850', wide: 1, leg: '#5a4a5a', boot: '#8a6a48', eye: '#4a3a5a', brow: 1, mouth: 'flat', prop: 'stafflamp' },
+  v_fire: { hair: ['mess', '#3c2c28'], hat: ['capf', '#e04030'], top: '#e08030', stripe: '#f8f0a0', len: 2, hem: '#f8f0a0', cuff: '#f8f0a0', belt: '#4a4038', leg: '#4a4440', boot: '#2c2a2c', glove: '#e8c050', eye: '#5a3a2a', brow: 1, mouth: 'open' },
+  champ: { hair: ['spiky', '#f0c83c'], top: '#b02c3c', inn: '#fbf4e4', len: 2, hem: '#e8c050', belt: '#e8c050', cape: '#34305c', capeIn: '#8c2434', pauld: '#e8c050', pin: '#7ad0f0', leg: '#2c2c3c', boot: '#5a4030', glove: '#fbf4e4', eye: '#8a5a20', brow: 1 },
+});
+HD_SPEC.v_swimkid = { ...HD_SPEC.v_swim, hair: ['mess', '#6a4a2c'], top: '#f0b830', leg: '#3c88b8' }; // 물놀이 소년 (전투 그림이 달라 따로 둔다)
+{ // 누가 어떤 모습인지. id 로 먼저 정하고, 없으면 트레이너 칭호로 정한다. 둘 다 없으면 원래 이름의 모습
+  const BY_ID = { cenaide: 'v_aide', labaide: 'v_aide', pharm: 'v_aide', kpt1: 'v_aide', kcl2: 'v_aide', kpl2: 'v_aide', keditor: 'v_teacher', kschool: 'v_teacher', director: 'v_host', klib: 'v_curator', kcurator: 'v_curator',
+    florist: 'v_florist', krh1: 'v_florist', bikeman: 'v_bike', dealer: 'v_host', host: 'v_host', kinn: 'v_inn', kcs1: 'v_inn', kpeace: 'v_counsel', kgran: 'v_granny', kch1: 'v_granny', kpa2: 'v_granny',
+    sailor: 'v_sailor', seagate: 'v_sailor', kv3: 'v_fish', kcs2: 't3', kph1: 'v_mason', kreporter: 'v_curator', kv1: 'kid', ksh2: 'v_girl', kc1: 'v_girl', kf1: 'v_girl', kpe1: 'v_girl', kask1: 'v_girl' };
+  const BY_TITLE = { '낚시꾼': ['v_fish', 'v_fish2'], '수영 선수': ['v_swim', 'v_swim2'], '선원': ['v_sailor'], '잠수부': ['v_diver'], '현자': ['v_sage'], '소방관': ['v_fire'], '상담 선생님': ['v_counsel'], '물놀이 소년': ['v_swimkid'], '쌍둥이': ['v_girl'] }, n = {};
+  for (const m of Object.values(MAPS)) for (const e of m.ents) {
+    if (!e.pal || e.pal.startsWith('tr_')) continue;
+    const L = e.kind === 'trainer' && BY_TITLE[e.title], k = BY_ID[e.id] || (L && L[(n[e.title] = (n[e.title] || 0) + 1, n[e.title] - 1) % L.length]);
+    if (k && k !== e.pal) { if (!PALS[k]) PALS[k] = PALS[e.pal]; if (typeof PSTYLE !== 'undefined' && PSTYLE[e.pal] && !PSTYLE[k]) PSTYLE[k] = PSTYLE[e.pal]; e.pal = k; }
+  }
+}
 // ================== 관동 마을 모습: 마을마다 다른 땅·길·건물 (자체 제작 도트) ==================
 // 새 모습을 더할 때: KLOOK 에 마을 지도 id 를 넣는다. 여기에 없는 마을은 예전 모습 그대로 나온다.
 // 그림만 바꾼다. 지도 좌표·문 자리·부딪힘은 건드리지 않는다.
