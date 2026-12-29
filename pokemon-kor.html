@@ -5699,6 +5699,144 @@ const F2 = (() => {
   return { tile, fakeTree };
 })();
 
+// ================== 나무와 풀: 48×48로 촘촘히 그린 자체 도트 (field2.js 의 나무·풀·잔디를 대신한다) ==================
+// 나무와 풀숲은 칸 위로 조금 솟는다(나무 5칸점, 풀 2칸점). 색은 지도별 TH 값을 그대로 쓴다
+const NATURE = (() => {
+  const cache = {}, Z = 3;
+  const rnd = seed => () => { seed = (seed * 1103515245 + 12345) & 0x7fffffff; return (seed >> 8) % 1000 / 1000; };
+  const hash = (x, y) => { let h = (x * 374761393 + y * 668265263) | 0; h = Math.imul(h ^ (h >>> 13), 1274126177); return (h ^ (h >>> 16)) >>> 0; };
+  const mk = (key, w, h, fn) => { if (cache[key]) return cache[key]; const cv = document.createElement('canvas'); cv.width = w; cv.height = h; fn(cv.getContext('2d')); return cache[key] = cv; };
+  const dot = (c, x, y, col, w = 1, h = 1) => { c.fillStyle = col; c.fillRect(x, y, w, h); };
+  const th = () => CUR.look || CUR.theme;
+
+  // ── 잔디 바닥 ──
+  function lawn(key, v) {
+    return mk('g' + key + v, 48, 48, c => {
+      const t = TH[key], r = rnd(v * 977 + 31), d = shade(t.g, -.09), dd = t.g2, l = shade(t.g, .16);
+      dot(c, 0, 0, t.g, 48, 48);
+      for (let i = 0; i < 16; i++) { const x = r() * 45 | 0, y = r() * 46 | 0; dot(c, x, y, i % 2 ? d : l, 2 + (r() * 2 | 0), 1); }
+      for (let i = 0; i < 4 + v % 2; i++) { const x = 3 + r() * 38 | 0, y = 7 + r() * 36 | 0; [[-3, -3], [0, -5], [3, -3]].forEach(([dx, h]) => { for (let k = 0; k <= -h; k++) dot(c, x + Math.round(dx * k / -h), y - k, k > -h - 2 ? l : dd); }); dot(c, x - 1, y + 1, d, 3, 1); }
+    });
+  }
+
+  // ── 나무 ──
+  const PUFF = [
+    [[24, 15, 13], [12, 24, 10.5], [36, 24, 10.5], [24, 25, 13], [13, 34, 9.5], [35, 34, 9.5], [24, 37, 11]],
+    [[19, 14, 12], [32, 18, 11], [11, 26, 10], [37, 29, 10], [22, 27, 13], [14, 37, 9], [31, 38, 11]],
+    [[28, 13, 11.5], [15, 19, 11], [37, 25, 10], [26, 25, 12], [11, 32, 9.5], [34, 37, 10.5], [21, 37, 11]]];
+  function trunk(c, w, y0, y1) {
+    const o = '#3c2412', m = '#8a5a32', l = '#b07c48', d = '#5f3a1e', x = 24 - w / 2;
+    for (let y = y0; y < y1; y++) { const f = Math.max(0, y - (y1 - 4)); dot(c, x - f - 1, y, o, w + f * 2 + 2); dot(c, x - f, y, m, w + f * 2); dot(c, x - f + 1, y, l, 2); dot(c, x + w + f - 3, y, d, 3); if (y % 4 === 1) dot(c, x + 3, y, d, 2); }
+    dot(c, x - 3, y1, o, 4); dot(c, x + w - 1, y1, o, 4);
+  }
+  function shadow(c, y, w) { c.fillStyle = 'rgba(20,40,20,.26)'; for (let i = -3; i <= 3; i++) { const q = Math.round(w * Math.sqrt(1 - i * i / 12.5)); c.fillRect(24 - q, y + i, q * 2, 1); } }
+  function tones(t) { return [shade(t.t1, -.12), shade(t.t2, -.26), t.t2, shade(t.t3, -.12), shade(t.t3, .12), shade(t.t3, .38)]; }
+  function leafTree(c, t, v, pal, deco, P = PUFF[v % 3], small = false) {
+    if (small) { shadow(c, 57, 11); trunk(c, 6, 44, 58); } else { shadow(c, 57, 17); trunk(c, 10, 42, 59); }
+    const W = 48, H = 50, own = new Int8Array(W * H).fill(-1), val = new Float32Array(W * H);
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) P.forEach(([cx, cy, r], i) => {
+      const dx = x + .5 - cx, dy = y + .5 - cy, a = Math.atan2(dy, dx), R = r * (1 + .05 * Math.sin(a * 7 + i * 2)), q = Math.hypot(dx, dy) / R;
+      if (q > 1) return; own[y * W + x] = i;
+      val[y * W + x] = .56 - (dx * .42 + dy * .72) / r * .5 - (q > .86 && dy > -r * .2 ? .16 : 0) - (y - 24) / 48 * .34;
+    });
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+      const i = y * W + x;
+      if (own[i] < 0) { const n = [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([a, b]) => { const X = x + a, Y = y + b; return X >= 0 && Y >= 0 && X < W && Y < H && own[Y * W + X] >= 0; }); if (n) dot(c, x, y, pal[0]); continue; }
+      const hh = hash((x + (y >> 1 & 1)) >> 1, y >> 1) % 100 / 100, q = val[i] + (hh - .5) * .26;
+      dot(c, x, y, pal[q < .18 ? 1 : q < .5 ? 2 : q < .74 ? 3 : q < .95 ? 4 : 5]);
+    }
+    if (deco) [[15, 20], [31, 16], [23, 30], [36, 32], [12, 34], [28, 40]].forEach(([x, y]) => { dot(c, x, y - 1, deco[1], 3, 5); dot(c, x - 1, y, deco[1], 5, 3); dot(c, x, y, deco[0], 3, 3); dot(c, x, y, '#fff', 1, 1); });
+  }
+  function pineTree(c, t, v, pal) {
+    shadow(c, 57, 15); trunk(c, 8, 48, 59);
+    const L = v % 2 ? [[2, 18, 9], [12, 30, 14], [23, 41, 18], [34, 52, 21]] : [[0, 17, 8], [10, 28, 13], [20, 40, 17], [31, 51, 20]];
+    for (let k = L.length - 1; k >= 0; k--) {
+      const [y0, y1, w] = L[k];
+      for (let y = y0; y <= y1; y++) {
+        const f = (y - y0) / (y1 - y0), half = Math.max(1, Math.round(w * Math.pow(f, .85)));
+        for (let x = -half - 1; x <= half; x++) {
+          const drip = Math.abs(((x + 40 + k * 2) % 6) - 3); if (y > y1 - 4 + drip + (Math.abs(x) > half - 3 ? -1 : 0)) continue;
+          const edge = x === -half - 1 || x === half || y > y1 - 5 + drip || y === y0, hh = hash(x + 60 >> 1, y + k * 9) % 100 / 100;
+          const q = .62 - x / w * .42 - f * .3 + (hh - .5) * .34;
+          dot(c, 24 + x, y, pal[edge ? 0 : q < .2 ? 1 : q < .46 ? 2 : q < .7 ? 3 : q < .9 ? 4 : 5]);
+        }
+      }
+    }
+  }
+  const PINE = { forest: 1, lake: 1 };
+  function treeArt(key, kind) { return mk('t' + key + kind, 48, 63, c => { const t = TH[key], pal = tones(t); kind >= 10 ? pineTree(c, t, kind, pal) : leafTree(c, t, kind % 4, pal, kind >= 4 ? ['#f0604a', '#9c2a20'] : null); }); }
+  function treeKind(key, x, y) { const h = hash(x, y); if (PINE[key] && hash(x >> 2, y >> 2) % 3) return 10 + h % 2; return h % 23 === 0 && !CUR.look ? 4 + h % 3 : h % 3; }
+
+  // 가위로 자르는 작은 나무: 보통 나무보다 작고 잎이 밝다
+  const sapling = key => mk('x' + key, 48, 63, c => { const t = TH[key], p = tones(t); leafTree(c, t, 0, [p[0], p[2], p[3], p[4], p[5], shade(t.t3, .6)], null, [[24, 24, 8], [15, 32, 8], [33, 32, 8], [24, 36, 10]], true); });
+  // ── 꽃: 두 장면으로 살랑거린다 ──
+  function flowers(key, v, f) {
+    return mk('*' + key + v + f, 48, 48, c => {
+      const t = TH[key], cols = t.fl || ['#f0506a', '#ffffff', '#f8c838', '#ffffff'], st = shade(t.g, -.42), lf = shade(t.g, -.26);
+      [[10, 14], [34, 11], [22, 27], [9, 38], [37, 36]].forEach(([x, y], i) => {
+        const col = cols[(i + v) % 4], dk = shade(col, -.24), o = (f + i) % 2;
+        dot(c, x, y + 2, st, 1, 8); dot(c, x + 1, y + 6, lf, 3, 2); dot(c, x - 3, y + 7, lf, 3, 2);
+        const X = x + o, k = shade(col, -.5);
+        dot(c, X - 2, y - 5, k, 5, 11); dot(c, X - 5, y - 2, k, 11, 5); dot(c, X - 4, y - 4, k, 9, 9);
+        dot(c, X - 1, y - 4, col, 3, 3); dot(c, X - 4, y - 1, col, 3, 3); dot(c, X + 2, y - 1, dk, 3, 3); dot(c, X - 1, y + 2, dk, 3, 3); dot(c, X - 3, y - 3, col, 2, 2); dot(c, X + 2, y - 3, col, 2, 2); dot(c, X - 3, y + 2, dk, 2, 2); dot(c, X + 2, y + 2, dk, 2, 2);
+        dot(c, X - 1, y - 1, col === '#f8c838' ? '#c8781c' : '#f4b020', 3, 3); dot(c, X - 1, y - 1, '#fff0a0');
+      });
+    });
+  }
+
+  // ── 풀숲: 바람에 네 장면으로 흔들린다 ──
+  const SWAY = [0, 1, 2, 1], ROWS = [17, 29, 41, 53];
+  // 풀 한 포기: 잎 다섯 장. 왼쪽 면은 밝고 오른쪽 면은 어둡다
+  function tuft(c, cx, yb, pal, sw, tall) {
+    [[-6, 8, -4], [6, 8, 4], [-3, 12, -3], [3, 11, 3], [0, 14, 0]].forEach(([ox, h0, lean], n) => {
+      const h = h0 + tall, hi = n > 1;
+      for (let k = 0; k <= h; k++) {
+        const p = k / h, x = Math.round(cx + ox * .7 + lean * p * p * 1.3 + sw * p * p), w = p > .92 ? 0 : p > .62 ? 1 : p > .2 ? 2 : 1, y = yb - k;
+        dot(c, x - w - 1, y, pal[0], w * 2 + 3);
+        dot(c, x - w, y, pal[p < .3 ? 1 : 2], w * 2 + 1);
+        if (p > .22) dot(c, x - w, y, pal[p > .6 && hi ? 4 : 3], Math.max(1, w));
+      }
+    });
+  }
+  function blades(c, t, v, f, front, m) {
+    const pal = [shade(t.tgd, -.3), shade(t.tgd, .04), t.tg, shade(t.tgl, -.06), shade(t.tgl, .2)];
+    ROWS.forEach((yb, row) => {
+      if (front && row < 3) return;
+      for (let x = row % 2 ? 0 : 8; x <= 48; x += 16) { if ((x === 0 && !(m & 1)) || (x === 48 && !(m & 2))) continue; tuft(c, x, yb, pal, SWAY[(f + row + (x % 48 >> 4)) % 4] - 1, (x % 48 * 3 + row * 5 + v) % 3 - 1); }
+    });
+  }
+  function bush(key, v, f, m) {
+    return mk('b' + key + v + f + m, 48, 54, c => {
+      const t = TH[key]; c.fillStyle = shade(t.tgd, -.08);
+      for (let y = 11; y < 53; y++) { const q = y > 48 && !(m & 4) ? (y - 48) * 1.2 | 0 : y < 15 && !(m & 8) ? 15 - y : 0, L = m & 1 ? 0 : 2 + q, R = m & 2 ? 48 : 46 - q; c.fillRect(L, y, R - L, 1); }
+      if (m & 4) c.fillRect(m & 1 ? 0 : 2, 53, (m & 2 ? 48 : 46) - (m & 1 ? 0 : 2), 1);
+      blades(c, t, v, f, false, m);
+    });
+  }
+  const isG = (x, y) => tileAt(x, y) === ',';
+  const gmask = (x, y) => (isG(x - 1, y) ? 1 : 0) | (isG(x + 1, y) ? 2 : 0) | (isG(x, y + 1) ? 4 : 0) | (isG(x, y - 1) ? 8 : 0);
+  const on = () => !CUR.indoor && !!TH[th()] && TH[th()].blk === 'tree';
+  // 한 칸 그리기: 처리했으면 true
+  function tile(t, x, y, sx, sy, now) {
+    if (!on() || !(t === '.' || t === ',' || t === 'T' || t === 'x' || t === '*')) return false;
+    const key = th(), h = hash(x, y);
+    ctx.drawImage(lawn(key, h % 5), sx, sy, 16, 16);
+    if (t === 'T') ctx.drawImage(treeArt(key, treeKind(key, x, y)), sx, sy - 5, 16, 21);
+    if (t === 'x') ctx.drawImage(sapling(key), sx, sy - 5, 16, 21);
+    if (t === '*') ctx.drawImage(flowers(key, h % 4, Math.floor(now / 600) % 2), sx, sy, 16, 16);
+    if (t === ',') { const f = Math.floor(now / 380 + x * .7 + y * .4) % 4; ctx.drawImage(bush(key, 0, f, gmask(x, y)), sx, sy - 2, 16, 18); }
+    return true;
+  }
+  // 풀숲에 선 주인공의 발을 가리는 앞쪽 풀
+  function feet(x, y, sx, sy) { if (!on()) return false; const key = th(), m = gmask(x, y) & 3, a = mk('f' + key + m, 48, 54, c => blades(c, TH[key], 0, 0, true, m)); ctx.drawImage(a, sx, sy - 2, 16, 18); return true; }
+  // 길을 막은 흔들리는 나무(꼬지모): 잎이 노르스름하고 밑동을 중심으로 흔들린다
+  function fakeTree(sx, sy, now) {
+    const a = mk('fake', 48, 63, c => leafTree(c, null, 0, ['#4a5c14', '#6c8c28', '#8cb038', '#a8cc48', '#c8e468', '#eef8a0']));
+    const q = now % 2200, amp = q < 1400 ? Math.sin(q / 1400 * Math.PI) * 2.2 : 0, sw = Math.sin(now / 60) * amp;
+    for (let i = 0; i < 21; i++) ctx.drawImage(a, 0, i * 3, 48, 3, sx + (i > 18 ? 0 : Math.round(sw * (19 - i) / 19 * 3) / 3), sy - 5 + i, 16, 1);
+  }
+  return { tile, feet, fakeTree };
+})();
 function tileFor(t, x, y, wf) {
   const th = CUR.theme;
   if (CUR.id === 'pitaShop' && x === 1 && y === 6 && S.flags.lakeDone) return tileCv('st', th);
@@ -5726,7 +5864,7 @@ function drawWorld(now) {
   const camY = Hh <= 160 ? Math.round((Hh - 160) / 2) : Math.round(clamp(py - 72, 0, Hh - 160));
   ctx.fillStyle = '#101018'; ctx.fillRect(0, 0, 240, 160);
   const tx0 = Math.max(0, Math.floor(camX / 16)), ty0 = Math.max(0, Math.floor(camY / 16)), wf = Math.floor(now / 500) % 2;
-  for (let ty = ty0; ty <= ty0 + 10 && ty < CUR.h; ty++) for (let tx = tx0; tx <= tx0 + 15 && tx < CUR.w; tx++) ctx.drawImage(tileFor(tileAt(tx, ty), tx, ty, wf), tx * 16 - camX, ty * 16 - camY);
+  for (let ty = ty0; ty <= ty0 + 11 && ty < CUR.h; ty++) for (let tx = tx0; tx <= tx0 + 15 && tx < CUR.w; tx++) { const t = tileAt(tx, ty), sx = tx * 16 - camX, sy = ty * 16 - camY; if (!NATURE.tile(t, tx, ty, sx, sy, now)) ctx.drawImage(tileFor(t, tx, ty, wf), sx, sy); }
   if (CUR.ship) drawShip(CUR.ship.x * 16 - camX, CUR.ship.y * 16 - camY + Math.round(Math.sin(now / 700)));
   if (CUR.look) for (const b of CUR.blds) { ctx.drawImage(KBLD(b), b.x * 16 - camX, b.y * 16 - camY); JDECO(b, b.x * 16 - camX, b.y * 16 - camY, now); }
   for (const b of CUR.blds) {
@@ -5753,7 +5891,7 @@ function drawWorld(now) {
       const sp = chSprite('player', P.dir, fr), hh = onWater ? 12 : 16;
       ctx.drawImage(sp, 0, 0, 48, hh * 3, sx, sy, 16, hh);
       if (onBike) drawBike(sx, sy, P.dir, true);
-      if (!P.moving && tileAt(P.x, P.y) === ',') ctx.drawImage(tileFor(',', P.x, P.y, 0), 0, 10, 16, 6, sx, Math.round(py - camY) + 10, 16, 6);
+      if (!P.moving && tileAt(P.x, P.y) === ',' && !NATURE.feet(P.x, P.y, sx, Math.round(py - camY))) ctx.drawImage(tileFor(',', P.x, P.y, 0), 0, 10, 16, 6, sx, Math.round(py - camY) + 10, 16, 6);
       continue;
     }
     const e = o.e, [ex, ey] = pos(e), sx = Math.round(ex * 16 - camX), sy = Math.round(ey * 16 - camY);
@@ -5769,7 +5907,7 @@ function drawWorld(now) {
     if (e.kind === 'kgen') { drawKGen(sx, sy, now); continue; }
     if (e.kind === 'kcry') { drawKCry(sx, sy, e, now); continue; }
     if (e.id === 'wellcat' || e.id === 'wellfree') { drawWellCats(sx, sy, now, e.id === 'wellcat'); continue; }
-    if (e.kind === 'faketree') { F2.fakeTree(sx, sy, now); continue; }
+    if (e.kind === 'faketree') { NATURE.fakeTree(sx, sy, now); continue; }
     const bigSp = { legend: e.sp, friday: 'turtle', redfish: 'fishr', beasts: e.sp || 'beastO', sick: 'sheep2' }[e.kind];
     if (bigSp) { const k = e.kind === 'faketree' ? 22 : 30; drawMon(bigSp, 'front', sx + 8 - k / 2, sy + 14 - k + (e.kind === 'faketree' ? Math.round(Math.sin(now / 150)) : Math.sin(now / 400) * 2), k); continue; }
     ctx.fillStyle = '#0003'; ctx.fillRect(sx + 3, sy + 13, 10, 2);
