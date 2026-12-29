@@ -4937,10 +4937,10 @@ H.faketree = async () => {
   if (!S.keys.water) return sayAll(['이상한 나무가 길을 막고 있다…', '바람도 안 부는데 흔들흔들 움직인다! 물을 뿌려 볼까?']);
   await say('물뿌리개로 물을 뿌릴까?', { wait: false });
   if (!await yesno()) return;
-  await sayAll(['쏴아아~!', '나무가 깜짝 놀라 덤벼들었다!']);
-  const r = await battle({ kind: 'legend', team: [mkMon('tree', 20, false, HPMUL.legend)], unit: 3 });
+  await sayAll(['쏴아아~!', '나무가 깜짝 놀라 덤벼들었다!\n나무인 척하던 꼬지모였다!']);
+  const r = await battle({ kind: 'legend', team: [mkMon(g2sp(185), 20, false, HPMUL.legend)], unit: 3 });
   // 이기거나 잡았을 때만 길이 열린다 (지거나 도망치면 나무는 그대로 남는다)
-  if (r === 'win') { S.flags.faketree = 1; await say('명제나무는 도망쳤다! 길이 열렸다.'); }
+  if (r === 'win') { S.flags.faketree = 1; await say('꼬지모는 도망쳤다! 길이 열렸다.'); }
   else if (r === 'caught') { S.flags.faketree = 1; await say('나무가 사라지고 길이 열렸다!'); }
   else if (r === 'caught') S.flags.faketree = 1;
 };
@@ -5690,7 +5690,13 @@ const F2 = (() => {
     if (/\d/.test(t) && (CUR.warps[t] || {}).door) return doorTile(nb(x, y, wallish));
     return null;
   }
-  return { tile };
+  // 길을 막은 흔들리는 나무(꼬지모): 둘레 나무와 닮았지만 잎이 노르스름하고 밑동을 중심으로 흔들린다
+  function fakeTree(sx, sy, now) {
+    const T = TH[CUR.look || CUR.theme], pal = { k: T.t1, h: '#f4f8a0', l: '#b8dc58', m: '#86b83c', d: '#5c9030', t: '#a8703c', w: '#6a4420', s: 'rgba(0,0,0,.18)' };
+    const q = now % 2200, amp = q < 1400 ? Math.sin(q / 1400 * Math.PI) * 2.2 : 0, sw = Math.sin(now / 60) * amp;
+    TREE.forEach((r, y) => draw(ctx, [r], pal, sx + (y > 13 ? 0 : Math.round(sw * (14 - y) / 14 * 3) / 3), sy + y));
+  }
+  return { tile, fakeTree };
 })();
 
 function tileFor(t, x, y, wf) {
@@ -5763,7 +5769,8 @@ function drawWorld(now) {
     if (e.kind === 'kgen') { drawKGen(sx, sy, now); continue; }
     if (e.kind === 'kcry') { drawKCry(sx, sy, e, now); continue; }
     if (e.id === 'wellcat' || e.id === 'wellfree') { drawWellCats(sx, sy, now, e.id === 'wellcat'); continue; }
-    const bigSp = { faketree: 'tree', legend: e.sp, friday: 'turtle', redfish: 'fishr', beasts: e.sp || 'beastO', sick: 'sheep2' }[e.kind];
+    if (e.kind === 'faketree') { F2.fakeTree(sx, sy, now); continue; }
+    const bigSp = { legend: e.sp, friday: 'turtle', redfish: 'fishr', beasts: e.sp || 'beastO', sick: 'sheep2' }[e.kind];
     if (bigSp) { const k = e.kind === 'faketree' ? 22 : 30; drawMon(bigSp, 'front', sx + 8 - k / 2, sy + 14 - k + (e.kind === 'faketree' ? Math.round(Math.sin(now / 150)) : Math.sin(now / 400) * 2), k); continue; }
     ctx.fillStyle = '#0003'; ctx.fillRect(sx + 3, sy + 13, 10, 2);
     { const nf = e.mv && e.mv.p > .12 && e.mv.p < .88 ? ((e.x + e.y) % 2 ? 1 : 2) : 0; ctx.drawImage(chSprite(e.pal || 't3', e.dir || 'down', nf), sx, sy - 3, 16, 16); }
