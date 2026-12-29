@@ -5400,7 +5400,10 @@ const F2 = (() => {
   const P = (c, x, y, col, w = 1, h = 1) => { c.fillStyle = col; c.fillRect(x, y, w, h); };
   const draw = (c, rows, pal, ox = 0, oy = 0) => rows.forEach((r, y) => { for (let x = 0; x < r.length; x++) { const col = pal[r[x]]; if (col) P(c, ox + x, oy + y, col); } });
   const mk = (key, fn) => { if (cache[key]) return cache[key]; const cv = document.createElement('canvas'); cv.width = cv.height = 16; fn(cv.getContext('2d')); return cache[key] = cv; };
-  const nb = (x, y, test) => ({ u: test(tileAt(x, y - 1)), d: test(tileAt(x, y + 1)), l: test(tileAt(x - 1, y)), r: test(tileAt(x + 1, y)) });
+  // 길 한가운데 선 표지판은 그 밑으로 길이 이어진 것으로 본다 (표지판 그림은 post.js 가 위에 그린다)
+  const onPath = (x, y) => (tileAt(x - 1, y) === '=' && tileAt(x + 1, y) === '=') || (tileAt(x, y - 1) === '=' && tileAt(x, y + 1) === '=');
+  const rt = (x, y) => { const t = tileAt(x, y); return t === 'S' && onPath(x, y) ? '=' : t; };
+  const nb = (x, y, test) => ({ u: test(rt(x, y - 1)), d: test(rt(x, y + 1)), l: test(rt(x - 1, y)), r: test(rt(x + 1, y)) });
   const mkey = m => (m.u ? 'U' : '') + (m.d ? 'D' : '') + (m.l ? 'L' : '') + (m.r ? 'R' : '');
 
   // 땅: 4가지 변형으로 반복 무늬를 줄임
@@ -5601,7 +5604,7 @@ const F2 = (() => {
     if (t === '*') return flowerTile(th, wf);
     if (t === 'L') return ledgeTile(th);
     if (t === 'F') return fenceTile(th);
-    if (t === 'S') return signTile(th);
+    if (t === 'S') return onPath(x, y) ? pathTile(th, nb(x, y, PATH_LIKE)) : groundTile(th, 0);
     const gymCol = () => { const d = Object.values(CUR.warps).find(w => /^gym\d$/.test(w.to)); return CUR.region === 'kanto' ? kGymCol() : GYM_COL[d ? +d.to.slice(3) : 0]; };
     const roofCol = n => ROOF[n] || (n === 'G' ? gymCol() : null);
     if (CUR.look && (isRoof(t) || t === 'W')) return groundTile(th, v); // 건물은 KBLD 가 통째로 그린다
@@ -5652,6 +5655,7 @@ function drawWorld(now) {
     ctx.fillStyle = '#fff'; ctx.fillRect(x - 9, y - 7, 18, 14); ctx.fillStyle = '#26263a'; ctx.fillRect(x - 9, y - 7, 18, 1); ctx.fillRect(x - 9, y + 6, 18, 1); ctx.fillRect(x - 9, y - 7, 1, 14); ctx.fillRect(x + 8, y - 7, 1, 14);
     ctx.fillStyle = b.roof === 'G' ? '#333' : ROOF[b.roof] || '#333'; ctx.font = 'bold 10px "Nanum Gothic Coding", sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(em, x, y + 1);
   }
+  drawPosts(camX, camY);
   const list = CUR.ents.filter(e => entVisible(e) && Math.abs(e.y * 16 - py) < 130 && Math.abs(e.x * 16 - px) < 170);
   const pos = e => e.mv ? [e.x + (e.mv.tx - e.x) * e.mv.p, e.y + (e.mv.ty - e.y) * e.mv.p] : [e.x, e.y];
   const order = list.map(e => ({ y: pos(e)[1], e })).concat([{ y: P.y + oy, p: true }]).sort((a, b) => a.y - b.y);
@@ -8059,6 +8063,52 @@ const drawSign = (() => {
     const g = get(b); if (!g) return false; const J = KLOOK[CUR.id] || {}, side = (J.light && b.emblem === J.light) || ((J.byEm || {})[b.emblem] || {}).antenna ? 9 : 0;
     const x = Math.round(b.x * 16 + b.w * 8 - g.W / 2 - side) - camX, y = b.y * 16 + 9 - camY; if (x > 250 || x < -g.W || y > 170 || y < -20) return true;
     ctx.drawImage(g.cv, x, y, g.W, g.H); return true;
+  };
+})();
+// ================== 길가 표지판 ==================
+// 글 첫 줄로 종류를 정한다: 도로(번호와 갈 수 있는 방향) / 체육관(트로피와 관장 색) / 그 밖의 장소(이름) / 동굴의 글(돌판·일지)
+// 재질은 마을은 SIGN_MAT(sign.js), 도로는 성도가 나무, 관동이 초록 철판. 글 내용은 바꾸지 않는다.
+const drawPosts = (() => {
+  const cache = {}, FF = '"Noto Sans KR","Noto Sans CJK KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif', K = '#2a1c16', PAD = 10, BW = 36, BH = 28; // 16×16 칸 밖으로 조금 나온다
+  const probe = document.createElement('canvas').getContext('2d');
+  const MAT = { wood: ['#8a5a2c', '#ecc88c', '#f8e0b4', '#46260f', '#7a4c26'], board: ['#c89c3c', '#30283c', '#4a4058', '#fbf0cc', '#5c4030'], metal: ['#5c7490', '#fdfcf8', '#ffffff', '#24283c', '#7c8898'], stone: ['#8c8c90', '#d4d2cc', '#f0efea', '#2c2c38', '#8c8c90'], road: ['#e8f0e4', '#2c7850', '#48986c', '#ffffff', '#8c98a0'] };
+  function make(id, text, x0, y0) {
+    const m = MAPS[id], title = text.split('\n')[0].trim(), cv = document.createElement('canvas'); cv.width = BW * 3; cv.height = BH * 3; const c = cv.getContext('2d'); c.scale(3, 3); c.translate(PAD, BH - 16);
+    const R = (x, y, w, h, f) => { c.fillStyle = f; c.fillRect(x, y, w, h); }, F = (d, f) => { c.fillStyle = f; c.fill(new Path2D(d)); };
+    const txt = (s, x, y, size, col) => { c.font = `bold ${size}px ${FF}`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = col; c.fillText(s, x, y); }, width = (s, size) => { probe.font = `bold ${size}px ${FF}`; return probe.measureText(s).width; };
+    const shadow = w => { c.fillStyle = 'rgba(10,20,10,.22)'; c.beginPath(); c.ellipse(8, 14.6, w, 1.5, 0, 0, 7); c.fill(); };
+    const board = (w, y, h, M) => { const x = 8 - w / 2; R(x, y, w, h, K); R(x + .6, y + .6, w - 1.2, h - 1.2, M[0]); R(x + 1.3, y + 1.3, w - 2.6, h - 2.6, M[1]); R(x + 1.3, y + 1.3, w - 2.6, .6, M[2]); };
+    const legs = (w, y, M) => { for (const x of w > 15 ? [8 - w / 2 + 2.4, 8 + w / 2 - 4.4] : [7]) { R(x - .5, y, 3, 15 - y, K); R(x, y, 2, 14.4 - y, M[4]); R(x, y, .7, 14.4 - y, shade(M[4], .3)); } };
+    if (m.cave) { // 동굴: 일지는 돌 받침 위의 책, 나머지는 돌판
+      shadow(7);
+      if (/일지/.test(title)) { F('M3 9 H13 L14 14.6 H2 Z', K); F('M3.7 9.7 H12.3 L13.1 13.9 H2.9 Z', '#8c88a0'); R(3.7, 9.7, 8.6, .8, '#b8b4c8'); F('M8 4 Q4.6 2.4 1.4 3.4 V9.4 Q4.8 8.6 8 10.2 Q11.2 8.6 14.6 9.4 V3.4 Q11.4 2.4 8 4 Z', K); F('M7.7 4.7 Q4.8 3.3 2 4 V8.7 Q5 8 7.7 9.3 Z', '#f8f0d8'); F('M8.3 4.7 Q11.2 3.3 14 4 V8.7 Q11 8 8.3 9.3 Z', '#fff8e4'); for (const y of [5.4, 6.6, 7.8]) { R(3.2, y - .2, 3.2, .4, '#8a7a68'); R(9.6, y - .2, 3.2, .4, '#8a7a68'); } }
+      else { F('M2 14.8 V3.6 Q2.4 0 8 0 Q13.6 0 14 3.6 V14.8 Z', K); F('M2.8 14 V3.8 Q3.2 .8 8 .8 Q12.8 .8 13.2 3.8 V14 Z', '#9c98a4'); F('M4 13 V4.4 Q4.4 2 8 2 Q11.6 2 12 4.4 V13 Z', '#b8b4bc'); for (const [y, w] of [[4.6, 5], [6.6, 6], [8.6, 4.4], [10.6, 5.6]]) R(8 - w / 2, y, w, .8, '#5c5868'); }
+      return cv;
+    }
+    const road = title.match(/^([\d·]+번)/);
+    if (road) { // 도로: 번호판과 방향 화살표
+      const M = m.region === 'kanto' ? MAT.road : MAT.wood, w = Math.max(18, width(road[1], 7) + 6), E = m.exits || {}, on = m.region === 'kanto' ? '#ffe070' : '#c84428', off = shade(M[1], m.region === 'kanto' ? -.25 : -.14);
+      shadow(w / 2); legs(w, 5, M); board(w, -7, 10.6, M); txt(road[1], 8, -1.4, 7, M[3]); board(w > 24 ? w - 3 : 18, 3.8, 6.4, M);
+      F('M1 7 L3.4 5.2 V8.8 Z', E.W ? on : off); F('M15 7 L12.6 5.2 V8.8 Z', E.E ? on : off); F('M6 5.4 L7.8 8.4 H4.2 Z', E.N ? on : off); F('M10 8.6 L11.8 5.6 H8.2 Z', E.S ? on : off);
+      return cv;
+    }
+    const mat = SIGN_MAT[id] || 'wood', M = MAT[mat], gym = /체육관$/.test(title), name = gym ? '체육관' : /안내판/.test(title) ? '안내' : title, w = Math.min(35, Math.max(18, width(name, 6.4) + (gym ? 15 : 6)));
+    shadow(w / 2);
+    if (mat === 'stone') { F(`M${8 - w / 2 - .6} 14.8 L${8 - w / 2 + .6} 10 H${8 + w / 2 - .6} L${8 + w / 2 + .6} 14.8 Z`, K); F(`M${8 - w / 2 + .3} 14 L${8 - w / 2 + 1.2} 10 H${8 + w / 2 - 1.2} L${8 + w / 2 - .3} 14 Z`, '#8c8c90'); } else legs(w, 8, M);
+    board(w, -1, 11, M);
+    if (mat === 'wood') { F(`M8 -6.4 L${8 + w / 2 + 2} -.4 V1 H${8 - w / 2 - 2} V-.4 Z`, K); F(`M8 -5.4 L${8 + w / 2 + .8} -.3 V.2 H${8 - w / 2 - .8} V-.3 Z`, '#b0683c'); F(`M8 -5.4 L${8 - w / 2 - .8} -.3 H${8 - w / 2 + 1.6} L8 -4 Z`, '#d08c58'); } // 맞배지붕
+    if (mat === 'board') { const a = 8 - w / 2 - 2.4, b = 8 + w / 2 + 2.4; F(`M${a} -.2 Q${a + 3} -1.6 ${a + 5} -5 H${b - 5} Q${b - 3} -1.6 ${b} -.2 L${b - .6} 1.4 H${a + .6} Z`, K); F(`M${a + 1.4} -.2 Q${a + 4} -1.6 ${a + 5.8} -4.2 H${b - 5.8} Q${b - 4} -1.6 ${b - 1.4} -.2 V.6 H${a + 1.4} Z`, '#50566a'); for (let x = a + 5; x < b - 4; x += 2.4) R(x, -4, .6, 4.4, '#383c4c'); R(a + 5, -5, b - a - 10, .8, '#f0ece0'); } // 기와
+    if (mat === 'metal') { R(8 - w / 2 + 1.3, -.4 + .7, w - 2.6, 1.2, '#4c84c0'); }
+    if (gym) { CUR = CUR || m; const old = CUR; CUR = m; const col = shade(kGymCol(), -.1); CUR = old; const x = 8 - w / 2 + 1.3; R(x, .3, 9.4, 8.4, col); c.save(); c.translate(x + .9, .8); c.scale(.76, .76); F('M2.6 1 H7.4 V4 Q7 6.4 5 6.6 Q3 6.4 2.6 4 Z M4.4 6 H5.6 V8 H4.4 Z M2.8 8 H7.2 V9.4 H2.8 Z', '#f8d860'); c.strokeStyle = '#f8d860'; c.lineWidth = .8; c.stroke(new Path2D('M2.6 1.8 H1 Q1 4.2 3 4.4 M7.4 1.8 H9 Q9 4.2 7 4.4')); c.restore(); txt(name, x + 9.4 + (w - 12) / 2, 4.9, 6.4, M[3]); }
+    else txt(name, 8, 4.9 + (mat === 'metal' ? .3 : 0), 6.4, M[3]);
+    return cv;
+  }
+  return (camX, camY) => {
+    for (const k in CUR.signs || {}) {
+      const [x, y] = k.split(',').map(Number); if (tileAt(x, y) !== 'S') continue;
+      const sx = x * 16 - camX - PAD, sy = y * 16 - camY + 16 - BH; if (sx > 245 || sx < -BW || sy > 165 || sy < -BH) continue;
+      const id = CUR.id + k; ctx.drawImage(cache[id] || (cache[id] = make(CUR.id, CUR.signs[k], x, y)), sx, sy, BW, BH);
+    }
   };
 })();
 // ================== 빠져 있던 야생 포켓몬 채우기 (뮤 151, 세레비 251 만 이벤트용으로 남겨 둔다) ==================
