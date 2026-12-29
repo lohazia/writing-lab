@@ -7242,6 +7242,10 @@ async function releaseMenu() {
   }
   toast('보관소가 비었어요');
 }
+async function renameMon(m) {
+  const v = await nameInput(`${SP[m.sp].name}의 새 이름은? (비우면 원래 이름)`, SP[m.sp].name, 8, m.nick || '');
+  m.nick = v === SP[m.sp].name ? undefined : v; toast(`이름: ${monName(m)}`);
+}
 async function pcMenu() {
   await say('보관소 컴퓨터를 켰다!\n(동료는 최대 6마리까지 데리고 다닐 수 있어요)', { wait: false });
   let c = 0;
@@ -7257,8 +7261,9 @@ async function pcMenu() {
       while (S.box.length && S.party.length < 6) {
         j = await chooseList({ title: '포켓몬 데려가기', sub: `동료 ${S.party.length}/6 · 보관소 ${S.box.length}마리`, rows: S.box.map(b => monRow(b)), start: Math.min(j, S.box.length - 1), foot: 'A: 고르기 · B: 돌아가기' });
         if (j < 0) break;
-        const b = S.box[j], k = await choose(['데려가기', '상태 보기', '취소'], { cls: 'start', style: { top: 'auto', bottom: '3%', zIndex: 7 } });
+        const b = S.box[j], k = await choose(['데려가기', '상태 보기', '이름 바꾸기', '취소'], { cls: 'start', style: { top: 'auto', bottom: '3%', zIndex: 7 } });
         if (k === 1) { await statusCard(b); continue; }
+        if (k === 2) { await renameMon(b); continue; }
         if (k !== 0) continue;
         S.box.splice(j, 1); fullHeal(b); S.party.push(b); SFX.ball(); toast(`${jo(monName(b), '을를')} 데려왔어요! (동료 ${S.party.length}/6)`);
       }
@@ -7270,8 +7275,9 @@ async function pcMenu() {
       while (true) {
         j = await chooseList({ title: '포켓몬 맡기기', sub: `동료 ${S.party.length}/6 · 보관소 ${S.box.length}마리`, rows: S.party.map(m => monRow(m)), start: Math.min(j, S.party.length - 1), foot: '맡긴 포켓몬은 체력이 모두 회복돼요 · 지닌 물건도 함께 맡겨져요' });
         if (j < 0) break;
-        const m = S.party[j], k = await choose(['맡기기', '상태 보기', '취소'], { cls: 'start', style: { top: 'auto', bottom: '3%', zIndex: 7 } });
+        const m = S.party[j], k = await choose(['맡기기', '상태 보기', '이름 바꾸기', '취소'], { cls: 'start', style: { top: 'auto', bottom: '3%', zIndex: 7 } });
         if (k === 1) { await statusCard(m); continue; }
+        if (k === 2) { await renameMon(m); continue; }
         if (k !== 0) continue;
         if (S.party.length <= 1) { toast('마지막 1마리는 맡길 수 없어요!'); continue; }
         if (!S.party.some(x => x !== m && x.hp > 0)) { toast('싸울 수 있는 포켓몬이 1마리는 있어야 해요!'); continue; }
@@ -7282,7 +7288,9 @@ async function pcMenu() {
     if (c === 2) {
       if (!S.box.length) { toast('보관소가 비어 있어요'); continue; }
       let j = 0;
-      while (true) { j = await chooseList({ title: '보관소 둘러보기', sub: `${S.box.length}마리`, rows: S.box.map(b => monRow(b)), start: j, foot: 'A: 상태 보기' }); if (j < 0) break; await statusCard(S.box[j]); }
+      while (true) { j = await chooseList({ title: '보관소 둘러보기', sub: `${S.box.length}마리`, rows: S.box.map(b => monRow(b)), start: j, foot: 'A: 상태 보기 · 이름 바꾸기 · B: 돌아가기' }); if (j < 0) break;
+        const b = S.box[j], k = await choose(['상태 보기', '이름 바꾸기', '취소'], { cls: 'start', style: { top: 'auto', bottom: '3%', zIndex: 7 } });
+        if (k === 0) await statusCard(b); else if (k === 1) await renameMon(b); }
     }
   }
 }
@@ -7294,7 +7302,7 @@ async function partyMenu() {
     const m = S.party[i];
     const c = await choose(['상태 보기', '순서 바꾸기', '이름 바꾸기', '지닌 물건', '취소'], { cls: 'start', style: { top: 'auto', bottom: '3%', zIndex: 7 } });
     if (c === 3) { await heldMenu(m); continue; }
-    if (c === 2) { const v = await nameInput(`${SP[m.sp].name}의 새 이름은? (비우면 원래 이름)`, SP[m.sp].name, 8); m.nick = v === SP[m.sp].name ? undefined : v; toast(`이름: ${monName(m)}`); continue; }
+    if (c === 2) { await renameMon(m); continue; }
     if (c === 0) await statusCard(m);
     if (c === 1) {
       if (S.party.length < 2) { toast('동료가 1마리뿐이에요'); continue; }
@@ -9297,11 +9305,11 @@ function drawTitle(now) {
   ctx.save(); ctx.translate(178, y); ctx.scale(s, s * (1 - Math.abs(Math.sin(now / 250)) * .06)); ctx.imageSmoothingEnabled = true; ctx.drawImage(sprQ('dragon', 'sil', 58 * 1.3), -29, -29, 58, 58); ctx.imageSmoothingEnabled = false; ctx.restore();
   for (let i = 0; i < 6; i++) { const k = (now / 700 + i / 6) % 1; ctx.fillStyle = `rgba(255,220,80,${1 - k})`; const x = 30 + i * 37, yy = 150 - k * 30; ctx.fillRect(x, yy, 2, 2); ctx.fillRect(x - 2, yy + 2, 6, 1); ctx.fillRect(x, yy - 2, 1, 6); }
 }
-function nameInput(label = '너의 이름은 무엇이니?', def = '한글이', max = 6) {
+function nameInput(label = '너의 이름은 무엇이니?', def = '한글이', max = 6, now = '') {
   return new Promise(res => {
     const el = document.createElement('div'); el.id = 'nameIn'; el.className = 'box';
     el.innerHTML = `<label for="pname">${label}</label><input id="pname" maxlength="${max}" value="" placeholder="예: ${def}" autocomplete="off"><button>결정</button>`;
-    ui.appendChild(el); const inp = el.querySelector('input'); setTimeout(() => inp.focus(), 50);
+    ui.appendChild(el); const inp = el.querySelector('input'); inp.value = now; setTimeout(() => { inp.focus(); inp.select(); }, 50);
     const off = pushHandler(() => { });
     const done = () => { const v = cleanName(inp.value) || def; off(); el.remove(); res(v); };
     el.querySelector('button').onclick = done;
