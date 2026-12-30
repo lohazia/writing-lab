@@ -7423,11 +7423,11 @@ function xpShares(val) { // val(m): 그 포켓몬이 혼자 받았을 때의 경
 async function shareXP(val) {
   const list = xpShares(val);
   if (list.length > 1) await say(`싸운 포켓몬${list.some(([m]) => !B.part.has(m)) ? '과 나눔 학습노트를 지닌 포켓몬' : '들'}이\n경험치를 나눠 받는다!`);
-  for (const [m, x] of list) await gainXP(m, x);
+  for (const [m, x] of list) await gainXP(m, x, mathXp(x));
 }
-async function gainXP(m, x) {
-  if (!m || m.hp <= 0) return;
-  m.xp += x; if (B) { await say(`${jo(monName(m), '은는')} 경험치 ${jo(String(x), '을를')} 얻었다!`); hud(); }
+async function gainXP(m, x, plus = 0) {
+  if (!m || m.hp <= 0) return; x += plus;
+  m.xp += x; if (B) { await say(`${jo(monName(m), '은는')} 경험치 ${jo(String(x), '을를')} 얻었다!${plus ? `\n(수학 보너스 +${plus}!)` : ''}`); hud(); }
   while (m.xp >= need(m.lvl, m) && m.lvl < 100) {
     movesOf(m);
     m.xp -= need(m.lvl, m); m.lvl++; calcStats(m); m.hp = Math.min(m.maxhp, m.hp + 4); if (B) hud(); SFX.lvl();
@@ -10414,11 +10414,11 @@ const qSolved = () => { const s = new Set(), d = (S && S.done) || ''; for (let i
 const qCount = sub => { const s = qSolved(), all = QBOOK.filter(q => q.sub === sub); return [all.filter(q => s.has(q.key)).length, all.length]; };
 // 맞힌 문제를 적는다. 처음 맞혔으면 화면에 보여 줄 글을 돌려준다
 function qMark(q, ok) {
-  missMark(q, ok);
+  missMark(q, ok); mathCount(q, ok);
   const b = ok && QKEY[q.u + ':' + q.i]; if (!b || qSolved().has(b.key)) return '';
   S.done = (S.done || '') + b.key; const sub = SUBJECTS.find(x => x.id === b.sub), [n, all] = qCount(b.sub);
   if (n === all) setTimeout(() => toast(`${sub.name} ${sub.w === '유형' ? '유형을' : '문제를'} 모두 맞혔다! 공박사님께 가 보자!`), 900);
-  return `<b style="color:#c07010">새 ${sub.w}! ${sub.name} ${n}/${all}</b> `;
+  return `<b style="color:#c07010">새 ${sub.w}! ${sub.name} ${n}/${all}${b.sub === 'math' ? mathLeft(n) : ''}</b> `;
 }
 // 세 번에 두 번은 아직 못 맞힌 문제를 낸다. 나머지는 지금처럼 섞어서 복습한다
 function qPick(sub) {
@@ -10615,9 +10615,9 @@ async function shop(kind = 'basic') {
 }
 // ================== 문제 과목 고르기, 수학판 저장 코드 옮겨 오기, 달리기·빠른 도구 ==================
 async function subjectMenu(first) {
-  const cur = S.mode || 'kor', items = MODES.map(([id, n]) => `${id === 'mix' ? '랜덤 (모든 과목)' : n}${!first && id === cur ? ' ✔' : ''}`);
+  const cur = S.mode || 'kor', items = MODES.map(([id, n]) => `${id === 'mix' ? '랜덤 (모든 과목)' : id === 'math' ? '수학 (경험치 1.5배!)' : n}${!first && id === cur ? ' ✔' : ''}`);
   const i = await choose(first ? items : items.concat('닫기'), { cls: 'start', start: Math.max(0, MODES.findIndex(m => m[0] === cur)) });
-  if (i >= 0 && i < MODES.length) { S.mode = MODES[i][0]; if (CUR) save(); if (!first) toast(S.mode === 'mix' ? '이제 모든 과목의 문제가 섞여서 나와요!' : `이제 ${MODES[i][1]} 문제가 나와요!`, 2200); }
+  if (i >= 0 && i < MODES.length) { S.mode = MODES[i][0]; if (CUR) save(); if (!first) toast(S.mode === 'mix' ? '이제 모든 과목의 문제가 섞여서 나와요!' : S.mode === 'math' ? '이제 수학 문제가 나와요! 경험치 1.5배!' : `이제 ${MODES[i][1]} 문제가 나와요!`, 2200); }
 }
 // ----- 수학판(하트골드·소울실버 버전)에서 온 기록 정리: 성적을 과목별로 나누고, 쓸 수 없는 기술만 바꾼다 -----
 const fromMathGame = o => !!o && (o.hgssQolGift != null || o.koreanStats != null);
@@ -10667,6 +10667,24 @@ async function quickUse(i) {
   if (!S.bag[id]) { toast(`${jo(ITEMS[id].name, '이가')} 가방에 없어요`); return; }
   await useItem(id);
 }
+// ----- 수학을 고르면 좋은 점: 경험치 최대 1.5배(그 싸움에서 맞힌 문제 가운데 수학의 비율만큼), 유형을 모으면 코스튬 이용권 -----
+const MATH_XP = .5, MATH_TK = [10, 30, 60, 91]; // S.mtk = 지금까지 받은 이용권 단계
+const mathXp = x => B && B.qn ? Math.round(x * MATH_XP * (B.qm || 0) / B.qn) : 0; // 보너스로 더 받는 경험치
+function mathCount(q, ok) { if (B && ok) { B.qn = (B.qn || 0) + 1; if (subOf(q.u).id === 'math') B.qm = (B.qm || 0) + 1; } }
+const mathGoal = i => Math.min(MATH_TK[i], qCount('math')[1]), mathLeft = n => { const i = MATH_TK.findIndex((_, i) => mathGoal(i) > n); return i < 0 ? '' : ` · 이용권까지 ${mathGoal(i) - n}개`; };
+let mtkS = null, mtkD = -1;
+function mathTick() { // 싸움이 끝나고 필드에 돌아오면 준다. 전에 풀어 둔 유형도 센다
+  if (!S || scene !== 'world' || !CUR || busy || P.moving || !S.party.length || mtkS === S && mtkD === (S.done || '').length) return;
+  const n = qCount('math')[0], was = S.mtk || 0; let k = was; while (k < MATH_TK.length && n >= mathGoal(k)) k++;
+  mtkS = S; mtkD = (S.done || '').length; if (k > was) run(() => mathGift(n, k - was, k));
+}
+async function mathGift(n, add, k) {
+  S.mtk = k; S.ctk = (S.ctk || 0) + add; save(); SFX.catch();
+  await say(`♪ 띠리리리~ (전화가 왔다!)\n공박사: 수학 유형을 ${n}개나 맞혔구나! 대단하다!`);
+  await say(`공박사: 어려운 수학에 도전한 너에게 주는 선물이란다!\n「코스튬 이용권」 ${add}장을 받았다!`);
+  await say(k < MATH_TK.length ? `(상점의 「코스튬 보기」에서 쓸 수 있어요.\n다음 이용권은 수학 유형 ${mathGoal(k)}개를 맞히면 받아요!)` : '(상점의 「코스튬 보기」에서 쓸 수 있어요.\n수학 유형 이용권을 모두 받았어요!)'); hideTb();
+}
+setInterval(mathTick, 1000);
 // ================== 학습 결과 제출 (클래스룸에 붙여 넣을 글) ==================
 // S.miss = { 문제 글자(QBOOK key): [틀린 횟수, 상태] }  상태 0: 아직 다시 못 맞힘, 1: 그 뒤 맞힘, 2: 모름(이 기능이 생기기 전 오답노트에서 옮긴 것)
 const MISS_SHOW = 5; // 글에 넣을 '자주 틀린 문제' 수
