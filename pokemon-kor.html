@@ -11226,10 +11226,11 @@ async function dittoTurn() {
   B.a.eScale = 1; await popMon('e'); hud(); await say(`메타몽은 ${SP[u.sp].name}의 모습으로 변신했다!`);
 }
 // ================== 진행 기록 자동으로 모으기: 선생님 구글 시트로 보낸다 (서버 코드: rec/진행기록_서버코드.gs) ==================
-// S.rec = { c 반, n 번호, id 이 저장의 번호, v 이름까지 확인함 } 또는 { skip: 1 }(2학년이 아님). v가 없으면 아직 정하지 않은 것이고 아무것도 보내지 않는다.
+// S.rec = { c 반, n 번호, id 이 저장의 번호, v 이름까지 확인함 } 또는 { skip: 1, w: 1 }(2학년이 아님, w는 누구인지 직접 쓴 것). v가 없으면 아직 정하지 않은 것이고 아무것도 보내지 않는다.
 // 이름은 선생님 시트의 「명단」과 같은지 확인할 때 한 번만 보내고 저장하지 않는다. 명단은 게임에 넣지 않는다(누구나 볼 수 있는 파일이다).
 const REC_URL = 'https://script.google.com/macros/s/AKfycbx69J064b8epjm2YEOyejgRsA3hz09ykSLBlwc2lN_ZocX4k1mi8oXrYY4F-yvL987lIQ/exec', recOn = () => /^https:\/\//.test(REC_URL), recSet = () => S && S.rec && S.rec.c && S.rec.v;
 const REC_GAP = 5 * 60000; let recLater = false, recBody = '', recAt = 0, recBadge = -1, recBusy = false, recT0 = 0, recS = null;
+const recId = () => S.rec && S.rec.id || Array.from(crypto.getRandomValues(new Uint8Array(12)), v => 'abcdefghijklmnopqrstuvwxyz0123456789'[v % 36]).join('');
 const recName = () => recSet() ? `${S.rec.c}반 ${S.rec.n}번` : '정하기';
 async function recPost(d, ms = 20000) { const k = new AbortController(), t = setTimeout(() => k.abort(), ms); try { return await (await fetch(REC_URL, { method: 'POST', body: JSON.stringify(d), signal: k.signal })).json(); } catch (e) { return null; } finally { clearTimeout(t); } }
 // 반·번호·이름이 명단과 같아야 true. must: 그만둘 수 없다(세 번 넘게 틀리거나 서버가 안 되면 이번만 넘어가고 다음에 켤 때 다시 묻는다)
@@ -11241,7 +11242,7 @@ async function recPick(must) {
     const name = await nameInput(`${c + 1}반 ${n + 1}번의 이름은? (성까지 모두)`, '홍길동', 8);
     await say(`2학년 ${c + 1}반 ${n + 1}번 ${name}, 맞나요?`, { wait: false }); const yes = await yesno(); hideTb(); if (!yes) continue;
     await say('공박사: 어디 보자... 명단을 찾아보마.', { wait: false });
-    const id = S.rec && S.rec.id || Array.from(crypto.getRandomValues(new Uint8Array(12)), v => 'abcdefghijklmnopqrstuvwxyz0123456789'[v % 36]).join('');
+    const id = recId();
     const j = await recPost({ ...recData({ c: c + 1, n: n + 1, id }), name }); hideTb();
     if (j && j.ok) {
       S.rec = { c: c + 1, n: n + 1, id, v: 1 }; recBody = ''; recAt = 0; const gift = !S.recGift; if (gift) { S.recGift = 1; S.ctk = (S.ctk || 0) + 1; } save(); SFX.ball();
@@ -11255,14 +11256,37 @@ async function recPick(must) {
   }
 }
 const REC_INFO = '(선생님 표로 가는 것: 반·번호, 배지와 현재 위치,\n포켓몬 수와 레벨, 푼 문제와 정답률, 더 공부할 단원,\n플레이 시간. 이름은 명단과 맞는지 볼 때만 써요!)';
+// 2학년이 아닌 사람이 누구인지 직접 쓰는 칸. 예시는 늘 보인다. 돌아가기를 누르면 null
+function whoInput(now = '') {
+  return new Promise(res => {
+    const el = document.createElement('div'); el.id = 'nameIn'; el.className = 'box';
+    el.innerHTML = '<label for="pname">누구인지 직접 써 주세요</label><div style="margin:.35em 0 .6em;font-size:.82em;line-height:1.6;opacity:.85">예) 3학년 1반 홍길동<br>예) 과학 선생님</div><input id="pname" maxlength="30" placeholder="학년·반·이름 또는 과목 선생님" autocomplete="off"><div style="display:flex;justify-content:flex-end;gap:.5em"><button class="bk">돌아가기</button><button class="go">결정</button></div>';
+    ui.appendChild(el); const inp = el.querySelector('input'); inp.value = now; setTimeout(() => inp.focus(), 50);
+    const off = pushHandler(() => { }), done = v => { off(); el.remove(); res(v); }, go = () => done(inp.value.replace(/[<>&"'`]/g, '').replace(/\s+/g, ' ').trim());
+    el.querySelector('.go').onclick = go; el.querySelector('.bk').onclick = () => done(null);
+    inp.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); go(); } });
+  });
+}
+async function recWho() { // 'ok' 적었음, 'back' 돌아가기, 'two' 2학년임, 'later' 서버가 안 됨
+  let v = '';
+  while (true) {
+    v = await whoInput(v); if (v === null) return 'back';
+    if (v.replace(/[^가-힣A-Za-z0-9]/g, '').length < 4) { await say('공박사: 조금만 더 자세히 써 주렴.\n(예: 3학년 1반 홍길동, 과학 선생님)'); hideTb(); continue; }
+    if (/(2|이)\s*학년/.test(v) && !/선생|교사|담임/.test(v)) { await say('공박사: 2학년이구나! 그러면 반과 번호와 이름을\n골라 주렴. 확인되면 선물도 있단다!'); hideTb(); return 'two'; }
+    await say(`공박사: ${v}, 맞니?\n(선생님이 보시는 표에 적혀요. 2학년은 꼭 반·번호로!)`, { wait: false }); const y = await yesno(); hideTb(); if (!y) continue;
+    await say('공박사: 잠깐만 기다리렴...', { wait: false }); const id = recId(), j = await recPost({ who: v, id }); hideTb();
+    if (!j || !j.ok) { await say('공박사: 이런, 지금은 적을 수가 없구나.\n모험을 계속하렴. 다음에 켤 때 다시 물어보마!'); hideTb(); return 'later'; }
+    S.rec = { skip: 1, w: 1, id }; save(); await say('공박사: 반갑구나! 모험 기록은 보내지 않으마.\n즐겁게 모험하렴!'); hideTb(); return 'ok';
+  }
+}
 async function recAsk() { // 처음 하는 학생도, 하던 학생도 묻는다. 반·번호만 정해 둔 저장(v 없음)도 다시 묻는다
   await say('♪ 띠리리리~ (전화가 왔다!)');
   await say('공박사: 모험은 잘되고 있니? 반과 번호, 이름을 알려 주렴.\n하던 모험은 그대로 이어지고, 확인되면 선물도 있단다!');
   await say(REC_INFO);
   while (true) {
     await say('공박사: 준비됐니?', { wait: false }); const k = await choose(['반·번호·이름 정하기', '2학년이 아니에요']); hideTb();
-    if (k === 1) { await say('공박사: 정말 2학년이 아니니?\n2학년 학생은 꼭 정해야 한단다.', { wait: false }); const y = await yesno(); hideTb(); if (!y) continue; S.rec = { skip: 1 }; save(); await say('공박사: 그렇구나! 기록은 보내지 않으마. 즐겁게 모험하렴!'); return; }
-    if (k === 0) { if (!await recPick(true)) recLater = true; return; }
+    let r = ''; if (k === 1) { r = await recWho(); if (r === 'ok') return; if (r === 'later') { recLater = true; return; } }
+    if (k === 0 || r === 'two') { if (!await recPick(true)) recLater = true; return; }
   }
 }
 async function recMenu() {
@@ -11282,7 +11306,7 @@ async function recSend() {
 function recTick() {
   if (!recOn() || !S || scene === 'title' || !CUR) return;
   if (recS !== S) { recS = S; recT0 = Date.now(); recLater = false; recBody = ''; recAt = 0; recBadge = -1; }
-  if (!S.rec || S.rec.c && !S.rec.v) { if (!recLater && scene === 'world' && !busy && !P.moving && S.party.length && Date.now() - recT0 > 2500) run(recAsk); return; }
+  if (!S.rec || S.rec.c && !S.rec.v || S.rec.skip && !S.rec.w) { if (!recLater && scene === 'world' && !busy && !P.moving && S.party.length && Date.now() - recT0 > 2500) run(recAsk); return; }
   if (!recSet()) return; const gone = Date.now() - recAt, d = recData();
   if (!recAt) { if (Date.now() - recT0 > 5000 + parseInt(S.rec.id.slice(0, 2), 36) % 25 * 1000) recSend(); return; } // 켠 뒤 5~30초에 흩어서 보낸다
   if (gone > REC_GAP && S.rec.id + recKey(d) !== recBody || gone > 20000 && d.b + d.kb > recBadge) recSend();
