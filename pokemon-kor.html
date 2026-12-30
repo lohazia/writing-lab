@@ -2818,10 +2818,10 @@ house('townH2', '이웃집', [{ id: 'neighbor', kind: 'npc', x: 7, y: 4, dir: 'l
   d.rect(2, 3, 2, 6, 'c').rect(6, 3, 11, 3, 'b').rect(6, 6, 11, 6, 'b').set(12, 2, 'p'); mat(d, 6, 'town', 0, 0);
   d.ent({ id: 'dclerk', kind: 'clerk', x: 1, y: 4, dir: 'right', pal: 'vendor', stock: 'dept' });
   d.ent({ id: 'dn', kind: 'npc', x: 9, y: 8, dir: 'up', pal: 't1', wander: true, lines: ['공부사탕은 가게에서 안 팔아. 길가 구석구석을 잘 살펴보면 가끔 떨어져 있대!'] });
-  const ca = room('casino', 12, 10, { name: '확률 게임장', floor: '#e6d0ee', unit: 6 });
+  const ca = room('casino', 12, 10, { name: '두뇌 놀이터', floor: '#e6d0ee', unit: 6 });
   ca.rect(3, 4, 8, 4, 'c').rect(1, 2, 3, 2, 'b').rect(8, 2, 10, 2, 'b').rect(1, 6, 1, 7, 'b').rect(10, 6, 10, 7, 'b'); mat(ca, 5, 'town', 0, 0);
   ca.ent({ id: 'dealer', kind: 'dealer', x: 5, y: 3, dir: 'down', pal: 'vendor' });
-  ca.ent({ id: 'casn', kind: 'npc', x: 8, y: 7, dir: 'left', pal: 't3', lines: ['확률 룰렛은 300원을 걸고 확률 문제를 맞히면 1000원을 줘!'] });
+  ca.ent({ id: 'casn', kind: 'npc', x: 8, y: 7, dir: 'left', pal: 't3', lines: ['두뇌 놀이터에 온 걸 환영해!'] });
 }
 // 도라지탑 (도라지시티)
 tower('mt1', '도라지탑 1층', { w: 12, h: 12, floor: '#d8c8a8', unit: 1, mat: 5, up: [10, 2, 'mt2', 10, 3], pillars: [[3, 4], [8, 4], [3, 8], [8, 8]], trainers: [{ x: 6, y: 6, dir: 'left', title: '수도승', name: '일', pal: 'monk', team: [['bug', 6], ['snake', 7]], line: '마음을 비우고 순환마디를 보아라…', lose: '깨달음을 얻었다…' }], items: [[1, 10, ['potion', 1]]] });
@@ -5084,15 +5084,6 @@ H.friday = async () => {
   await sayAll(['물가에 커다란 포켓몬이 떠 있다…', '등에 사람을 태우고 바다를 건넌다는 라프라스다!', '금요일에만 이곳을 찾아온다고 한다.']);
   const r = await battle({ kind: 'legend', team: [mkMon(g2sp(131), 25, false, HPMUL.legend)], unit: 6 });
   if (r === 'caught') S.flags.turtle = 1;
-};
-H.dealer = async () => {
-  await say('딜러: 확률 룰렛에 오신 걸 환영합니다! 300원을 걸고\n확률 문제를 맞히면 1000원을 드려요. 도전?', { wait: false });
-  if (!await yesno()) return say('딜러: 다음에 또 오세요~');
-  if (S.money < 300) return say('딜러: 손님, 돈이 부족하시네요.');
-  S.money -= 300;
-  const r = await quiz(6, { title: '확률 룰렛!' });
-  if (r.ok) { S.money += 1000; SFX.catch(); return say('딜러: 정답! 확률은 손님 편이었네요. 1000원 획득!'); }
-  await say('딜러: 아쉽네요! 확률은 정직하답니다~');
 };
 H.elite = async e => {
   const E = ELITES[e.i];
@@ -8867,7 +8858,7 @@ function JDECO(b, x, y, now) {
 const SIGN = {
   center: ['보건실', 'cross', '#d83c44'], mart: ['상점', 'bag', '#2c5cc4'],
   lab: ['연구소', 'flask', '#2c7c54'], bunsuH: ['안내소', 'info', '#a85880'], cycleH: ['팬클럽', 'heart', '#b0487c'], mt1: ['도라지탑', 'pagoda', '#4c3c78'], expoH: ['볼 공방', 'hammer', '#6c4c34'], well: ['우물', 'drop', '#34607c'],
-  radio1: ['라디오타워', 'wave', '#3c4c70'], ineqFlower: ['꽃집', 'flower', '#3c8c50'], dept: ['백화점', 'bag', '#2c5cc4'], ineqBike: ['자전거', 'bike', '#b8582c'], casino: ['게임장', 'dice', '#8c3474'], ineqH: ['작명소', 'pen', '#7c5c2c'],
+  radio1: ['라디오타워', 'wave', '#3c4c70'], ineqFlower: ['꽃집', 'flower', '#3c8c50'], dept: ['백화점', 'bag', '#2c5cc4'], ineqBike: ['자전거', 'bike', '#b8582c'], casino: ['두뇌놀이터', 'puzzle', '#2c7c94'], ineqH: ['작명소', 'pen', '#7c5c2c'],
   burn1: ['불탄탑', 'flame', '#3c302c'], gold1: ['방울탑', 'bell', '#8c6414'], funcH: ['무용실', 'note', '#a43c5c'], light1: ['등대', 'beam', '#24507c'], harborH: ['선원 집', 'anchor', '#2c5c84'], seacave: ['동굴', 'cave', '#3c4850'],
   pharmacy: ['약국', 'pill', '#2c7c5c'], pitaShop: ['기념품', 'gift', '#a8482c'], league1: ['사천왕', 'star', '#3c3878'],
   kvermNews: ['신문사', 'pen', '#2c4464'], kvermInn: ['여관', 'bed', '#7c4c3c'], ksaffDict: ['사전실', 'book', '#54546c'], kceruLib: ['자료관', 'book', '#2c6c9c'], krainShow: ['전시관', 'frame', '#7448a4'], krainHome: ['꽃차', 'cup', '#c0603c'],
@@ -8885,7 +8876,7 @@ const drawSign = (() => {
     heart: p => p.F('M5 9 L1.4 5.2 A2.2 2.2 0 0 1 5 2.6 A2.2 2.2 0 0 1 8.6 5.2 Z'), pagoda: p => { p.F('M5 .4 L8 3 H2 Z M5 3 L9 6.2 H1 Z'); p.R(2.6, 6.2, 4.8, 3.2); p.R(4.2, 7.2, 1.6, 2.2, p.d); },
     hammer: p => { p.L('M2 9 L6 4.6', 1.4); p.F('M3.8 2.8 L5.8 .8 L9.2 4.2 L7.2 6.2 Z'); }, drop: p => { p.F('M5 .8 Q8.4 5 8.2 6.6 A3.2 3 0 0 1 1.8 6.6 Q1.6 5 5 .8 Z'); p.L('M3.4 6.6 Q3.6 8 5 8.2', .8, p.d); },
     wave: p => { p.C(5, 5.4, 1.1); p.R(4.5, 5.4, 1, 4); p.L('M2.8 7.4 A3 3 0 0 1 2.8 3.4 M7.2 7.4 A3 3 0 0 0 7.2 3.4 M1.2 8.6 A5 5 0 0 1 1.2 2.2 M8.8 8.6 A5 5 0 0 0 8.8 2.2', .9); }, flower: p => { for (let i = 0; i < 5; i++) { const a = i * 1.2566 - 1.57; p.C(5 + Math.cos(a) * 2.6, 5 + Math.sin(a) * 2.6, 1.8); } p.C(5, 5, 1.4, '#f8c838'); },
-    bike: p => { p.O(2.4, 6.6, 1.9); p.O(7.6, 6.6, 1.9); p.L('M2.4 6.6 L4 3.4 H6.6 L7.6 6.6 M4 3.4 L5.2 6.6 L6.6 3.4 L6.4 2 H7.6 M3.2 2.8 H4.6', .8); }, dice: p => { p.F('M1.2 1.2 H8.8 V8.8 H1.2 Z'); [[3, 3], [7, 3], [5, 5], [3, 7], [7, 7]].forEach(([x, y]) => p.C(x, y, .8, p.d)); },
+    bike: p => { p.O(2.4, 6.6, 1.9); p.O(7.6, 6.6, 1.9); p.L('M2.4 6.6 L4 3.4 H6.6 L7.6 6.6 M4 3.4 L5.2 6.6 L6.6 3.4 L6.4 2 H7.6 M3.2 2.8 H4.6', .8); }, puzzle: p => { p.F('M1.6 3.2 H3.7 C3 1 6.4 1 5.7 3.2 H7.6 V5 C9.8 4.3 9.8 7.4 7.6 6.8 V8.8 H1.6 Z'); }, dice: p => { p.F('M1.2 1.2 H8.8 V8.8 H1.2 Z'); [[3, 3], [7, 3], [5, 5], [3, 7], [7, 7]].forEach(([x, y]) => p.C(x, y, .8, p.d)); },
     pen: p => { p.F('M1 9 L1.8 6.2 L7 1 L9 3 L3.8 8.2 Z'); p.L('M6 2 L8 4', .6, p.d); }, flame: p => { p.F('M5.4 .4 Q8.8 4 8.4 6.6 A3.4 3 0 0 1 1.6 6.6 Q1.6 4.6 3.2 3.2 Q3.4 4.6 4.4 4.8 Q5.8 3 5.4 .4 Z', '#f8a040'); p.F('M5 5.4 Q7 7 5 9.2 Q3 7.2 5 5.4 Z', '#fff0a0'); },
     bell: p => { p.F('M5 .8 Q8 1.2 8 5 L9 7.6 H1 L2 5 Q2 1.2 5 .8 Z'); p.C(5, 8.4, 1); }, note: p => { p.C(2.8, 7.6, 1.6); p.C(7.4, 6.8, 1.6); p.L('M4 7.4 V2 L8.6 1.2 V6.6 M4 3.2 L8.6 2.4', 1); }, beam: p => { p.F('M3.6 3.4 H6.4 L7.2 9.4 H2.8 Z'); p.R(3.4, 1.2, 3.2, 1.6); p.F('M3 1 L.4 0 V3.6 L3 2.8 Z M7 1 L9.6 0 V3.6 L7 2.8 Z', '#ffe890'); },
     anchor: p => { p.O(5, 1.8, 1); p.L('M5 2.8 V9 M3 4.4 H7 M1.2 6 Q1.6 9 5 9 Q8.4 9 8.8 6', 1); }, cave: p => { p.F('M.8 9.2 L2 3.6 L4.4 1 L7.4 2 L9.2 9.2 Z'); p.F('M3 9.2 V6.6 A2 2 0 0 1 7 6.6 V9.2 Z', p.d); }, pill: p => { p.R(3.8, 1, 2.4, 8); p.R(1, 3.8, 8, 2.4); p.C(5, 5, 1, p.d); },
@@ -11771,7 +11762,7 @@ const BATTLE_BG = (() => {
   }
   return { draw, kind };
 })();
-// ================== 실내 3차: 탑, 등대, 라디오타워, 로켓단 아지트, 발전소, 게임장 ==================
+// ================== 실내 3차: 탑, 등대, 라디오타워, 로켓단 아지트, 발전소 ==================
 {
   const K = ROOM.kit, { Z, rnd, R, box, disc, shade2, FLOOR, frame, clock, plant, shelf, at, ell, odisc, line, poly, glow, text, I, win, scroll, brush, sconce, poster, wshelf, flower, g, m } = K;
   const UP = { mt1: '0', mt2: '0', gold1: '0', light1: '0', light2: '0', radio1: '0', radio2: '0', hide1: '0', hide2: '0' };
@@ -11802,8 +11793,6 @@ const BATTLE_BG = (() => {
   const racks = () => at('q', (x, y) => { const M = m(), X = x * Z, Y = y * Z - 12, l = M.g[y][x - 1] === 'q', r = M.g[y][x + 1] === 'q', a = X + (l ? 0 : 3), w = 48 - (l ? 0 : 3) - (r ? 0 : 3), k = (x * 3 + y * 5) % 3; shade2(a, Y + 57, w, 5, .3); R(a, Y, w, 58, '#1a1822'); R(a + (l ? 0 : 2), Y + 2, w - (l ? 0 : 2) - (r ? 0 : 2), 54, '#58526a'); R(a + (l ? 0 : 2), Y + 2, w - (l ? 0 : 2) - (r ? 0 : 2), 11, '#7c7690'); R(a + (l ? 0 : 2), Y + 2, w - (l ? 0 : 2) - (r ? 0 : 2), 2, '#a8a2bc'); R(X + 8, Y + 17, 32, 26, '#24202e'); if (k === 0) { for (let i = 0; i < 4; i++) { R(X + 10, Y + 19 + i * 6, 28, 4, '#3c374a'); R(X + 12, Y + 20 + i * 6, 3, 2, ['#58e088', '#f8c040', '#58e088', '#e84850'][i]); R(X + 18, Y + 20 + i * 6, 17, 2, '#5c566e'); } } else if (k === 1) { R(X + 10, Y + 19, 28, 22, '#183828'); for (let i = 0; i < 13; i++) R(X + 11 + i * 2, Y + 30 + Math.sin(i * .9 + x) * 6, 2, 2, '#68f0a0'); } else { for (let i = 0; i < 4; i++) R(X + 11, Y + 20 + i * 5, 26, 2, '#4a445a'); disc(X + 24, Y + 30, 6, '#7c7690'); line(X + 24, Y + 30, X + 28, Y + 26, 2, '#e84850'); } hazard(a + (l ? 0 : 2), Y + 46, w - (l ? 0 : 2) - (r ? 0 : 2), 7); });
   const hide = (f, mode, extra) => ({ st: 1, floor: mode, wall: { c: f, trim: '#3c3848', pat: null }, mat: ['#9c2c3c', '#e8d8b8'], art() { plates(f); extra(); racks(); stairs('#8884a0', '#d8a830'); } });
   const metal = (F, G) => () => { const M = m(); for (let y = 0; y < M.h; y++) for (let x = 0; x < M.w; x++) { const X = x * Z, Y = y * Z, f = (x + y) % 2 ? F : G; R(X, Y, Z, Z, shade(f, -.24)); R(X + 1, Y + 1, 46, 46, f); R(X + 1, Y + 1, 46, 2, shade(f, .22)); R(X + 1, Y + 1, 2, 46, shade(f, .15)); for (let j = 0; j < 3; j++) for (let i = 0; i < 3; i++) { const a = X + 11 + i * 12, b = Y + 11 + j * 12; (i + j) % 2 ? R(a, b, 6, 2, shade(f, .12)) : R(a + 2, b - 2, 2, 6, shade(f, -.12)); } [[4, 4], [42, 4], [4, 42], [42, 42]].forEach(([a, b]) => R(X + a, Y + b, 2, 2, shade(f, -.35))); } };
-  // 게임장 기계
-  const arcade = (x, y, k) => { const X = x * Z + 3, Y = y * Z - 13, F = ['#d84870', '#4878d8', '#e89830', '#48a878', '#8858c8'][k % 5], S = ['#281c48', '#143048', '#382048'][k % 3]; shade2(X + 2, Y + 57, 43, 5, .28); box(X, Y, 42, 58, F); R(X + 3, Y + 3, 36, 8, '#fff0a0'); for (let i = 0; i < 6; i++) disc(X + 7 + i * 6, Y + 7, 1, i % 2 ? '#e84850' : '#f8a030'); R(X + 5, Y + 13, 32, 22, '#1c1828'); R(X + 7, Y + 15, 28, 18, S); if (k % 3 === 0) { [[0, '#f8c040'], [9, '#e85870'], [18, '#58c878']].forEach(([a, f]) => { R(X + 9 + a, Y + 18, 7, 12, '#fff'); disc(X + 12 + a, Y + 24, 2, f); }); } else if (k % 3 === 1) { R(X + 9, Y + 29, 24, 2, '#58c878'); R(X + 13, Y + 24, 5, 5, '#f8c040'); R(X + 25, Y + 21, 5, 8, '#e85870'); R(X + 11, Y + 18, 7, 2, '#a8d8f8'); } else { for (let i = 0; i < 4; i++) disc(X + 11 + i * 6, Y + 19 + (i % 2) * 7, 2, ['#f8c040', '#58c8f0', '#e85870', '#fff'][i]); } R(X + 2, Y + 36, 38, 8, shade(F, .3)); R(X + 9, Y + 35, 2, 5, '#28242c'); disc(X + 10, Y + 35, 2, '#e84850'); [22, 28, 34].forEach((a, i) => disc(X + a, Y + 40, 2, ['#f8e050', '#58c8f0', '#fff'][i])); R(X + 13, Y + 48, 16, 6, shade(F, -.45)); R(X + 19, Y + 49, 4, 4, '#f8d060'); glow(X + 21, Y + 24, 30, '255,220,255', .18); };
   Object.assign(ROOM.ROOMS, {
     mt1: mtWall('mt1', () => { [[96, 0], [288, 1], [480, 2]].forEach(([x, k]) => scroll(x - 13, 24, 26, 46, (a, b, w, h) => brush(a, b, w, h, k), '#7a4428')); [48, 144, 240, 336, 432, 528].forEach((x, i) => { if (i % 2) win(x - 32, 28, 64, 38, { kind: 'shoji', f: '#8a5030' }); else lantern(x, '#e8b050'); }); mandala(288, 336, 112, '#a85038', '#f0d8a0', '#5c7850'); }),
     mt2: mtWall('mt2', () => { [48, 144, 240, 336, 432, 528].forEach((x, i) => { if (i % 2) lantern(x, '#e8b050'); else win(x - 32, 28, 64, 38, { kind: 'shoji', f: '#8a5030' }); }); [[96, 1], [288, 2], [480, 3]].forEach(([x, k]) => scroll(x - 13, 24, 26, 46, (a, b, w, h) => brush(a, b, w, h, k), '#7a4428')); [[120, 384, '#5c7850'], [432, 264, '#a85038']].forEach(([x, y, f]) => mandala(x, y, 66, f, '#f0d8a0', '#c89040')); }),
@@ -11831,11 +11820,7 @@ const BATTLE_BG = (() => {
       { const x = 336, y = 372; ell(x, y, 96, 58, '#f0c030'); ell(x, y, 90, 54, '#48566c'); ell(x, y, 82, 48, '#8894a8'); poly([[x + 14, y - 40], [x - 34, y + 6], [x - 6, y + 6], [x - 16, y + 40], [x + 36, y - 10], [x + 6, y - 10]], '#f8d848'); }
       [1, 12].forEach(x => plant(x, 2, '#d8a030')); at('k', (x, y) => { const X = x * Z + 1, Y = y * Z - 14; shade2(X + 3, Y + 58, 44, 5, .26); box(X, Y + 26, 46, 34, '#48566c'); box(X + 3, Y - 2, 40, 28, '#28303c', '#10141c'); R(X + 6, Y + 1, 34, 21, '#184838'); for (let i = 0; i < 16; i++) R(X + 7 + i * 2, Y + 12 + Math.sin(i * .9) * 6, 2, 2, '#68f0a8'); R(X + 6, Y + 30, 34, 9, '#98a4b8'); for (let i = 0; i < 8; i++) R(X + 8 + i * 4, Y + 32, 3, 2, i % 3 ? '#e8ecf4' : '#f8c040'); R(X + 6, Y + 43, 34, 13, '#38465c'); disc(X + 34, Y + 49, 2, '#58e088'); });
       at('q', (x, y) => { const X = x * Z + 24, b = y * Z + 45; ell(X, b, 21, 5, 'rgba(20,26,40,.35)'); box(X - 19, b - 14, 38, 16, '#48566c'); hazard(X - 17, b - 7, 34, 6); box(X - 9, b - 52, 18, 40, '#8a5a38'); for (let i = 0; i < 5; i++) { ell(X, b - 18 - i * 7, 15, 4, '#5a3018'); ell(X, b - 19 - i * 7, 14, 3, '#e09048'); R(X - 9, b - 20 - i * 7, 8, 1, '#ffd098'); } disc(X, b - 55, 7, '#181e2a'); disc(X, b - 55, 5, '#d8e4f4'); disc(X - 2, b - 57, 1, '#fff'); line(X + 6, b - 58, X + 13, b - 62, 2, '#f8e868'); line(X + 13, b - 62, X + 12, b - 54, 2, '#f8e868'); glow(X, b - 55, 34, '255,240,130', .35); }); } },
-    casino: { floor: () => FLOOR.carpet('#5c3c78', '#8c5ca8'), wall: { c: '#7c4c98', trim: '#d8a840', pat: 'stripe' }, mat: ['#c83c68', '#ffe698'], art() { box(176, 14, 224, 56, '#d8a840', '#3a2040'); R(181, 19, 214, 46, '#3c2058'); for (let i = 0; i < 22; i++) { disc(186 + i * 9.7, 18, 2, i % 2 ? '#fff8c0' : '#f87890'); disc(186 + i * 9.7, 66, 2, i % 2 ? '#f87890' : '#fff8c0'); } [[206, [[0, 0]]], [250, [[-6, -6], [6, 6]]], [294, [[-7, -7], [0, 0], [7, 7]]], [338, [[-7, -7], [7, -7], [-7, 7], [7, 7]]]].forEach(([x, D], i) => { box(x, 28, 30, 30, '#fff', '#3a2040'); D.forEach(([a, b]) => disc(x + 15 + a, 43 + b, i ? 2 : 4, i ? '#28243c' : '#e84860')); }); [70, 506].forEach(x => { poly([[x - 14, 12], [x + 14, 12], [x + 34, 70], [x - 34, 70]], 'rgba(255,240,170,.16)'); }); [[24, '#58c8f0'], [130, '#f8a040'], [420, '#78e0a0'], [520, '#f87890']].forEach(([x, f], i) => { glow(x + 14, 42, 40, '255,220,255', .25); if (i % 2) { disc(x + 14, 42, 14, f); disc(x + 14, 42, 11, '#4c2c68'); line(x + 14, 42, x + 14, 30, 2, f); line(x + 14, 42, x + 24, 48, 2, f); line(x + 14, 42, x + 4, 48, 2, f); } else I.star(f)(x + 7, 50); });
-      ell(288, 372, 118, 66, '#d8a840'); ell(288, 372, 113, 62, '#3c2058'); for (let k = 0; k < 12; k++) { const q = k * Math.PI / 6, r = q + Math.PI / 6, P = [[288, 372]]; for (let j = 0; j <= 5; j++) P.push([288 + Math.cos(q + (r - q) * j / 5) * 106, 372 + Math.sin(q + (r - q) * j / 5) * 57]); poly(P, ['#c83c68', '#f0d8f8', '#6848a8'][k % 3]); } ell(288, 372, 34, 19, '#d8a840'); ell(288, 372, 30, 16, '#fff4c0'); disc(288, 372, 4, '#c83c68'); // 돌림판 무늬(평평함)
-      { const X = 145, Y = 193, L = 286; shade2(X + 4, Y + 44, L, 5, .26); box(X, Y, L, 45, '#7c2c54'); R(X + 2, Y + 2, L - 4, 16, '#2c8060'); R(X + 2, Y + 2, L - 4, 2, '#58b088'); R(X + 2, Y + 18, L - 4, 3, '#d8a840'); for (let i = 0; i < 7; i++) { R(X + 8 + i * 40, Y + 26, 32, 13, '#a04070'); R(X + 22 + i * 40, Y + 30, 5, 5, '#f8d868'); } [40, 60, 80].forEach((a, i) => { R(X + a, Y + 5, 11, 12, '#a89ab0'); R(X + a, Y + 4, 11, 12, '#fff'); disc(X + a + 5, Y + 10, 2, i % 2 ? '#28243c' : '#e84860'); }); box(X + 180, Y - 4, 40, 20, '#d8ecf4', '#58708a'); for (let i = 0; i < 14; i++) disc(X + 185 + (i % 7) * 5, Y + 11 - Math.floor(i / 7) * 5, 2, ['#e84860', '#5890e0', '#f8d060', '#58b878'][(i * 3) % 4]); R(X + 183, Y - 2, 2, 12, '#fff'); box(X + 240, Y + 4, 12, 12, '#fff', '#3a2040'); disc(X + 246, Y + 10, 1, '#e84860'); } at('b', (x, y) => arcade(x, y, x + y * 2)); } },
   });
-  BOOK_TALK.casino = ['반짝이는 오락 기계다. "한 판의 결과는 다음 판에 영향을 주지 않습니다."', '"주사위를 많이 던질수록 상대도수는 확률에 가까워진다."라는 안내문이 붙어 있다.'];
   BOOK_TALK.radio1 = ['음반이 빼곡하다. 방송에서 틀 순서대로 번호가 붙어 있다.', '「듣는 사람을 생각하는 말하기」 방송 대본이 음반 사이에 끼워져 있다.'];
 }
 // ================== 바깥 전투 배경(풀숲·길·마을·바다)과 남은 물건(자물쇠 문, 발전기, 숨은 계단) ==================
@@ -11889,6 +11874,40 @@ const OUT_BG = (() => {
     const a = on ? now / 140 : .5, x = sx + 8, y = sy - 14 / 3 + 28.5 / 3; ctx.fillStyle = on ? '#a8f0d0' : '#7c8a9c'; for (let k = 0; k < 4; k++) for (let r = 1; r < 3.4; r += .33) ctx.fillRect(x + Math.cos(a + k * Math.PI / 2) * r - .5, y + Math.sin(a + k * Math.PI / 2) * r - .5, 1, 1); ctx.fillStyle = '#f8d848'; ctx.fillRect(x - .7, y - .7, 1.4, 1.4); };
   // 황토마을 가게의 숨은 계단: 마룻바닥 뚜껑이 열려 있다
   ROOM.trap = (sx, sy, k) => { const cv = sprite('trap', 48, 48, () => { R(0, 0, 48, 48, '#d0a068'); for (let y = 0; y < 48; y += 12) { R(0, y, 48, 1, '#e4bc88'); R(0, y + 11, 48, 1, '#9c7448'); } box(3, 5, 42, 41, '#6a4428'); R(7, 9, 34, 33, '#140e14'); for (let i = 0; i < 5; i++) { R(7, 35 - i * 6, 34, 6, shade('#a87848', -i * .17)); R(7, 35 - i * 6, 34, 2, shade('#d8a870', -i * .17)); } box(3, 0, 42, 9, '#b07c48'); R(6, 2, 36, 2, '#dcae78'); disc(24, 5, 2, '#e8c050'); poly([[18, 25], [30, 25], [24, 33]], 'rgba(255,248,210,.8)'); }); k.drawImage(cv, sx, sy, 16, 16); return true; };
+}
+// ================== 두뇌 놀이터(금빛시티, 지도 id 는 예전 이름 casino 그대로): 돈을 걸지 않는 퀴즈와 퍼즐 ==================
+H.dealer = async () => {
+  await say('놀이터 선생님: 두뇌 놀이터에 온 걸 환영해!\n문제 세 개에 도전해 볼래? 맞힌 만큼 장학금을 주고,\n틀려도 잃는 건 하나도 없단다.', { wait: false });
+  if (!await yesno()) return say('놀이터 선생님: 언제든 놀러 오렴!');
+  let n = 0; for (let i = 0; i < 3; i++) { const r = await quiz(6, { title: `두뇌 놀이터 ${i + 1}/3` }); if (r.ok) n++; }
+  const won = n * 300 + (n === 3 ? 300 : 0); if (won) { S.money += won; SFX.catch(); }
+  return say(n === 3 ? `놀이터 선생님: 세 문제를 다 맞혔구나! 정말 대단해!\n장학금 ${won.toLocaleString()}원을 받았다!` : n ? `놀이터 선생님: ${n}문제를 맞혔구나, 잘했어!\n장학금 ${won.toLocaleString()}원을 받았다! 틀린 문제는 해설을 떠올려 보렴.` : '놀이터 선생님: 끝까지 도전한 게 멋져! 방금 본 해설이\n다음 문제의 힌트가 될 거야. 또 해 보자!');
+};
+MAPS.casino.name = '두뇌 놀이터';
+MAPS.casino.ents.find(e => e.id === 'casn').lines = ['여기서는 문제를 세 개 풀어. 맞히면 장학금을 받고, 틀려도 해설을 볼 수 있어!', '나는 어제 틀린 문제를 오늘 맞혔어. 다시 도전하길 잘했지!'];
+BOOK_TALK.casino = ['퍼즐 상자다. "천천히 생각해도 괜찮아요. 끝까지 맞추는 사람이 최고!"', '생각 놀이판이 꽂혀 있다. 친구와 함께 풀면 더 재미있다고 적혀 있다.', '「거꾸로 생각하기」, 「규칙 찾기」… 머리가 말랑말랑해지는 책들이다.'];
+{
+  const K = ROOM.kit, { Z, R, box, disc, shade2, FLOOR, shelf, books, at, ell, line, poly, glow, text, I, win, garland } = K, C4 = ['#e87060', '#f0b840', '#58b078', '#5890d8'];
+  // 퍼즐 조각: 오른쪽과 아래에 볼록한 이가 있다
+  const piece = (x, y, s, f) => { const t = s * .2; R(x, y, s, s, shade(f, -.35)); R(x + 2, y + 2, s - 4, s - 4, f); R(x + 2, y + 2, s - 4, 2, shade(f, .35)); disc(Math.round(x + s), Math.round(y + s / 2), Math.round(t) + 1, shade(f, -.35)); disc(Math.round(x + s), Math.round(y + s / 2), Math.round(t) - 1, f); disc(Math.round(x + s / 2), Math.round(y + s), Math.round(t) + 1, shade(f, -.35)); disc(Math.round(x + s / 2), Math.round(y + s), Math.round(t) - 1, f); };
+  const cube = (x, b) => { for (let j = 0; j < 3; j++) for (let i = 0; i < 3; i++) { R(x + i * 5, b - 15 + j * 5, 5, 5, '#3a3040'); R(x + i * 5 + 1, b - 14 + j * 5, 4, 4, C4[(i * 2 + j * 3) % 4]); } };
+  const boxes = (x, b) => [0, 1, 2].forEach(i => { R(x, b - 6 - i * 6, 16, 6, shade(C4[(i + (x >> 4)) % 4], -.4)); R(x + 1, b - 5 - i * 6, 14, 4, C4[(i + (x >> 4)) % 4]); R(x + 4, b - 4 - i * 6, 8, 2, '#fff8e8'); });
+  const blocks = (x, b) => { [[0, 0, 0], [8, 0, 1], [4, 8, 2]].forEach(([a, h, k]) => { R(x + a, b - 8 - h, 8, 8, shade(C4[k], -.4)); R(x + a + 1, b - 7 - h, 6, 6, C4[k]); R(x + a + 1, b - 7 - h, 6, 1, shade(C4[k], .4)); }); };
+  ROOM.ROOMS.casino = { floor: () => FLOOR.wood('#e4c08c'), wall: { c: '#d4ecf4', trim: '#f0a850', pat: 'dot' }, mat: ['#3c90a8', '#fff4d0'], art() {
+    garland(14, C4); win(52, 26, 76, 40, { cur: '#f8c860', tie: '#fff' }); win(448, 26, 76, 40, { cur: '#f8c860', tie: '#fff' });
+    box(172, 20, 232, 52, '#b07c48', '#5a3a20'); R(177, 25, 222, 42, '#2f6a58'); // 생각 칠판: 전구, 규칙 찾기, 미로
+    glow(202, 42, 26, '255,240,150', .5); disc(202, 41, 9, '#f8d850'); disc(199, 38, 3, '#fff8c8'); R(198, 50, 9, 5, '#c8d0d8'); R(199, 56, 7, 2, '#8898a8'); [[-15, -6], [15, -6], [0, -15], [-13, 6], [13, 6]].forEach(([a, b]) => R(201 + a, 40 + b, 3, 3, '#f8e890'));
+    [0, 1, 2, 3, 4].forEach(i => { const x = 236 + i * 19; if (i === 4) { R(x, 38, 14, 14, '#f0f8f0'); R(x + 2, 40, 10, 10, '#2f6a58'); R(x + 5, 42, 4, 2, '#f8d850'); R(x + 7, 44, 2, 2, '#f8d850'); R(x + 6, 48, 2, 2, '#f8d850'); } else i % 2 ? poly([[x, 52], [x + 7, 38], [x + 14, 52]], '#f8b8a8') : disc(x + 7, 45, 6, '#a8d8f8'); });
+    R(342, 30, 48, 32, '#f0f8f0'); R(344, 32, 44, 28, '#2f6a58'); [[344, 38, 30], [352, 45, 36], [344, 52, 30]].forEach(([x, y, w]) => R(x, y, w, 2, '#f0f8f0')); disc(348, 35, 2, '#f87860'); disc(384, 56, 2, '#f8d850');
+    // 바닥의 큰 퍼즐 깔개(평평함)
+    { const X = 198, Y = 304, s = 60; R(X - 8, Y - 6, s * 3 + 16, s * 2 + 12, '#3c7890'); R(X - 5, Y - 3, s * 3 + 10, s * 2 + 6, '#fff4d0'); for (let j = 1; j >= 0; j--) for (let i = 2; i >= 0; i--) { const f = C4[(i + j * 2) % 4], x = X + i * s, y = Y + j * s; R(x, y, s, s, shade(f, .22)); R(x, y, s, 2, shade(f, .45)); R(x, y, 2, s, shade(f, .45)); } for (let j = 0; j < 2; j++) for (let i = 0; i < 3; i++) { const f = shade(C4[(i + j * 2) % 4], .22), x = X + i * s, y = Y + j * s; if (i < 2) { disc(x + s, y + 30, 9, f); } if (j < 1) disc(x + 30, y + s, 9, f); } }
+    [[1, 2, 3], [8, 2, 3]].forEach(([x, y, w], r) => shelf(x, y, w, { c: '#d89850', in: '#fdf0d8', put: (a, sy, ww, h, i, k) => { const z = (k + i * 2 + r) % 4, b = sy + h; if (z === 0) { boxes(a, b); cube(a + 18, b); } else if (z === 1) books(a - 1, sy, 36, h, 61 + i * 5 + k * 3 + r * 7); else if (z === 2) { blocks(a, b); I.star('#f8c840')(a + 18, b); } else { cube(a + 1, b); boxes(a + 18, b); } } }));
+    // 문제 풀이 책상
+    { const X = 145, Y = 193, L = 286; shade2(X + 4, Y + 44, L, 5, .24); box(X, Y, L, 45, '#c88440'); R(X + 2, Y + 2, L - 4, 17, '#f8e4bc'); R(X + 2, Y + 2, L - 4, 2, '#fff8e4'); R(X + 2, Y + 19, L - 4, 2, '#8a5428'); for (let i = 0; i < 7; i++) { R(X + 8 + i * 40, Y + 25, 31, 15, shade(C4[i % 4], -.3)); R(X + 10 + i * 40, Y + 27, 27, 11, C4[i % 4]); R(X + 10 + i * 40, Y + 27, 27, 2, shade(C4[i % 4], .35)); }
+      [[22, '#e87060'], [38, '#58b078'], [54, '#5890d8']].forEach(([a, f]) => piece(X + a, Y + 5, 9, f)); I.paper(2)(X + 84, Y + 17); line(X + 108, Y + 15, X + 118, Y + 6, 2, '#f0b030'); cube(X + 172, Y + 18); I.lamp('#58a8b8')(X + 204, Y + 18); blocks(X + 238, Y + 18); }
+    // 양옆의 혼자 풀어 보는 책상 (1×1 두 개씩)
+    at('b', (x, y) => { if (y < 5) return; const X = x * Z + 2, Y = y * Z - 13, f = C4[(x + y) % 4]; shade2(X + 2, Y + 57, 44, 5, .26); box(X, Y, 44, 58, '#d89850'); R(X + 2, Y + 2, 40, 26, shade(f, -.3)); R(X + 4, Y + 4, 36, 23, f); R(X + 8, Y + 7, 28, 17, '#fffaf0'); if (y % 2) { text(X + 11, Y + 10, 13, 3); disc(X + 30, Y + 15, 3, C4[(x + y + 1) % 4]); } else { for (let i = 0; i < 3; i++) for (let j = 0; j < 2; j++) R(X + 11 + i * 8, Y + 9 + j * 7, 6, 6, C4[(i + j) % 4]); } R(X + 2, Y + 30, 40, 10, '#f8e4bc'); R(X + 8, Y + 32, 14, 6, '#fff'); line(X + 28, Y + 37, X + 35, Y + 32, 2, '#e87060'); R(X + 5, Y + 43, 34, 11, '#b87838'); R(X + 19, Y + 47, 6, 2, '#f8d060'); });
+  } };
 }
 // ---------- 메인 루프 ----------
 let lastT = performance.now();
