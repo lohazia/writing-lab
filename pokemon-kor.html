@@ -10580,12 +10580,12 @@ function costumeList(start) { // 고른 줄의 번호, 닫으면 -1
     const rows = [...LOOK_ORDER.map(v => ({ n: LOOK_NAMES[v], v, price: LOOK_PRICE })), ...Object.keys(FIT_SHOP).map(f => ({ n: dGet('fit', f)[1], f, price: FIT_SHOP[f][0], need: FIT_SHOP[f][1] }))];
     rows.forEach(o => { o.own = o.f ? myOwn().f.includes(o.f) : hasLook(o.v); o.lock = !o.own && o.need > dBadge(); });
     const el = document.createElement('div'); el.className = 'panel box decobox cosbox'; let r = start, over = false;
-    el.innerHTML = `<h3><span>코스튬</span><small>소지금 ${S.money.toLocaleString()}원 · B: 닫기</small></h3><div class="dc"><div class="dp"><img alt=""></div><div class="dr"></div></div><div class="df"></div>`;
+    el.innerHTML = `<h3><span>코스튬</span><small>${S.ctk ? `이용권 ${S.ctk}장 · ` : ''}소지금 ${S.money.toLocaleString()}원 · B: 닫기</small></h3><div class="dc"><div class="dp"><img alt=""></div><div class="dr"></div></div><div class="df"></div>`;
     const box = el.querySelector('.dr'), img = el.querySelector('img'), foot = el.querySelector('.df');
     const D = rows.map((o, i) => { const b = document.createElement('button'); b.className = 'crow' + (o.lock ? ' lock' : ''); b.innerHTML = `<span>${o.lock ? '🔒 ' : ''}${o.n}</span><small>${o.f ? '의상' : '캐릭터'}</small><b>${o.own ? '가지고 있음' : o.price.toLocaleString() + '원'}</b>`; b.onclick = () => { if (r === i) return fin(i); r = i; SFX.mv(); draw(); }; box.appendChild(b); return b; });
     const draw = () => { const o = rows[r]; D.forEach((b, i) => b.classList.toggle('on', i === r)); img.src = picURL(o.f ? decoPic('look', lookHasItem(myLook()) ? myLook() : 1, { ...S.deco, fit: o.f }) : decoPic('look', o.v, S.deco));
-      foot.textContent = o.own ? '이미 가지고 있어요. 고르면 바로 입어요.' : o.lock ? `배지 ${o.need}개를 모으면 살 수 있어요. (지금 ${dBadge()}개)` : S.money < o.price ? `${(o.price - S.money).toLocaleString()}원이 더 있어야 해요. 승부에서 이기면 돈을 받아요.` : o.f && !lookHasItem(myLook()) ? '지금 캐릭터는 의상을 입을 수 없어요. 다른 캐릭터가 입을 수 있어요.' : '한 번 사면 「꾸미기」에서 언제든 갈아입을 수 있어요.'; };
-    const fin = i => { if (over) return; if (i >= 0) { const o = rows[i]; if (!o.own && (o.lock || S.money < o.price)) return SFX.no(); } over = true; off(); el.remove(); SFX.sel(); res(i < 0 ? null : { ...rows[i], i }); };
+      foot.textContent = o.own ? '이미 가지고 있어요. 고르면 바로 입어요.' : o.lock ? `배지 ${o.need}개를 모으면 살 수 있어요. (지금 ${dBadge()}개)` : S.money < o.price && !S.ctk ? `${(o.price - S.money).toLocaleString()}원이 더 있어야 해요. 승부에서 이기면 돈을 받아요.` : o.f && !lookHasItem(myLook()) ? '지금 캐릭터는 의상을 입을 수 없어요. 다른 캐릭터가 입을 수 있어요.' : S.ctk ? '이용권 1장으로 바꿀 수 있어요. 「꾸미기」에서 언제든 갈아입어요.' : '한 번 사면 「꾸미기」에서 언제든 갈아입을 수 있어요.'; };
+    const fin = i => { if (over) return; if (i >= 0) { const o = rows[i]; if (!o.own && (o.lock || S.money < o.price && !S.ctk)) return SFX.no(); } over = true; off(); el.remove(); SFX.sel(); res(i < 0 ? null : { ...rows[i], i }); };
     ui.appendChild(el);
     const off = pushHandler(a => { if (a === 'up') { r = (r + rows.length - 1) % rows.length; SFX.mv(); draw(); } else if (a === 'down') { r = (r + 1) % rows.length; SFX.mv(); draw(); } else if (a === 'a') fin(r); else if (a === 'b') fin(-1); });
     draw();
@@ -10598,8 +10598,9 @@ async function costumeShop() {
     if (!o.own) {
       const full = o.f ? o.n : o.n + ' 캐릭터';
       const warn = o.f && !lookHasItem(myLook()) ? `\n(지금 캐릭터인 ${jo(LOOK_NAMES[myLook()], '은는')} 입을 수 없다.)` : '';
-      await say(`${jo(full, '은는')} ${o.price.toLocaleString()}원입니다. 사시겠어요?${warn}`, { wait: false }); const yes = await yesno(); hideTb(); if (!yes) continue;
-      S.money -= o.price; if (o.f) myOwn().f.push(o.f); else myOwn().l.push(o.v); save(); SFX.ball(); toast(`${jo(full, '을를')} 샀어요!`);
+      let tk = false; if (S.ctk) { await say(`코스튬 이용권으로 ${jo(full, '을를')} 받으시겠어요?${warn}`, { wait: false }); tk = await yesno(); hideTb(); if (!tk && S.money < o.price) continue; }
+      if (!tk) { await say(`${jo(full, '은는')} ${o.price.toLocaleString()}원입니다. 사시겠어요?${warn}`, { wait: false }); const yes = await yesno(); hideTb(); if (!yes) continue; }
+      if (tk) S.ctk--; else S.money -= o.price; if (o.f) myOwn().f.push(o.f); else myOwn().l.push(o.v); save(); SFX.ball(); toast(`${jo(full, '을를')} ${tk ? '받았' : '샀'}어요!`);
       if (o.f && !lookHasItem(myLook())) continue;
       await say('지금 바로 바꿔 입을까요?', { wait: false }); const now = await yesno(); hideTb(); if (!now) continue;
     }
@@ -10610,7 +10611,7 @@ async function costumeShop() {
 }
 async function shop(kind = 'basic') {
   let i = 0;
-  for (;;) { i = await choose(['물건 사기', '코스튬 보기', '나가기'], { start: i, style: { right: '1.5%', bottom: '40%' } }); if (i === 0) await itemShop(kind); else if (i === 1) await costumeShop(); else return say('또 오세요!'); }
+  for (;;) { i = await choose(['물건 사기', S.ctk ? `코스튬 보기 (이용권 ${S.ctk}장)` : '코스튬 보기', '나가기'], { start: i, style: { right: '1.5%', bottom: '40%' } }); if (i === 0) await itemShop(kind); else if (i === 1) await costumeShop(); else return say('또 오세요!'); }
 }
 // ================== 문제 과목 고르기, 수학판 저장 코드 옮겨 오기, 달리기·빠른 도구 ==================
 async function subjectMenu(first) {
@@ -11225,46 +11226,63 @@ async function dittoTurn() {
   B.a.eScale = 1; await popMon('e'); hud(); await say(`메타몽은 ${SP[u.sp].name}의 모습으로 변신했다!`);
 }
 // ================== 진행 기록 자동으로 모으기: 선생님 구글 시트로 보낸다 (서버 코드: rec/진행기록_서버코드.gs) ==================
-// S.rec = { c 반, n 번호, id 이 저장의 번호 } 또는 { skip: 1 }(2학년이 아님). 없으면 아직 정하지 않은 것이다. 정하지 않으면 아무것도 보내지 않는다. 이름은 보내지 않는다.
-const REC_URL = 'https://script.google.com/macros/s/AKfycbx69J064b8epjm2YEOyejgRsA3hz09ykSLBlwc2lN_ZocX4k1mi8oXrYY4F-yvL987lIQ/exec', recOn = () => /^https:\/\//.test(REC_URL), recSet = () => S && S.rec && S.rec.c;
+// S.rec = { c 반, n 번호, id 이 저장의 번호, v 이름까지 확인함 } 또는 { skip: 1 }(2학년이 아님). v가 없으면 아직 정하지 않은 것이고 아무것도 보내지 않는다.
+// 이름은 선생님 시트의 「명단」과 같은지 확인할 때 한 번만 보내고 저장하지 않는다. 명단은 게임에 넣지 않는다(누구나 볼 수 있는 파일이다).
+const REC_URL = 'https://script.google.com/macros/s/AKfycbx69J064b8epjm2YEOyejgRsA3hz09ykSLBlwc2lN_ZocX4k1mi8oXrYY4F-yvL987lIQ/exec', recOn = () => /^https:\/\//.test(REC_URL), recSet = () => S && S.rec && S.rec.c && S.rec.v;
 const REC_GAP = 5 * 60000; let recLater = false, recBody = '', recAt = 0, recBadge = -1, recBusy = false, recT0 = 0, recS = null;
 const recName = () => recSet() ? `${S.rec.c}반 ${S.rec.n}번` : '정하기';
-async function recPick() {
+async function recPost(d, ms = 20000) { const k = new AbortController(), t = setTimeout(() => k.abort(), ms); try { return await (await fetch(REC_URL, { method: 'POST', body: JSON.stringify(d), signal: k.signal })).json(); } catch (e) { return null; } finally { clearTimeout(t); } }
+// 반·번호·이름이 명단과 같아야 true. must: 그만둘 수 없다(세 번 넘게 틀리거나 서버가 안 되면 이번만 넘어가고 다음에 켤 때 다시 묻는다)
+async function recPick(must) {
+  let miss = 0, c = S.rec && S.rec.c ? S.rec.c - 1 : 0, n = S.rec && S.rec.n ? S.rec.n - 1 : 0;
   while (true) {
-    const c = await chooseList({ title: '몇 반이에요?', sub: '2학년', rows: Array.from({ length: 12 }, (_, i) => `${i + 1}반`), start: recSet() ? S.rec.c - 1 : 0 }); if (c < 0) return false;
-    const n = await chooseList({ title: `${c + 1}반 몇 번이에요?`, sub: '', rows: Array.from({ length: 40 }, (_, i) => `${i + 1}번`), start: recSet() && S.rec.c === c + 1 ? S.rec.n - 1 : 0 }); if (n < 0) continue;
-    await say(`2학년 ${c + 1}반 ${n + 1}번이 맞나요?`, { wait: false }); if (!await yesno()) { hideTb(); continue; }
-    S.rec = { c: c + 1, n: n + 1, id: recSet() ? S.rec.id : Array.from(crypto.getRandomValues(new Uint8Array(12)), v => 'abcdefghijklmnopqrstuvwxyz0123456789'[v % 36]).join('') };
-    recBody = ''; recAt = 0; save(); hideTb(); toast(`${recName()}으로 정했어요!`); return true;
+    const c2 = await chooseList({ title: '몇 반이에요?', sub: '2학년', rows: Array.from({ length: 12 }, (_, i) => `${i + 1}반`), start: c }); if (c2 < 0) { if (must) continue; return false; } if (c2 !== c) n = 0; c = c2;
+    const n2 = await chooseList({ title: `${c + 1}반 몇 번이에요?`, sub: '', rows: Array.from({ length: 40 }, (_, i) => `${i + 1}번`), start: n }); if (n2 < 0) continue; n = n2;
+    const name = await nameInput(`${c + 1}반 ${n + 1}번의 이름은? (성까지 모두)`, '홍길동', 8);
+    await say(`2학년 ${c + 1}반 ${n + 1}번 ${name}, 맞나요?`, { wait: false }); const yes = await yesno(); hideTb(); if (!yes) continue;
+    await say('공박사: 어디 보자... 명단을 찾아보마.', { wait: false });
+    const id = S.rec && S.rec.id || Array.from(crypto.getRandomValues(new Uint8Array(12)), v => 'abcdefghijklmnopqrstuvwxyz0123456789'[v % 36]).join('');
+    const j = await recPost({ ...recData({ c: c + 1, n: n + 1, id }), name }); hideTb();
+    if (j && j.ok) {
+      S.rec = { c: c + 1, n: n + 1, id, v: 1 }; recBody = ''; recAt = 0; const gift = !S.recGift; if (gift) { S.recGift = 1; S.ctk = (S.ctk || 0) + 1; } save(); SFX.ball();
+      await say(`공박사: 오, ${c + 1}반 ${n + 1}번 ${name}! 명단에서 찾았단다.\n앞으로의 모험도 응원하마!`);
+      if (gift) { await say('공박사: 반가운 마음으로 선물을 하나 보내마!\n「코스튬 이용권」 1장을 받았다!'); await say('(상점 점원의 「코스튬 보기」에서 돈 대신 쓸 수 있어요.\n마음에 드는 캐릭터나 의상 하나를 골라 보세요!)'); }
+      hideTb(); return true;
+    }
+    if (!j || j.err !== 'no') { await say('공박사: 이런, 지금은 명단을 볼 수가 없구나.\n모험을 계속하렴. 다음에 켤 때 다시 물어보마!'); hideTb(); return false; }
+    miss++; await say('공박사: 음, 반과 번호와 이름이 명단과 다르구나.\n하나씩 천천히 다시 골라 보렴.');
+    if (miss >= 3) { await say('공박사: 여러 번 해도 안 되면 선생님께 말씀드리렴.', { wait: false }); const k = await choose(['다시 해 볼게요', '선생님께 여쭤볼게요']); hideTb(); if (k === 1) { await say('공박사: 그래, 다음에 켤 때 다시 물어보마!'); hideTb(); return false; } }
   }
 }
-const REC_INFO = '(선생님 표로 가는 것: 반·번호, 배지와 현재 위치,\n포켓몬 수와 레벨, 푼 문제와 정답률, 더 공부할 단원,\n플레이 시간. 이름은 보내지 않아요!)';
-async function recAsk() { // 처음 하는 학생도, 하던 학생도 한 번 묻는다. '나중에'를 고르면 다음에 게임을 켤 때 다시 묻는다
+const REC_INFO = '(선생님 표로 가는 것: 반·번호, 배지와 현재 위치,\n포켓몬 수와 레벨, 푼 문제와 정답률, 더 공부할 단원,\n플레이 시간. 이름은 명단과 맞는지 볼 때만 써요!)';
+async function recAsk() { // 처음 하는 학생도, 하던 학생도 묻는다. 반·번호만 정해 둔 저장(v 없음)도 다시 묻는다
   await say('♪ 띠리리리~ (전화가 왔다!)');
-  await say('공박사: 모험은 잘되고 있니? 선생님이 너를 도와줄 수 있게\n반과 번호를 알려 주렴. 하던 모험은 그대로 이어진단다!');
-  await say(REC_INFO, { wait: false });
-  const k = await choose(['반·번호 고르기', '나중에 할게요', '2학년이 아니에요'], { cancel: true });
-  if (k === 0) { if (!await recPick()) recLater = true; } else if (k === 2) { S.rec = { skip: 1 }; save(); await say('공박사: 그렇구나! 기록은 보내지 않으마. 즐겁게 모험하렴!'); }
-  else { recLater = true; await say('공박사: 그래, 다음에 물어보마. 메뉴의 「반·번호」에서도\n정할 수 있단다.'); }
+  await say('공박사: 모험은 잘되고 있니? 반과 번호, 이름을 알려 주렴.\n하던 모험은 그대로 이어지고, 확인되면 선물도 있단다!');
+  await say(REC_INFO);
+  while (true) {
+    await say('공박사: 준비됐니?', { wait: false }); const k = await choose(['반·번호·이름 정하기', '2학년이 아니에요']); hideTb();
+    if (k === 1) { await say('공박사: 정말 2학년이 아니니?\n2학년 학생은 꼭 정해야 한단다.', { wait: false }); const y = await yesno(); hideTb(); if (!y) continue; S.rec = { skip: 1 }; save(); await say('공박사: 그렇구나! 기록은 보내지 않으마. 즐겁게 모험하렴!'); return; }
+    if (k === 0) { if (!await recPick(true)) recLater = true; return; }
+  }
 }
 async function recMenu() {
-  await say(recSet() ? `지금은 ${recName()}으로 되어 있어요.\n반이나 번호를 바꿀까요?` : REC_INFO, recSet() ? { wait: false } : {}); if (recSet() && !await yesno()) return; hideTb(); await recPick();
+  await say(recSet() ? `지금은 ${recName()}으로 되어 있어요.\n반이나 번호를 바꿀까요?` : REC_INFO, recSet() ? { wait: false } : {}); if (recSet() && !await yesno()) { hideTb(); return; } hideTb(); await recPick();
 }
-function recData() {
+function recData(who = S.rec) {
   const all = Object.values(S.stats).reduce((a, [n, ok]) => [a[0] + n, a[1] + ok], [0, 0]);
   const weak = Object.entries(S.stats).filter(([u, [n, ok]]) => UNITS[u] && n >= 5 && ok / n < .8).sort((a, b) => a[1][1] / a[1][0] - b[1][1] / b[1][0])[0];
-  return { c: S.rec.c, n: S.rec.n, id: S.rec.id, q: all[0], ok: all[1], b: S.badges.filter(Boolean).length, kb: (S.kbadges || []).filter(Boolean).length, at: CUR ? CUR.name : '', dex: Object.keys(S.caught || {}).length, lv: Math.max(0, ...S.party.concat(S.box || []).filter(Boolean).map(m => m.lvl || 0)), min: Math.floor((S.playMs || 0) / 60000), weak: weak ? UNITS[weak[0]] : '', champ: S.champ ? 1 : 0 };
+  return { c: who.c, n: who.n, id: who.id, q: all[0], ok: all[1], b: S.badges.filter(Boolean).length, kb: (S.kbadges || []).filter(Boolean).length, at: CUR ? CUR.name : '', dex: Object.keys(S.caught || {}).length, lv: Math.max(0, ...S.party.concat(S.box || []).filter(Boolean).map(m => m.lvl || 0)), min: Math.floor((S.playMs || 0) / 60000), weak: weak ? UNITS[weak[0]] : '', champ: S.champ ? 1 : 0 };
 }
 const recKey = d => JSON.stringify({ ...d, min: Math.floor(d.min / 5), at: '' }); // 자리만 옮긴 것은 새 기록으로 보지 않는다
 async function recSend() {
   if (recBusy) return; const d = recData(), key = S.rec.id + recKey(d); recBusy = true; recAt = Date.now(); recBadge = d.b + d.kb;
-  try { const r = await fetch(REC_URL, { method: 'POST', body: JSON.stringify(d) }), j = await r.json(); if (j && j.ok) recBody = key; } catch (e) { } // 못 보내면 5분 뒤에 다시 보낸다
+  const j = await recPost(d); if (j && j.ok) recBody = key; else if (j && j.err === 'name' && S.rec && S.rec.id === d.id) { delete S.rec.v; save(); } // 못 보내면 5분 뒤에 다시 보내고, 시트에 없는 저장이면 다시 묻는다
   recBusy = false;
 }
 function recTick() {
   if (!recOn() || !S || scene === 'title' || !CUR) return;
   if (recS !== S) { recS = S; recT0 = Date.now(); recLater = false; recBody = ''; recAt = 0; recBadge = -1; }
-  if (!S.rec) { if (!recLater && scene === 'world' && !busy && !P.moving && S.party.length && Date.now() - recT0 > 2500) run(recAsk); return; }
+  if (!S.rec || S.rec.c && !S.rec.v) { if (!recLater && scene === 'world' && !busy && !P.moving && S.party.length && Date.now() - recT0 > 2500) run(recAsk); return; }
   if (!recSet()) return; const gone = Date.now() - recAt, d = recData();
   if (!recAt) { if (Date.now() - recT0 > 5000 + parseInt(S.rec.id.slice(0, 2), 36) % 25 * 1000) recSend(); return; } // 켠 뒤 5~30초에 흩어서 보낸다
   if (gone > REC_GAP && S.rec.id + recKey(d) !== recBody || gone > 20000 && d.b + d.kb > recBadge) recSend();
