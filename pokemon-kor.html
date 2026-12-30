@@ -4681,7 +4681,7 @@ async function hatchEgg() {
   delete S.keys.egg;
   const m = mkMon('zero', 5, true); S.caught.zero = 1; S.seen.zero = 1; SFX.catch();
   const toBox = S.party.length >= 6; if (toBox) S.box.push(m); else S.party.push(m);
-  await say('알에서 영점새가 태어났다!\n(지금은 0점이지만, 공부할수록 강해진다!)');
+  await say('알에서 뚜벅쵸가 태어났다!\n(지금은 작지만, 함께 공부할수록 강해진다!)');
   await askNickname(m);
   if (toBox) await say(`동료가 이미 6마리라서 ${jo(monName(m), '은는')}\n포켓몬 보관소로 보내졌다!`);
 }
@@ -4812,7 +4812,7 @@ H.eggaide = async () => {
     await sayAll(['연구소 조수: 첫 배지 축하해! 박사님이 이걸 전해 달래.', '어떤 포켓몬의 알인데… 데리고 다니면 언젠가 태어날 거야.']);
     S.flags.eggGiven = 1; S.egg = R(3000, 5000); return giveKey('egg', '(걸어 다니면 언젠가 알이 깨어난다!)');
   }
-  return say(S.keys.egg ? '연구소 조수: 알은 잘 있니? 많이 걸으면 태어날 거야.' : '연구소 조수: 영점새가 태어났구나! 공부할수록 50점새, 그리고 만점새로 진화한대.');
+  return say(S.keys.egg ? '연구소 조수: 알은 잘 있니? 많이 걸으면 태어날 거야.' : '연구소 조수: 뚜벅쵸가 태어났구나! 잘 키우면 냄새꼬, 그리고 라플레시아로 진화한대.');
 };
 H.clerk = async e => { await say('어서 오세요! 상점입니다.'); return shop(e.stock); };
 H.mom = async () => {
@@ -5071,7 +5071,7 @@ H.hadmin = async () => {
   S.flags.hideClear = 1;
 };
 H.beasts = async () => {
-  await sayAll(['……!', '탑 지하에 잠들어 있던 세 마리의 포켓몬이 눈을 떴다!', '외심수, 내심수, 무게중심수가 순식간에 달려 나갔다!', '(세 마리는 이제 전국의 풀숲을 떠돌아다닌다. 언젠가 다시 만날지도…)']);
+  await sayAll(['……!', '탑 지하에 잠들어 있던 세 마리의 포켓몬이 눈을 떴다!', '앤테이, 라이코, 스이쿤이 순식간에 달려 나갔다!', '(세 마리는 이제 전국의 풀숲을 떠돌아다닌다. 언젠가 다시 만날지도…)']);
   S.flags.beasts = 1; ['beastO', 'beastI', 'beastG'].forEach(sp => { S.seen[sp] = 1; S.roam[sp] = S.roam[sp] || { hp: null }; });
 };
 H.legend = async e => {
