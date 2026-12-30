@@ -7673,7 +7673,7 @@ async function startMenu() {
   grantPlane();
   let i = 0;
   while (true) {
-    const items = ['지금 할 일', '포켓몬', '가방', '도감'].concat(S.keys.map ? ['지도'] : [], ['트레이너 카드', '꾸미기', '오답노트', '성적표', '학습 결과 제출', `과목: ${modeName()}`]).concat(S.keys.plane ? ['날아가기'] : [], S.keys.bike ? [S.bike ? '자전거 내리기' : '자전거 타기'] : [], ['편의 기능', '저장하기', '기록 옮기기', muted ? '소리 켜기' : '소리 끄기', '초기화', '닫기']);
+    const items = ['지금 할 일', '포켓몬', '가방', '도감'].concat(S.keys.map ? ['지도'] : [], ['트레이너 카드', '꾸미기', '오답노트', '성적표', '학습 결과 제출', `과목: ${modeName()}`, ...(recOn() ? [`반·번호: ${recName()}`] : [])]).concat(S.keys.plane ? ['날아가기'] : [], S.keys.bike ? [S.bike ? '자전거 내리기' : '자전거 타기'] : [], ['편의 기능', '저장하기', '기록 옮기기', muted ? '소리 켜기' : '소리 끄기', '초기화', '닫기']);
     i = await choose(items, { cls: 'start two', cols: 2, start: Math.min(i, items.length - 1) });
     const it = items[i];
     if (i < 0 || it === '닫기') return;
@@ -7690,6 +7690,7 @@ async function startMenu() {
     if (it === '편의 기능') await handyMenu();
     if (it === '성적표') await reportMenu();
     if (it === '학습 결과 제출') await submitMenu();
+    if (it.startsWith('반·번호')) await recMenu();
     if (it.startsWith('자전거')) { if (CUR.indoor) { toast('실내에서는 탈 수 없어요'); continue; } S.bike = !S.bike; toast(S.bike ? '자전거를 탔다! 씽씽~' : '자전거에서 내렸다'); return; }
     if (it === '저장하기') save(false);
     if (it === '초기화') { await resetGame(); continue; }
@@ -11223,6 +11224,53 @@ async function dittoTurn() {
   const hp = e.hp, mx = e.maxhp; e.nick = '메타몽'; e.sp = u.sp; e.shiny = u.shiny; e.moves = movesOf(u).map(m => m.name); e.pp = undefined; calcStats(e); e.maxhp = mx; e.hp = hp;
   B.a.eScale = 1; await popMon('e'); hud(); await say(`메타몽은 ${SP[u.sp].name}의 모습으로 변신했다!`);
 }
+// ================== 진행 기록 자동으로 모으기: 선생님 구글 시트로 보낸다 (서버 코드: rec/진행기록_서버코드.gs) ==================
+// S.rec = { c 반, n 번호, id 이 저장의 번호 } 또는 { skip: 1 }(2학년이 아님). 없으면 아직 정하지 않은 것이다. 정하지 않으면 아무것도 보내지 않는다. 이름은 보내지 않는다.
+const REC_URL = 'https://script.google.com/macros/s/AKfycbx69J064b8epjm2YEOyejgRsA3hz09ykSLBlwc2lN_ZocX4k1mi8oXrYY4F-yvL987lIQ/exec', recOn = () => /^https:\/\//.test(REC_URL), recSet = () => S && S.rec && S.rec.c;
+const REC_GAP = 5 * 60000; let recLater = false, recBody = '', recAt = 0, recBadge = -1, recBusy = false, recT0 = 0, recS = null;
+const recName = () => recSet() ? `${S.rec.c}반 ${S.rec.n}번` : '정하기';
+async function recPick() {
+  while (true) {
+    const c = await chooseList({ title: '몇 반이에요?', sub: '2학년', rows: Array.from({ length: 12 }, (_, i) => `${i + 1}반`), start: recSet() ? S.rec.c - 1 : 0 }); if (c < 0) return false;
+    const n = await chooseList({ title: `${c + 1}반 몇 번이에요?`, sub: '', rows: Array.from({ length: 40 }, (_, i) => `${i + 1}번`), start: recSet() && S.rec.c === c + 1 ? S.rec.n - 1 : 0 }); if (n < 0) continue;
+    await say(`2학년 ${c + 1}반 ${n + 1}번이 맞나요?`, { wait: false }); if (!await yesno()) { hideTb(); continue; }
+    S.rec = { c: c + 1, n: n + 1, id: recSet() ? S.rec.id : Array.from(crypto.getRandomValues(new Uint8Array(12)), v => 'abcdefghijklmnopqrstuvwxyz0123456789'[v % 36]).join('') };
+    recBody = ''; recAt = 0; save(); hideTb(); toast(`${recName()}으로 정했어요!`); return true;
+  }
+}
+const REC_INFO = '(선생님 표로 가는 것: 반·번호, 배지와 현재 위치,\n포켓몬 수와 레벨, 푼 문제와 정답률, 더 공부할 단원,\n플레이 시간. 이름은 보내지 않아요!)';
+async function recAsk() { // 처음 하는 학생도, 하던 학생도 한 번 묻는다. '나중에'를 고르면 다음에 게임을 켤 때 다시 묻는다
+  await say('♪ 띠리리리~ (전화가 왔다!)');
+  await say('공박사: 모험은 잘되고 있니? 선생님이 너를 도와줄 수 있게\n반과 번호를 알려 주렴. 하던 모험은 그대로 이어진단다!');
+  await say(REC_INFO, { wait: false });
+  const k = await choose(['반·번호 고르기', '나중에 할게요', '2학년이 아니에요'], { cancel: true });
+  if (k === 0) { if (!await recPick()) recLater = true; } else if (k === 2) { S.rec = { skip: 1 }; save(); await say('공박사: 그렇구나! 기록은 보내지 않으마. 즐겁게 모험하렴!'); }
+  else { recLater = true; await say('공박사: 그래, 다음에 물어보마. 메뉴의 「반·번호」에서도\n정할 수 있단다.'); }
+}
+async function recMenu() {
+  await say(recSet() ? `지금은 ${recName()}으로 되어 있어요.\n반이나 번호를 바꿀까요?` : REC_INFO, recSet() ? { wait: false } : {}); if (recSet() && !await yesno()) return; hideTb(); await recPick();
+}
+function recData() {
+  const all = Object.values(S.stats).reduce((a, [n, ok]) => [a[0] + n, a[1] + ok], [0, 0]);
+  const weak = Object.entries(S.stats).filter(([u, [n, ok]]) => UNITS[u] && n >= 5 && ok / n < .8).sort((a, b) => a[1][1] / a[1][0] - b[1][1] / b[1][0])[0];
+  return { c: S.rec.c, n: S.rec.n, id: S.rec.id, q: all[0], ok: all[1], b: S.badges.filter(Boolean).length, kb: (S.kbadges || []).filter(Boolean).length, at: CUR ? CUR.name : '', dex: Object.keys(S.caught || {}).length, lv: Math.max(0, ...S.party.concat(S.box || []).filter(Boolean).map(m => m.lvl || 0)), min: Math.floor((S.playMs || 0) / 60000), weak: weak ? UNITS[weak[0]] : '', champ: S.champ ? 1 : 0 };
+}
+const recKey = d => JSON.stringify({ ...d, min: Math.floor(d.min / 5), at: '' }); // 자리만 옮긴 것은 새 기록으로 보지 않는다
+async function recSend() {
+  if (recBusy) return; const d = recData(), key = S.rec.id + recKey(d); recBusy = true; recAt = Date.now(); recBadge = d.b + d.kb;
+  try { const r = await fetch(REC_URL, { method: 'POST', body: JSON.stringify(d) }), j = await r.json(); if (j && j.ok) recBody = key; } catch (e) { } // 못 보내면 5분 뒤에 다시 보낸다
+  recBusy = false;
+}
+function recTick() {
+  if (!recOn() || !S || scene === 'title' || !CUR) return;
+  if (recS !== S) { recS = S; recT0 = Date.now(); recLater = false; recBody = ''; recAt = 0; recBadge = -1; }
+  if (!S.rec) { if (!recLater && scene === 'world' && !busy && !P.moving && S.party.length && Date.now() - recT0 > 2500) run(recAsk); return; }
+  if (!recSet()) return; const gone = Date.now() - recAt, d = recData();
+  if (!recAt) { if (Date.now() - recT0 > 5000 + parseInt(S.rec.id.slice(0, 2), 36) % 25 * 1000) recSend(); return; } // 켠 뒤 5~30초에 흩어서 보낸다
+  if (gone > REC_GAP && S.rec.id + recKey(d) !== recBody || gone > 20000 && d.b + d.kb > recBadge) recSend();
+}
+setInterval(recTick, 1000);
+addEventListener('pagehide', () => { try { if (recOn() && recSet() && CUR && scene !== 'title' && Date.now() - recAt > 60000) { const d = recData(); if (S.rec.id + recKey(d) !== recBody) navigator.sendBeacon(REC_URL, JSON.stringify(d)); } } catch (e) { } });
 // ================== 트레이너 이름: 게임을 시작할 때마다(저장마다) 섞어서 나누어 준다 ==================
 // 이름 모음은 build_mates.py 로 만든다. 악역, 수도승·할아버지처럼 역할이 정해진 사람, 놀림이 될 수 있는 칭호는 원래 별명을 둔다. 그림·대사·이긴 기록은 바뀌지 않는다
 const MATES = "가림 가빈 가연 가영 가현 강리 강윤 건후 건희 경진 관우 교원 규리 규림 규태 기민 나경 나연 나윤 나율 나은 노영 다교 다빛 다솔 다연 다원 다윤 다은 다인 다진 다현 도겸 도연 도영 도원 도윤 도은 도준 도현 도희 동건 동호 두현 라희 려희 리나 리안 리우 리혜 린아 명은 미나 미소 민경 민교 민서 민석 민설 민솔 민승 민아 민재 민정 민제 민주 민준 민지 민채 민하 보경 보민 비단 새솔 서빈 서연 서영 서우 서원 서윤 서은 서준 서진 서현 서후 서희 석훈 선우 성원 세민 세빈 세연 세인 세주 세희 소민 소연 소영 소윤 소율 소은 송하 수경 수린 수민 수빈 수아 수연 수예 수이 수지 수현 수환 승민 승아 승연 승욱 승은 승찬 승표 승현 승호 시언 시연 시우 시윤 시은 아윤 아율 아인 안민 언준 여원 연서 연아 연우 연제 연진 연후 영아 예나 예담 예리 예린 예빈 예솔 예슬 예원 예은 예준 예지 예진 요운 우솔 우찬 우형 원규 원주 원희 유나 유니 유림 유민 유빈 유정 유지 유진 유하 윤서 윤슬 윤아 윤주 윤채 율하 은비 은서 은설 은채 은호 이안 인규 인서 재서 재영 재은 재희 정연 정원 정인 정하 정현 제인 주원 주하 주헌 주현 준영 지민 지수 지아 지안 지연 지영 지예 지오 지우 지원 지윤 지인 지후 진서 진우 채빈 채연 채영 채원 채은 채이 채인 채현 초원 태규 태영 하경 하랑 하린 하연 하영 하온 하율 해영 해인 현서 현아 현윤 현준 현진 혜린 혜서 혜원 효경 효린 효서 효주 흠재 희서 희원 희정 희찬".split(' ');
