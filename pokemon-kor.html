@@ -10681,11 +10681,11 @@ GEN[37].push(TQ("소비자들이 안 쓴 빨대를 편지와 함께 기업에 �
 const TECH_OPEN = [24], TECH_ALL = [22, 23, 24, 25, 26, 27];
 const SUBJECTS = [
   { id: 'kor', name: '국어', units: [1, 2, 3, 4, 5, 6], keys: UORDER.slice(), w: '문제', sec: 8, link: 10, reward: { id: 251, lv: 60, say: '배움이 가득 찬 사람 곁에는 시간을 건너온 포켓몬이\n찾아온다는 전설이 있단다. 저기를 보렴!' } },
-  { id: 'eng', name: '영어', units: [13, 14, 15, 16, 17, 18, 19, 20, 21], keys: [13, 14, 15, 16, 17, 18, 19, 20, 21], w: '문제', sec: 8, link: 10, reward: { id: 249, lv: 60, say: '먼바다 깊은 곳에서 온 세계의 말소리를 듣는다는\n전설의 포켓몬이 네 영어 실력에 답하러 왔단다!' } },
-  { id: 'math', name: '수학', units: [7, 8, 9, 10, 11, 12], keys: [7, '8a', '8b', 9, 10, '11a', '11b', 12], w: '유형', sec: 15, link: 20, reward: { id: 150, lv: 60, say: '누구보다 뛰어난 두뇌를 지녔다는 전설의 포켓몬이\n네 계산을 지켜보고 마침내 너를 인정했단다!' } },
-  { id: 'tech', name: '기술', units: TECH_OPEN, keys: TECH_OPEN, locked: TECH_ALL.filter(u => !TECH_OPEN.includes(u)), w: '문제', sec: 8, link: 10, reward: { id: 145, lv: 60, say: '번개의 힘을 다루는 전설의 포켓몬이\n에너지를 잘 아는 너를 찾아 날아왔단다!' } },
-  { id: 'sci', name: '과학', units: [28, 29, 30, 31], keys: [28, 29, 30, 31], w: '문제', sec: 8, link: 10, reward: { id: 144, lv: 60, say: '공기 속의 물방울을 얼려 눈을 내리게 한다는\n전설의 포켓몬이 네 과학 실력을 보러 왔단다!' } },
-  { id: 'art', name: '미술', units: [32, 33], keys: [32, 33], w: '문제', sec: 8, link: 10, reward: { id: 250, lv: 60, say: '일곱 빛깔로 빛나는 날개를 지닌 전설의 포켓몬이\n네 색 감각에 이끌려 무지개를 타고 왔단다!' } },
+  { id: 'eng', name: '영어', units: [13, 14, 15, 16, 17, 18, 19, 20, 21], keys: [13, 14, 15, 16, 17, 18, 19, 20, 21], w: '문제', sec: 8, link: 10, reward: { id: 230, lv: 60, say: '먼바다 깊은 곳에서 온 세계의 소용돌이를 일으킨다는\n포켓몬이 네 영어 실력에 답하러 바다를 건너왔단다!' } },
+  { id: 'math', name: '수학', units: [7, 8, 9, 10, 11, 12], keys: [7, '8a', '8b', 9, 10, '11a', '11b', 12], w: '유형', sec: 15, link: 20, reward: { id: 151, lv: 60, say: '누구에게도 모습을 보이지 않는다는 환상의 포켓몬이\n포기하지 않는 네 풀이를 줄곧 지켜보고 있었단다!' } },
+  { id: 'tech', name: '기술', units: TECH_OPEN, keys: TECH_OPEN, locked: TECH_ALL.filter(u => !TECH_OPEN.includes(u)), w: '문제', sec: 8, link: 10, reward: { id: 243, lv: 60, say: '번개와 함께 떨어졌다는 전설의 포켓몬이\n에너지를 잘 아는 너를 찾아 달려왔단다!' } },
+  { id: 'sci', name: '과학', units: [28, 29, 30, 31], keys: [28, 29, 30, 31], w: '문제', sec: 8, link: 10, reward: { id: 244, lv: 60, say: '화산이 터질 때 태어난다는 전설의 포켓몬이\n네 과학 실력을 보러 달려왔단다!' } },
+  { id: 'art', name: '미술', units: [32, 33], keys: [32, 33], w: '문제', sec: 8, link: 10, reward: { id: 94, lv: 60, say: '빛과 그림자 사이에 숨어 지내는 포켓몬이\n밝고 어두움을 잘 아는 네 눈에 딱 걸렸단다!' } },
   { id: 'mor', name: '도덕', units: [34, 35, 36, 37], keys: [34, 35, 36, 37], w: '문제', sec: 8, link: 10, reward: { id: 245, lv: 60, say: '흐린 물도 맑게 바꾼다는 전설의 포켓몬이\n네 맑고 바른 마음을 알아보고 달려왔단다!' } },
 ];
 { // 수학의 소단원과 과목별 단원 이름표
@@ -10760,7 +10760,7 @@ H.prof = async e => {
 // 성적표에 보여 줄 줄
 // 받은 표시: 국어는 예전 그대로, 나머지는 색이 다른 포켓몬에서 전설의 포켓몬으로 바꾸며(2026-12-30) 새 표시를 쓴다. 예전 보상을 받은 학생도 전설의 포켓몬을 받는다
 function legFlag(id) { return (id === 'kor' ? 'myth_' : 'leg_') + id; }
-const mythRows = () => SUBJECTS.map(s => { const [n, all] = qCount(s.id); return [`${s.name} ${s.w} 모으기`, n, all, S.flags[legFlag(s.id)] ? '전설의 포켓몬을 받았어요!' : `한 번이라도 맞힌 ${s.w} 수. 다 모으면 전설의 포켓몬!`]; })
+const mythRows = () => SUBJECTS.map(s => { const [n, all] = qCount(s.id); return [`${s.name} ${s.w} 모으기`, n, all, S.flags[legFlag(s.id)] ? '귀한 포켓몬을 받았어요!' : `한 번이라도 맞힌 ${s.w} 수. 다 모으면 귀한 포켓몬!`]; })
   .concat([['도감 채우기', ...dexGoal(), S.flags.myth_dex ? '보상을 받았어요!' : '200종을 모으면 공박사님께!']])
   .map(([t, n, all, d]) => `<span class="grow">${t}<br><span class="sm">${d}</span></span><span class="hpb" style="width:26%"><span class="bar"><i style="width:${Math.min(100, n / all * 100)}%"></i></span></span><span style="width:18%;text-align:right">${n}/${all}</span>`);
 
@@ -11140,7 +11140,7 @@ const GMORE = [
   [() => GF('kPowOn') && GKB(7), () => GF('kzap'), '발전소의 번개 새', '10번 도로 관동 발전소 안, 발전기 옆을 살펴보렴.'],
   [() => GF('kEnd'), () => GF('kmew'), '생각의 동굴 가장 깊은 곳', '블루시티 위쪽 동굴이야. 수정의 물음에 답하며 끝까지 들어가 보렴. 아주 강한 포켓몬이 기다린단다.'],
   [() => S.champ, () => GF('myth_dex'), () => `도감 ${dexGoal()[1]}종 채우기 (지금 ${dexGoal()[0]}종)`, '다 채우면 연구소로 오렴. 아주 특별한 포켓몬을 만나게 해 주마.'],
-  ...SUBJECTS.map(s => [() => S.champ, () => GF(legFlag(s.id)), () => `${s.name} 문제 ${qCount(s.id)[1]}개 맞히기 (지금 ${qCount(s.id)[0]}개)`, '한 번이라도 맞힌 문제를 센단다. 다 모으면 연구소로 오렴. 전설의 포켓몬이 기다린단다.']),
+  ...SUBJECTS.map(s => [() => S.champ, () => GF(legFlag(s.id)), () => `${s.name} 문제 ${qCount(s.id)[1]}개 맞히기 (지금 ${qCount(s.id)[0]}개)`, '한 번이라도 맞힌 문제를 센단다. 다 모으면 연구소로 오렴. 아주 귀한 포켓몬이 기다린단다.']),
 ];
 const guideMore = () => GMORE.filter(([on, done]) => on() && !done()).map(([, , t, how]) => ({ t: typeof t === 'function' ? t() : t, how }));
 const guideHint = g => S.hint && S.hint.id === g.id ? S.hint.lv : 0; // 0: 목표만, 1: 장소까지, 2: 방법까지
