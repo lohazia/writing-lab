@@ -6321,7 +6321,7 @@ const BG = { forest: ['#eef8e0', '#cfe8b4', '#9ccf74'], cave: ['#f4e8d4', '#e0cb
 function tween(ms, fn) { return new Promise(res => { const t0 = performance.now(); const step = now => { const k = Math.min(1, (now - t0) / ms); fn(k); if (k < 1) requestAnimationFrame(step); else res(); }; requestAnimationFrame(step); }); }
 function drawBattle(now) {
   const sh = B.a.shake || 0; ctx.save(); if (sh) ctx.translate(Math.round((Math.random() - .5) * sh * 2), Math.round((Math.random() - .5) * sh * 2));
-  G2X.drawBg(B.theme);
+  BATTLE_BG.draw(B.theme);
   const a = B.a;
   if (a.eTr) { const pal = B.o.trainer.pal, pic = pal === 'rival' ? RIVAL_FRONT : TR_PIC[pal], lk = trainerLook(B.o.trainer); if (pic && pic.complete && pic.width) { const pw = pic.width * 69 / pic.height; ctx.imageSmoothingEnabled = true; ctx.drawImage(pic, snapQ(180 - pw / 2 + a.eTrX), 0, pw, 69); ctx.imageSmoothingEnabled = false; } else if (lk) ctx.drawImage(personCanvas(lk), snapQ(180 - 27 + a.eTrX), 0, 54, 66); else { const p = portrait(pal); ctx.drawImage(p, Math.round(180 - 24 + a.eTrX), 66 - 60); } }
   const hbk = heroBack(); if (a.pTr && hbk.complete) { ctx.imageSmoothingEnabled = true; ctx.drawImage(hbk, snapQ((myLook() ? 60 - hbk.width / 6 : 30) + a.pTrX), 112 - hbk.height / 3, hbk.width / 3, hbk.height / 3); ctx.imageSmoothingEnabled = false; }
@@ -11298,16 +11298,18 @@ const ROOM = (() => {
     } },
   };
   function build(id) {
-    const o = ROOMS[id], cv = document.createElement('canvas'); M = MAPS[id]; cv.width = M.w * Z; cv.height = M.h * Z; c = cv.getContext('2d'); o.floor(); wall(o.wall); mats(...o.mat); o.art(); return { cv, key: M.g.map(r => r.join ? r.join('') : r) };
+    const o = ROOMS[id], cv = document.createElement('canvas'), old = [c, M]; M = MAPS[id]; cv.width = M.w * Z; cv.height = M.h * Z; c = cv.getContext('2d'); o.floor(); wall(o.wall); mats(...o.mat); o.art(); const done = M; [c, M] = old; return { cv, key: done.g.map(r => r.join ? r.join('') : r) };
   }
+  function get(id, x, y, t) { let q = cache[id]; if (!q || (t !== undefined && q.key[y][x] !== t)) { const L = Object.keys(cache); if (L.length > 5) delete cache[L[0]]; q = cache[id] = build(id); } return q; } // 지도 글자가 바뀌면(계단이 생기는 등) 다시 그린다
+  const on = (k, map, fn) => { const o = [c, M]; c = k; M = map; try { fn(); } finally { [c, M] = o; } }; // 다른 캔버스에 도구를 쓸 때
   function tile(t, x, y, sx, sy, k = ctx) {
-    if (!ROOMS[CUR.id]) return false; const w = /\d/.test(t) && CUR.warps[t]; if (w && !w.mat) return false;
+    if (!ROOMS[CUR.id]) return false; const w = /\d/.test(t) && CUR.warps[t]; if (w && !w.mat && !(ROOMS[CUR.id].door && w.door) && !(ROOMS[CUR.id].st && w.stairs)) return false;
     if (CUR.id === 'pitaShop' && x === 1 && y === 6 && S.flags.lakeDone) return false;
-    let q = cache[CUR.id]; if (!q || q.key[y][x] !== t) { const L = Object.keys(cache); if (L.length > 5) delete cache[L[0]]; q = cache[CUR.id] = build(CUR.id); } // 지도 글자가 바뀌면(계단이 생기는 등) 다시 그린다
+    const q = get(CUR.id, x, y, t);
     k.drawImage(q.cv, x * Z, y * Z, Z, Z, sx, sy, 16, 16); return true;
   }
   // 다른 파일(room_look2~4.js)에서 쓰는 도구
-  return { tile, ROOMS, kit: { Z, rnd, LINE, R, box, disc, shade2, FLOOR, wall, window_, frame, clock, books, bottle, ball, flower, bouquet, bucket, shelf, table, plant, rug, mats, at, g: () => c, m: () => M } };
+  return { tile, ROOMS, on, room: id => get(id).cv, kit: { Z, rnd, LINE, R, box, disc, shade2, FLOOR, wall, window_, frame, clock, books, bottle, ball, flower, bouquet, bucket, shelf, table, plant, rug, mats, at, g: () => c, m: () => M } };
 })();
 // ================== 실내 1차: 집과 가게 32곳, 보건실, 백화점, 연구소 ==================
 // 집과 가게는 모두 10×8 이고 막힌 자리가 같다: A 책장 자리(1~2,2) · B 탁자 자리(4~5, 3~4) · C 화분 자리(8,2)
@@ -11655,6 +11657,79 @@ Object.assign(ROOM.kit, (() => {
   BOOK_TALK.dept = ['반짝이는 물건이 층층이 진열되어 있다. 눈이 휘둥그레진다.', '가방, 모자, 찻잔… "사기 전에 꼭 필요한지 세 번 생각하기!"'];
   BOOK_TALK.ineqFlower = ['색색의 꽃이 양동이에 가득 꽂혀 있다. 좋은 향기가 난다.', '꽃마다 꽃말 카드가 달려 있다. 꽃으로 마음을 전하는 셈이다.'];
 }
+// ================== 실내 2차: 사천왕의 방 네 곳, 장소에 맞는 전투 배경 ==================
+{
+  const K = ROOM.kit, { Z, rnd, R, box, disc, shade2, FLOOR, ell, oell, odisc, line, poly, glow, I, win, scroll, brush, flower, g } = K;
+  // 문: 4번 칸(가운데 왼쪽). ROOMS 에 door: 1 이 있으면 문 칸도 이 그림을 쓴다
+  const door = (f, e, fn) => { const X = 180, Y = 18; box(X - 8, Y - 2, 88, 82, e, shade(e, -.6)); R(X - 5, Y + 1, 82, 3, shade(e, .4)); box(X, Y + 7, 72, 73, f, shade(f, -.6)); R(X + 35, Y + 9, 2, 69, shade(f, -.6)); [6, 41].forEach(a => { R(X + a, Y + 14, 25, 26, shade(f, -.28)); R(X + a + 2, Y + 16, 23, 24, shade(f, .14)); R(X + a, Y + 46, 25, 26, shade(f, -.28)); R(X + a + 2, Y + 48, 23, 24, shade(f, .14)); }); disc(X + 30, Y + 43, 3, '#e8c050'); disc(X + 42, Y + 43, 3, '#e8c050'); fn && fn(X + 36, Y + 26); };
+  const banner = (x, f, e, fn, h = 56) => { R(x - 3, 13, 42, 4, e); R(x, 17, 36, h, shade(f, -.4)); R(x + 2, 17, 32, h - 2, f); R(x + 4, 17, 2, h - 4, e); R(x + 30, 17, 2, h - 4, e); for (let i = 0; i < 12; i++) R(x + 2 + i, 15 + h + i * .8, 32 - i * 2, 1, f); fn(x + 18, 17 + h * .45); };
+  const path = (f, e, fn, h = 376) => { R(168, 104, 96, h, shade(f, -.5)); R(171, 104, 90, h - (h < 376 ? 3 : 0), e); R(175, 104, 82, h - (h < 376 ? 7 : 0), f); for (let y = 116; y < 96 + h; y += 24) { R(181, y, 3, 8, shade(f, .2)); R(248, y, 3, 8, shade(f, .2)); } fn(216, 312); };
+  const flake = (x, y, r, f) => { for (let k = 0; k < 6; k++) { const a = k * Math.PI / 3; line(x, y, x + Math.cos(a) * r, y + Math.sin(a) * r, 2, f); [-.5, .5].forEach(d => line(x + Math.cos(a) * r * .55, y + Math.sin(a) * r * .55, x + Math.cos(a + d) * r * .9, y + Math.sin(a + d) * r * .9, 2, f)); } };
+  const wisp = (x, y, s, f) => { disc(x, y, 7 * s | 0, f); for (let j = 0; j < 14 * s; j++) { const w = (1 - j / (14 * s)) * 6 * s; R(x + Math.sin(j / 3) * 3 - w + j * .3, y + j * -1 - 2, w * 2, 1, f); } R(x - 4 * s, y - 1, 2 * s, 3 * s, '#2a1c44'); R(x + 2 * s, y - 1, 2 * s, 3 * s, '#2a1c44'); };
+  const drake = (x, y, s, f) => { const P = [[0, -14], [5, -7], [14, -13], [11, -2], [15, 4], [7, 4], [5, 11], [0, 16], [-5, 11], [-7, 4], [-15, 4], [-11, -2], [-14, -13], [-5, -7]]; poly(P.map(([a, b]) => [x + a * s, y + b * s]), f); poly([[x - 6 * s, y - 1 * s], [x - 1 * s, y + 2 * s], [x - 5 * s, y + 3 * s]], '#3a1420'); poly([[x + 6 * s, y - 1 * s], [x + 1 * s, y + 2 * s], [x + 5 * s, y + 3 * s]], '#3a1420'); R(x - 2 * s, y + 10 * s, s, 2 * s, '#3a1420'); R(x + s, y + 10 * s, s, 2 * s, '#3a1420'); };
+  const posts = fn => [[1, 3], [8, 3], [1, 6], [8, 6]].forEach(([x, y]) => fn(x * Z + 24, y * Z + 44));
+  Object.assign(ROOM.ROOMS, {
+    league1: { door: 1, floor: () => FLOOR.marble('#cfe6f4', '#bcd8ec', '#f4fcff'), wall: { c: '#8cbcdc', trim: '#4c88b4', pat: 'stone' }, mat: ['#3c78a8', '#f4fcff'], art() {
+      for (let i = 0; i < 40; i++) { const x = i * 12 + rnd(i, 2) * 6, h = 8 + rnd(2, i) * 22; if (x > 168 && x < 256) continue; for (let j = 0; j < h; j++) R(x - (1 - j / h) * 4, 12 + j, (1 - j / h) * 8 + 1, 1, j < h * .5 ? '#e8f8ff' : '#c0e4f6'); R(x - 2, 13, 2, h * .5, '#fff'); }
+      door('#5c98c4', '#d8f0fc', (x, y) => flake(x, y + 17, 15, '#f4fdff'));
+      [[52, 60], [300, 60], [384, 60]].forEach(([x, w]) => { box(x, 36, w, 32, '#e8f8ff', '#3c6c94'); R(x + 4, 40, w - 8, 24, '#1c3860'); for (let i = 0; i < 8; i++) R(x + 6 + rnd(i, x) * (w - 14), 42 + rnd(x, i) * 9, 2, 2, '#fff'); for (let i = 4; i < w - 5; i++) { const y = 50 + Math.sin(i * .16 + x) * 5; R(x + i, y, 1, 8, 'rgba(110,240,200,.55)'); R(x + i, y - 5, 1, 5, 'rgba(160,140,250,.4)'); } }); // 오로라 창
+      path('#4c8cbc', '#e8f8ff', (x, y) => { disc(x, y, 34, '#e8f8ff'); disc(x, y, 31, '#3c78a8'); flake(x, y, 26, '#f4fdff'); }, 322);
+      posts((x, b) => { ell(x, b - 3, 22, 6, 'rgba(40,80,120,.3)'); [[-11, 26, 8], [11, 30, 8], [0, 54, 11]].forEach(([a, h, w]) => { poly([[x + a - w, b - 3], [x + a - w, b - h * .7], [x + a, b - h], [x + a + w, b - h * .7], [x + a + w, b - 3]], '#2c6494'); poly([[x + a - w + 2, b - 5], [x + a - w + 2, b - h * .68], [x + a, b - h + 4], [x + a, b - 5]], '#d8f4ff'); poly([[x + a, b - 5], [x + a, b - h + 4], [x + a + w - 2, b - h * .68], [x + a + w - 2, b - 5]], '#88c4e8'); R(x + a - w + 4, b - h * .6, 2, h * .35, '#fff'); }); glow(x, b - 24, 44, '180,235,255', .35); });
+    } },
+    league2: { door: 1, floor: () => FLOOR.wood('#cc9c60'), wall: { c: '#f0e2c0', trim: '#7a4a2c', pat: 'panel' }, mat: ['#a83c30', '#f4d890'], art() {
+      door('#9c5c34', '#6a3c24', (x, y) => { disc(x, y + 17, 13, '#e8c050'); disc(x, y + 17, 11, '#a83c30'); brush(x - 10, y + 5, 20, 24, 2, '#f8e8b8'); });
+      win(50, 20, 76, 48, { kind: 'shoji', f: '#8a5434' }); win(354, 20, 76, 48, { kind: 'shoji', f: '#8a5434' }); scroll(140, 18, 26, 52, (x, y, w, h) => brush(x, y, w, h, 0), '#a83c30'); scroll(280, 18, 26, 52, (x, y, w, h) => brush(x, y, w, h, 1), '#a83c30'); scroll(318, 18, 26, 52, (x, y, w, h) => brush(x, y, w, h, 2), '#a83c30');
+      R(60, 196, 360, 236, '#5c7048'); R(64, 200, 352, 228, '#a8b070'); for (let y = 200; y < 428; y += 4) R(64, y, 352, 1, '#9ca464'); [152, 240, 328].forEach(x => R(x - 1, 200, 3, 228, '#5c7048')); R(64, 313, 352, 3, '#5c7048'); R(74, 210, 332, 3, '#d8d8a0'); R(74, 415, 332, 3, '#d8d8a0'); R(74, 210, 3, 208, '#d8d8a0'); R(403, 210, 3, 208, '#d8d8a0'); // 수련용 깔개(평평함)
+      disc(216, 314, 38, '#a83c30'); disc(216, 314, 34, '#f4e8c0'); disc(216, 314, 30, '#a83c30'); brush(196, 301, 40, 26, 1, '#f8e8b8');
+      posts((x, b) => { ell(x, b - 2, 19, 5, 'rgba(60,30,20,.3)'); box(x - 17, b - 8, 34, 10, '#6a4028'); R(x - 5, b - 50, 10, 43, '#5a3420'); R(x - 3, b - 50, 4, 43, '#a8703c'); box(x - 12, b - 48, 24, 32, '#d8b070'); for (let j = 0; j < 5; j++) R(x - 10, b - 44 + j * 6, 20, 2, '#a8804c'); R(x - 10, b - 35, 20, 7, '#c84838'); box(x - 21, b - 42, 11, 7, '#a8703c'); box(x + 10, b - 32, 11, 7, '#a8703c'); });
+    } },
+    league3: { door: 1, floor: () => FLOOR.marble('#4c3c68', '#40325c', '#7c64a4'), wall: { c: '#54427c', trim: '#2c2048', pat: 'stone' }, mat: ['#382858', '#c0a0e8'], art() {
+      door('#3c2c5c', '#8068a8', (x, y) => wisp(x, y + 20, 1.4, '#c8b0f8'));
+      [[60, 0], [336, 1]].forEach(([x, k]) => { win(x, 18, 84, 50, { kind: 'night', cur: '#6c3c88', f: '#b8a8d8', tie: '#d8c0f8' }); });
+      [[158, 34], [280, 34], [440, 34]].forEach(([x, y], i) => { glow(x + 6, y, 40, '190,150,255', .45); wisp(x + 6, y + 6, .9, '#d8c8ff'); });
+      const web = (x, d) => { for (let k = 0; k < 5; k++) line(x, 12, x + d * Math.cos(k * .39) * 40, 12 + Math.sin(k * .39) * 40, 1, '#a898c8'); for (let r = 12; r < 40; r += 9) for (let k = 0; k < 4; k++) line(x + d * Math.cos(k * .39) * r, 12 + Math.sin(k * .39) * r, x + d * Math.cos((k + 1) * .39) * r, 12 + Math.sin((k + 1) * .39) * r, 1, '#a898c8'); }; web(2, 1); web(478, -1);
+      path('#5c3478', '#b898e0', (x, y) => { disc(x, y, 34, '#b898e0'); disc(x, y, 31, '#382858'); disc(x, y, 22, '#f0e4b8'); disc(x + 9, y - 5, 19, '#382858'); wisp(x + 8, y + 10, 1.2, '#c8b0f8'); });
+      for (let i = 0; i < 18; i++) ell(40 + rnd(i, 9) * 400, 130 + rnd(9, i) * 330, 26, 5, 'rgba(200,180,240,.1)');
+      posts((x, b) => { ell(x, b - 2, 20, 5, 'rgba(20,10,40,.45)'); ell(x, b - 6, 14, 4, '#1c1430'); ell(x, b - 7, 12, 3, '#8a789c'); R(x - 4, b - 34, 8, 27, '#1c1430'); R(x - 2, b - 34, 3, 27, '#b8a4cc'); R(x - 18, b - 38, 36, 6, '#1c1430'); R(x - 16, b - 37, 32, 3, '#b8a4cc'); [-14, 0, 14].forEach((a, i) => { const h = i === 1 ? 14 : 9; R(x + a - 4, b - 38 - h, 8, h, '#1c1430'); R(x + a - 2, b - 37 - h, 5, h - 1, '#e8e0f0'); poly([[x + a - 3, b - 39 - h], [x + a, b - 50 - h], [x + a + 3, b - 39 - h]], '#a078f0'); R(x + a - 1, b - 43 - h, 2, 4, '#f4ecff'); }); glow(x, b - 48, 60, '170,120,255', .4); });
+    } },
+    league4: { door: 1, floor: () => FLOOR.marble('#7c3438', '#6a2a30', '#d8a048'), wall: { c: '#8c4038', trim: '#c89038', pat: 'stone' }, mat: ['#2c3860', '#f0c860'], art() {
+      door('#7c2c30', '#e0b050', (x, y) => drake(x, y + 17, 1.1, '#f0c860'));
+      [[40, '#2c3c70'], [122, '#2c3c70'], [280, '#2c3c70'], [404, '#2c3c70']].forEach(([x, f]) => banner(x, f, '#f0c860', (a, b) => drake(a, b, .85, '#f0c860'), 50));
+      [[84, 30], [324, 72]].forEach(([x, w]) => { if (w < 40) return; box(x, 20, w, 48, '#e0b050', '#4a1c1c'); R(x + 4, 24, w - 8, 40, '#f8b060'); R(x + 4, 24, w - 8, 14, '#e87850'); disc(x + w / 2, 44, 9, '#fff0b0'); poly([[x + 4, 64], [x + 20, 44], [x + 36, 64]], '#5c2c44'); poly([[x + 26, 64], [x + 50, 40], [x + w - 4, 64]], '#48243c'); });
+      path('#2c3860', '#e8b850', (x, y) => { disc(x, y, 36, '#e8b850'); disc(x, y, 33, '#7c2c30'); drake(x, y - 1, 1.9, '#f0c860'); });
+      posts((x, b) => { ell(x, b - 2, 21, 5, 'rgba(40,10,10,.4)'); box(x - 17, b - 16, 34, 18, '#8a8090'); R(x - 14, b - 13, 28, 3, '#c0b8c4'); R(x - 8, b - 8, 16, 5, '#e0b050'); box(x - 11, b - 34, 22, 20, '#6c6478'); R(x - 8, b - 30, 5, 14, '#a098ac'); drake(x, b - 42, 1.15, '#1c1828'); drake(x, b - 42, .95, '#a098ac'); [-5, 4].forEach(a => { disc(x + a, b - 42, 1, '#ff6040'); }); glow(x, b - 40, 40, '255,140,70', .3); });
+    } },
+  });
+}
+// ── 전투 배경: 싸우는 곳에 맞춘다. 실내는 그 방의 벽을 그대로 뒤에 두고, 동굴은 그 동굴의 바위 색, 은빛산 정상은 눈 덮인 밤하늘 ──
+const BATTLE_BG = (() => {
+  const K = ROOM.kit, { rnd, ell, line, poly, glow, R, disc } = K; let last = null;
+  const plat = (c, x, y, a, b, f, e) => { ell(x + 4, y + 9, a, b, 'rgba(20,14,30,.22)'); ell(x, y, a + 4, b + 3, shade(f, -.6)); ell(x, y, a, b, shade(f, -.25)); ell(x, y - 3, a - 5, b - 4, e); ell(x, y - 3, a - 11, b - 7, f); ell(x - a * .3, y - b * .4, a * .4, b * .22, shade(f, .22)); };
+  const floor = (f, k) => { R(0, 144, 720, 336, f); if (k === 'snow' || k === 'rock') { for (let i = 0; i < 90; i++) { const y = 156 + rnd(i, 3) * 316, s = 1 + (y - 144) / 160; R(rnd(3, i) * 720, y, 14 * s, 3 * s, shade(f, i % 2 ? .13 : -.09)); } } else { let y = 144, h = 14, n = 0; while (y < 480) { if (n % 2) R(0, y, 720, h, shade(f, -.05)); R(0, y, 720, 2, shade(f, -.2)); R(0, y + 2, 720, 1, shade(f, .16)); y += h; h *= 1.32; n++; } for (let i = -14; i <= 14; i++) line(360 + i * 44, 146, 360 + i * 150, 480, 2, shade(f, -.17)); } for (let i = 0; i < 14; i++) R(0, 144 + i, 720, 1, `rgba(30,18,36,${.3 - i * .021})`); };
+  const avg = (cv, x, y, w, h) => { const t = document.createElement('canvas'); t.width = t.height = 1; const k = t.getContext('2d', { willReadFrequently: true }); k.imageSmoothingEnabled = true; const s = document.createElement('canvas'); s.width = s.height = 8; const q = s.getContext('2d'); q.imageSmoothingEnabled = true; q.drawImage(cv, x, y, w, h, 0, 0, 8, 8); k.drawImage(s, 0, 0, 1, 1); return '#' + [...k.getImageData(0, 0, 1, 1).data].slice(0, 3).map(v => v.toString(16).padStart(2, '0')).join(''); };
+  const kind = () => CUR.id === 'summit' ? 'summit' : INNER.GYML[CUR.id] ? 'gym' : ROOM.ROOMS[CUR.id] ? 'room' : INNER.CAVES[CUR.id] ? 'cave' : null;
+  function paint(c, k) {
+    if (k === 'room') { const o = ROOM.ROOMS[CUR.id], r = ROOM.room(CUR.id), W = Math.min(480, r.width), sx = (r.width - W) / 2; floor(avg(r, 4, r.height - 60, 90, 56)); c.imageSmoothingEnabled = true; c.drawImage(r, sx, 0, W, 96, 0, 0, 720, 144); c.imageSmoothingEnabled = false; plat(c, 540, 198, 126, 30, o.mat[0], o.mat[1]); plat(c, 186, 336, 156, 36, o.mat[0], o.mat[1]); }
+    else if (k === 'gym') { const G = INNER.GYML[CUR.id], t = document.createElement('canvas'); t.width = 480; t.height = 144; const q = t.getContext('2d', { willReadFrequently: true }); q.scale(3, 3); q.imageSmoothingEnabled = false; for (let y = 0; y < 2; y++) for (let x = 3; x < 13; x++) INNER.tile(CUR.g[y][x], x, y, (x - 3) * 16, y * 16, 0, q); floor(G.f[1]); c.imageSmoothingEnabled = true; c.drawImage(t, 0, 0, 480, 96, 0, 0, 720, 144); c.imageSmoothingEnabled = false; plat(c, 540, 198, 126, 30, G.tr[0], G.tr[1]); plat(c, 186, 336, 156, 36, G.tr[0], G.tr[1]); }
+    else if (k === 'cave') { const C = INNER.CAVES[CUR.id], r = C.rock; R(0, 0, 720, 144, r[1]); for (let i = 0; i < 34; i++) { const x = rnd(i, 1) * 720, y = 20 + rnd(1, i) * 90; R(x, y, 26, 4, r[2]); R(x + 6, y + 4, 16, 3, r[0]); }
+      if (C.style) { const bk = C.style === 'brick'; for (let y = 0, j = 0; y < 144; y += 24, j++) for (let x = -(j % 2) * 36, i = 0; x < 720; x += bk ? 72 : 150, i++) { const w = bk ? 72 : 150, f = shade(r[2], (rnd(i, j + 3) - .5) * .2); R(x, y, w, 24, r[0]); R(x + 2, y + 2, w - 3, 21, f); R(x + 2, y + 2, w - 3, 3, shade(f, .18)); if (!bk) { R(x + 14, y + 11, 60, 2, shade(f, -.15)); [6, w - 9].forEach(a => R(x + a, y + 9, 4, 4, r[0])); } else if (rnd(i, j) > .7) R(x + 8, y + 3, 26, 6, C.moss || r[3]); }
+        if (!bk) { [70, 300, 520].forEach((x, i) => { poly([[x, 144], [x + 14, 70 - i * 8], [x + 40, 50], [x + 66, 84], [x + 86, 144]], r[0]); for (let k = 0; k < 9; k++) R(x + 12 + rnd(k, i) * 60, 70 + rnd(i, k) * 66, 4, 4, k % 2 ? '#e87838' : '#f8b850'); }); [0, 236, 470, 692].forEach(x => { R(x, 0, 28, 144, r[0]); R(x + 4, 0, 20, 144, r[2]); R(x + 5, 0, 5, 144, r[3]); }); } R(0, 136, 720, 8, r[0]); floor(C.fl[1], bk ? 'rock' : 'plank'); [[540, 198, 126, 30], [186, 336, 156, 36]].forEach(p => plat(c, ...p, r[4], r[5])); return; }
+      const rock = (x, b, w, h) => { poly([[x - w, b], [x - w * .8, b - h * .6], [x - w * .3, b - h], [x + w * .3, b - h * .92], [x + w * .85, b - h * .5], [x + w, b]], r[0]); poly([[x - w + 5, b], [x - w * .75, b - h * .56], [x - w * .27, b - h + 6], [x + w * .28, b - h * .92 + 6], [x + w * .5, b]], r[3]); poly([[x - w * .7, b - h * .56], [x - w * .27, b - h + 6], [x + w * .28, b - h * .92 + 6], [x, b - h * .68]], r[4]); if (C.snow) poly([[x - w * .4, b - h + h * .08], [x - w * .27, b - h - 2], [x + w * .3, b - h * .92 - 2], [x + w * .5, b - h * .7], [x + w * .1, b - h * .82]], r[5]); };
+      for (let i = 0; i < 11; i++) rock(i * 74 - 10, 148, 40 + rnd(i, 5) * 16, 46 + rnd(5, i) * 44); for (let i = 0; i < 26; i++) { const x = i * 29 + rnd(i, 7) * 12, h = 14 + rnd(7, i) * 44; for (let j = 0; j < h; j++) R(x - (1 - j / h) * 9, j, (1 - j / h) * 18 + 1, 1, r[C.snow ? 4 : 2]); R(x - 5, 0, 3, h * .5, r[C.snow ? 5 : 3]); }
+      floor(C.fl[1], 'rock'); [[540, 198, 126, 30], [186, 336, 156, 36]].forEach(p => plat(c, ...p, C.snow ? C.fl[2] : r[4], C.snow ? '#ffffff' : r[5])); }
+    else { const S = ['#101a40', '#182656', '#24386e', '#345088', '#5070a4', '#7c98c0']; S.forEach((f, i) => R(0, i * 24, 720, 24, f)); for (let i = 0; i < 90; i++) { const s = i % 9 ? 3 : 4; R(rnd(i, 1) * 720, rnd(1, i) * 96, s, s, i % 4 ? '#e8f0ff' : '#ffe8a8'); } glow(600, 40, 90, '255,244,200', .35); disc(600, 40, 20, '#fff4cc'); disc(592, 34, 5, '#f0dca4');
+      const peak = (x, w, h, f, d) => { poly([[x - w, 150], [x - w * .45, 150 - h * .55], [x, 150 - h], [x + w * .5, 150 - h * .5], [x + w, 150]], d); poly([[x - w, 150], [x - w * .45, 150 - h * .55], [x, 150 - h], [x - w * .1, 150 - h * .5], [x - w * .3, 150]], f); poly([[x - w * .3, 150 - h * .7], [x, 150 - h], [x + w * .32, 150 - h * .68], [x + w * .14, 150 - h * .72], [x, 150 - h * .58], [x - w * .12, 150 - h * .74]], '#f8fcff'); }; peak(90, 170, 74, '#6c84b0', '#4c6494'); peak(330, 210, 92, '#6c84b0', '#4c6494'); peak(640, 190, 66, '#6c84b0', '#4c6494'); peak(210, 120, 48, '#a4b8d4', '#7c94b8'); peak(500, 150, 56, '#a4b8d4', '#7c94b8');
+      floor('#dce8f4', 'snow'); R(0, 143, 720, 5, '#f8fcff'); [[540, 198, 126, 30], [186, 336, 156, 36]].forEach(p => plat(c, ...p, '#c0d4ea', '#ffffff')); }
+  }
+  function draw(theme) {
+    const k = theme === 'hall' ? null : kind(); // hall: 통신 대전
+    if (!k) return G2X.drawBg(theme);
+    if (!last || last.id !== CUR.id) { const cv = document.createElement('canvas'); cv.width = 720; cv.height = 480; const c = cv.getContext('2d'); ROOM.on(c, CUR, () => paint(c, k)); last = { id: CUR.id, cv }; }
+    ctx.drawImage(last.cv, 0, 0, 240, 160);
+    if (CUR.id === 'summit') { const now = performance.now(); ctx.fillStyle = '#fff'; for (let i = 0; i < 26; i++) ctx.fillRect((i * 47 + now / (40 + i % 5 * 9)) % 240, (i * 31 + now / (26 + i % 4 * 6)) % 160, i % 3 ? 1 : 1.6, i % 3 ? 1 : 1.6); }
+  }
+  return { draw, kind };
+})();
 // ---------- 메인 루프 ----------
 let lastT = performance.now();
 function loop(now) {
