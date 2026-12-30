@@ -4327,8 +4327,10 @@ const stgMul = s => s >= 0 ? (2 + s) / 2 : 2 / (2 - s);
 
 // ---------- 포획률 (원작 방식: a = (3·최대HP − 2·현재HP) × 포획률 × 볼 보정 ÷ (3·최대HP), 성공 확률 ≈ a/255) ----------
 const RARE = new Set(['xdragon', 'zero', 'fishr']); // 희귀한 계열
+const LEG_CATCH = { 144: 20, 145: 20, 146: 20, 150: 10 }; // 프리져·썬더·파이어·뮤츠. LEGENDS에 넣으면 성장 속도까지 바뀌므로 포획률만 따로 둔다
 function catchRate(sp) {
   if (LEGENDS.includes(sp)) return 20;
+  const lg = LEG_CATCH[(SP[sp] || {}).goldId]; if (lg) return lg;
   const { root, depth, evolves } = lineInfo(sp);
   let r;
   if (evolves) r = depth === 0 ? 220 : 120;
