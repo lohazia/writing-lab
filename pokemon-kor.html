@@ -11208,6 +11208,154 @@ function guideMark(region) {
   const g = guideNow(); if (!g.map || guideHint(g) < 1 || !WORLD[g.map] || regionOf(g.map) !== region) return null;
   const W2 = WORLD[g.map]; return { x: W2.x + W2.w / 2, y: W2.y + W2.h / 2, name: MAPS[g.map].name };
 }
+// ---------- 도감에서 찾기: 나오는 곳, 얻는 방법, 장소별 목록 ----------
+// 야생 자료는 MAPS 의 wild·water 를 그대로 읽는다. 출현표를 바꾸면 안내도 저절로 바뀐다
+const HB = { WALK: '걷다 보면', GRASS: '풀숲', WATER: '물 위' };
+let hbCache = null;
+function hbAll() { // { sp: [{ id, how, p(만날 확률), lv:[낮은, 높은] }] }
+  if (hbCache) return hbCache;
+  const by = {}, at = {};
+  for (const [id, m] of Object.entries(MAPS)) {
+    const has = t => m.g.some(r => [...r].includes(t));
+    for (const [w, t] of [[m.wild, ','], [m.water, '~']]) {
+      if (!w || !w.list || !w.list.length) continue;
+      if (t === ',' ? !has(',') && !m.wildFloor : !has('~') || m.noswim) continue;
+      const how = t === '~' ? HB.WATER : m.cave || m.wildFloor ? HB.WALK : HB.GRASS, [a, b] = w.lv, unit = 1 / w.list.length / (b - a + 1), here = {};
+      const add = (sp, p, l) => { const h = here[sp] || (here[sp] = { id, how, p: 0, lv: [l, l] }); h.p += p; h.lv[0] = Math.min(h.lv[0], l); h.lv[1] = Math.max(h.lv[1], l); };
+      for (const s of w.list) for (let l = a; l <= b; l++) { // wildBattle 과 같은 규칙: 진화할 레벨이면 40%는 진화한 모습
+        const ev = SP[s].evo && l >= SP[s].evo[0] ? evolveFor(s, l) : null;
+        if (ev) { add(s, unit * .6, l); add(ev, unit * .4, l); } else add(s, unit, l);
+      }
+      for (const [sp, h] of Object.entries(here)) { (by[sp] = by[sp] || []).push(h); (at[id] = at[id] || []).push({ sp, ...h }); }
+    }
+  }
+  for (const L of Object.values(by)) L.sort((x, y) => y.p - x.p);
+  for (const L of Object.values(at)) L.sort((x, y) => (x.how === y.how ? y.p - x.p : x.how === HB.WATER ? 1 : -1));
+  return hbCache = { by, at };
+}
+const hbOften = p => p >= .12 ? '자주' : p >= .05 ? '가끔' : '드물게';
+const hbLv = lv => 'Lv.' + (lv[0] === lv[1] ? lv[0] : lv.join('~'));
+const hbMap = id => (/^k/.test(id) ? '관동 ' : '') + MAPS[id].name;
+const hbRow = h => `<span style="width:1em;flex:none"></span>${h}`; // 고르는 화살표 자리
+const hbId = sp => SP[sp].goldId;
+// 전설: 만나기 전에는 소문만, 만난 뒤에는 장소를 알려 준다 [소문, 장소]
+const HB_LEG = {
+  144: ['용이 산다는 굴에 차가운 날갯짓 소리가 들린다는 소문이 있다.', '용의굴 · Lv.52 · 챔피언이 되고 성도 배지 8개를 모은 뒤'],
+  145: ['멈춰 있던 발전소가 다시 돌면 번개가 찾아온다는 소문이 있다.', '관동 발전소 · Lv.65 · 발전소를 고치고 관동 배지 8개를 모은 뒤'],
+  146: ['승리의길 어딘가에서 뜨거운 바람이 불어온다는 소문이 있다.', '승리의길 · Lv.65 · 관동의 불씨배지를 받은 뒤'],
+  150: ['생각에 생각을 거듭해야 닿는 동굴 끝에 누군가 기다린다는 소문이 있다.', '생각의 동굴 가장 깊은 곳 · Lv.75'],
+  243: ['불탄 탑 아래에서 잠들었다가 깨어나면 온 땅을 뛰어다닌다는 소문이 있다.', 0], 244: ['불탄 탑 아래에서 잠들었다가 깨어나면 온 땅을 뛰어다닌다는 소문이 있다.', 0], 245: ['불탄 탑 아래에서 잠들었다가 깨어나면 온 땅을 뛰어다닌다는 소문이 있다.', 0],
+  249: ['소용돌이치는 바다 깊은 곳에 은빛 날개가 쉬고 있다는 소문이 있다.', '소용돌이섬 깊은 곳 · Lv.40 · 성도 배지 7개를 모은 뒤'],
+  250: ['높은 탑 꼭대기에서 무지갯빛 날개를 보았다는 소문이 있다.', '방울탑 꼭대기 · Lv.40 · 성도 배지 7개를 모은 뒤'],
+};
+const HB_ROAM = '불탄탑 지하에서 깨운 뒤, 배지 5개부터 야생에서 아주 드물게 만난다 · Lv.40';
+// 정해진 자리, 선물
+const HB_FIX = {
+  152: '공박사 연구소에서 고르는 첫 포켓몬', 155: '공박사 연구소에서 고르는 첫 포켓몬', 158: '공박사 연구소에서 고르는 첫 포켓몬',
+  1: '태초마을 글나무 박사의 선물 · 관동 배지 5개 (셋 중 하나)', 4: '태초마을 글나무 박사의 선물 · 관동 배지 5개 (셋 중 하나)', 7: '태초마을 글나무 박사의 선물 · 관동 배지 5개 (셋 중 하나)',
+  43: '수상한 알에서 태어난다', 130: '분노의호수의 붉은 갸라도스 · Lv.30', 131: '연결동굴 물가 · Lv.25 · 금요일에만', 142: '도라지탑 꼭대기 · Lv.50 · 챔피언이 된 뒤',
+  128: '소용돌이섬 깊은 곳 · Lv.50', 143: '11번 도로 · Lv.52 · 새벽피리로 깨우기', 185: '35번 도로의 수상한 나무 · Lv.20',
+};
+const hbSecret = sp => !!HB_LEG[hbId(sp)] && !S.seen[sp] && !S.caught[sp];
+// 한 포켓몬을 얻는 모든 방법: [{ t: 큰 글, d: 작은 글, go: 이어서 볼 포켓몬, map: 이어서 볼 장소 }]
+function hbWays(sp) {
+  const id = hbId(sp), out = [], leg = HB_LEG[id];
+  if (leg) out.push(hbSecret(sp) ? { t: '전설의 소문', d: leg[0] } : { t: '전설의 포켓몬', d: leg[1] || HB_ROAM });
+  for (const h of hbAll().by[sp] || []) out.push({ t: hbMap(h.id), d: `${h.how} · ${hbLv(h.lv)} · ${hbOften(h.p)} 나온다`, map: h.id });
+  if (HB_FIX[id]) out.push({ t: '특별한 만남', d: HB_FIX[id] });
+  for (const p of DEX_ORDER) {
+    if (TRADE_EVO[p] === sp) out.push({ t: `${SP[p].name}의 진화`, d: '친구와 통신 교환하면 진화한다', go: p });
+    else if (SP[p].evo && SP[p].evo[0] <= 100 && levelForms(p).includes(sp)) out.push({ t: `${SP[p].name}의 진화`, d: `Lv.${SP[p].evo[0]}부터 레벨이 오르면 진화한다${levelForms(p).length > 1 ? ' (모습을 고를 수 있다)' : ''}`, go: p });
+  }
+  for (const s of SUBJECTS) if (s.reward && s.reward.id === id) out.push({ t: '공박사의 보상', d: `${s.name} ${s.w === '유형' ? '유형을' : '문제를'} 모두 맞히면 받는다` });
+  if (id === 151) out.push({ t: '공박사의 보상', d: `도감을 ${MEW_GOAL}종 채우면 받는다` });
+  return out;
+}
+const hbDot = sp => S.caught[sp] ? ' <span style="color:#d79a18">●</span>' : '';
+const hbPic = sp => `<img src="${icon(sp)}" alt=""${S.seen[sp] || S.caught[sp] ? '' : ' style="filter:brightness(0) opacity(.55)"'}>`;
+async function hbShow(sp) {
+  let i = 0;
+  while (true) {
+    const W = hbWays(sp);
+    i = await chooseList({ title: `${SP[sp].name}${hbDot(sp)}`, sub: S.caught[sp] ? '잡은 포켓몬' : S.seen[sp] ? '만난 포켓몬' : '아직 만나지 못했어요', start: i, foot: 'A: 이어서 보기 · B: 돌아가기',
+      rows: W.map(w => hbRow(`${w.go ? hbPic(w.go) : ''}<span class="grow">${w.t}<br><span class="sm">${w.d}</span></span>${w.go || w.map ? '<span class="sm">▶</span>' : ''}`)) });
+    if (i < 0) return;
+    if (W[i].go) await hbShow(W[i].go); else if (W[i].map) await hbPlace(W[i].map);
+  }
+}
+const hbCount = id => { const L = [...new Set((hbAll().at[id] || []).map(h => h.sp))]; return [L.filter(sp => S.caught[sp]).length, L.length]; };
+async function hbPlace(id) {
+  const L = hbAll().at[id] || []; let i = 0;
+  if (!L.length) { toast('이곳에는 야생 포켓몬이 나오지 않아요'); return; }
+  while (true) {
+    const [c, n] = hbCount(id);
+    i = await chooseList({ title: hbMap(id), sub: `${n}종 가운데 ${c}종 잡음`, start: i, foot: '● 잡은 포켓몬 · A: 얻는 방법 모두 보기',
+      rows: L.map(h => hbRow(`${hbPic(h.sp)}<span class="grow">${SP[h.sp].name}${hbDot(h.sp)}<br><span class="sm">${h.how} · ${hbLv(h.lv)} · ${hbOften(h.p)}</span></span>${typeTags(h.sp)}`)) });
+    if (i < 0) return;
+    await hbShow(L[i].sp);
+  }
+}
+const hbPlaces = () => Object.keys(hbAll().at);
+async function hbPlaceList(ids = hbPlaces(), title = '장소별로 보기') {
+  let i = Math.max(0, ids.indexOf(CUR && CUR.id));
+  while (true) {
+    i = await chooseList({ title, sub: '잡은 종 / 나오는 종', start: i, foot: 'A: 나오는 포켓몬 보기 · B: 돌아가기',
+      rows: ids.map(id => { const [c, n] = hbCount(id); return hbRow(`<span class="grow">${hbMap(id)}</span><span class="sm">${c === n ? '★ ' : ''}${c} / ${n}</span>`); }) });
+    if (i < 0) return;
+    await hbPlace(ids[i]);
+  }
+}
+// 이름 찾기: 일부만 써도, 첫소리만 써도 된다(ㅍㅋㅊ → 피카츄)
+const hbCho = s => [...s].map(c => { const n = c.charCodeAt(0) - 0xac00; return n >= 0 && n < 11172 ? 'ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ'[Math.floor(n / 588)] : c; }).join('');
+function hbFind(q) {
+  q = q.normalize('NFC').replace(/\s/g, ''); if (!q) return { mons: [], maps: [] };
+  const cho = /^[ㄱ-ㅎ]+$/.test(q), key = n => { n = n.replace(/\s/g, ''); return cho ? hbCho(n) : n; }, hit = n => key(n).includes(q), first = (a, b) => key(b).startsWith(q) - key(a).startsWith(q);
+  return { mons: DEX_ORDER.filter(sp => hit(SP[sp].name)).sort((a, b) => first(SP[a].name, SP[b].name)), maps: hbPlaces().filter(id => hit(hbMap(id))) };
+}
+function hbInput(now) {
+  return new Promise(res => {
+    const el = document.createElement('div'); el.id = 'nameIn'; el.className = 'box';
+    el.innerHTML = '<label for="pname">누구를 찾고 있니?</label><input id="pname" maxlength="12" placeholder="예: 피카츄, ㅍㅋㅊ, 30번 도로" autocomplete="off"><div style="display:flex;gap:1.6cqw;justify-content:flex-end"><button>돌아가기</button><button>찾기</button></div>';
+    ui.appendChild(el); const inp = el.querySelector('input'), [no, ok] = el.querySelectorAll('button'); inp.value = now || ''; setTimeout(() => { inp.focus(); inp.select(); }, 50);
+    let end = false; const off = pushHandler(a => { if (a === 'b') fin(null); });
+    const fin = v => { if (end) return; end = true; off(); el.remove(); SFX.sel(); res(v); };
+    no.onclick = () => fin(null); ok.onclick = () => fin(inp.value);
+    inp.addEventListener('keydown', e => { if (e.key === 'Enter') { if (!e.isComposing) e.preventDefault(); setTimeout(() => fin(inp.value), 30); } else if (e.key === 'Escape') { e.preventDefault(); fin(null); } }); // 한글을 쓰는 중에 Enter 를 눌러도 마지막 글자까지 들어간다
+  });
+}
+async function hbSearch() {
+  let q = '';
+  while (true) {
+    q = await hbInput(q); if (q == null) return; if (!q.trim()) continue;
+    const { mons, maps } = hbFind(q), n = mons.length + maps.length;
+    if (!n) { toast('찾는 이름이 없어요. 한두 글자만 써 보세요!', 2200); continue; }
+    if (n === 1) { await (mons[0] ? hbShow(mons[0]) : hbPlace(maps[0])); continue; }
+    let i = 0;
+    while (true) {
+      i = await chooseList({ title: '찾은 결과', sub: `${n}개`, start: i, foot: 'A: 자세히 보기 · B: 다시 찾기',
+        rows: mons.map(sp => `${hbPic(sp)}<span class="grow">${SP[sp].name}${hbDot(sp)}</span>${typeTags(sp)}`).concat(maps.map(id => `<span class="grow">${hbMap(id)}</span><span class="sm">장소</span>`)).map(hbRow) });
+      if (i < 0) break;
+      await (i < mons.length ? hbShow(mons[i]) : hbPlace(maps[i - mons.length]));
+    }
+  }
+}
+// 도감: 맨 위에 찾기 세 줄
+dexMenu = async function () {
+  let i = 0;
+  while (true) {
+    const here = CUR && hbAll().at[CUR.id] ? hbCount(CUR.id) : null, met = sp => S.seen[sp] || S.caught[sp];
+    i = await chooseList({ title: '포켓몬 도감', sub: `만남 ${Object.keys(S.seen).length} / ${DEX_ORDER.length} · 잡음 ${Object.keys(S.caught).length}`, start: i, foot: '● 잡은 포켓몬 · A: 설명과 얻는 방법 보기',
+      rows: [`<span class="grow"><b>이름으로 찾기</b><br><span class="sm">어디에서 나오는지, 어떻게 얻는지 알려 줘요</span></span><span class="sm">▶</span>`,
+        `<span class="grow"><b>지금 있는 곳의 포켓몬</b><br><span class="sm">${here ? `${CUR.name} · ${here[1]}종 가운데 ${here[0]}종 잡음` : '이곳에는 야생 포켓몬이 나오지 않아요'}</span></span><span class="sm">${here ? '▶' : ''}</span>`,
+        `<span class="grow"><b>장소별로 보기</b><br><span class="sm">길, 동굴, 바다마다 나오는 포켓몬</span></span><span class="sm">▶</span>`,
+        ...DEX_ORDER.map(sp => met(sp) ? `<img src="${icon(sp)}" alt=""><span class="grow">No.${dexNo(sp)} ${SP[sp].name}${hbDot(sp)}<br><span class="sm">${(SP[sp].dex || [])[0] || ''}</span></span>${typeTags(sp)}` : `<span class="grow sm">No.${dexNo(sp)} ${hbSecret(sp) ? '? ? ?' : SP[sp].name}</span>`)].map(hbRow) });
+    if (i < 0) return;
+    if (i === 0) await hbSearch();
+    else if (i === 1) await hbPlace(CUR.id);
+    else if (i === 2) await hbPlaceList();
+    else { const sp = DEX_ORDER[i - 3]; if (met(sp)) await dexCard(sp); await hbShow(sp); }
+  }
+};
 const LEAD_TALK = {"g0": ["민강", "도라지시티 체육관 관장 민강이야. Welcome!", "바람은 국경을 몰라. 낯선 말도 두려워 말고 날아 봐!", "Nice flight! 멋진 비행이었어.", "동쪽 연결동굴을 지나면 고동마을이야. 동굴은 어두우니 도라지탑에서 손전등을 얻어 가렴."], "g1": ["정윤", "고동마을 체육관 관장 정윤이야. 로켓단을 쫓아내 줘서 고마워!", "작은 날개도 1초에 수백 번 떨려. 왜 그런지 궁금하지 않아?", "가설이 뒤집혔네. 이래서 실험은 즐거워!", "그 가위로 너도밤나무숲의 작은 나무를 자를 수 있어. 숲을 지나면 금빛시티다!"], "g2": ["은양", "금빛시티 체육관에 온 걸 환영해! 관장 은양이야.", "흩어진 기록도 모으면 길이 보이지. 네 패턴은 벌써 읽었어.", "예측이 빗나갔네. 넌 새로운 자료야.", "꽃집에 가 보렴. 남쪽 길을 막은 흔들리는 나무에 물을 뿌릴 수 있을 거야."], "g3": ["사신", "인주시티 체육관 관장 사신이오.\n과거에서 현재로 온 사신이라오.", "지나간 이들은 사라지지 않소. 이야기 속에 살아 있을 뿐.", "오늘의 승부도 기록에 남겠구려.", "수영 튜브를 주었으니 서쪽 담청시티 너머 바다도 건널 수 있을 것이오."], "g4": ["동규", "잘 왔다. 진청시티 체육관 관장 동규야.", "이기는 것보다 어떻게 이기느냐가 중요하지.", "네 마음가짐이 나를 이겼구나.", "약국에 가 보렴. 등대의 아픈 포켓몬을 낫게 할 약이 있을 거야."], "g5": ["원지", "전룡을 살려 줘서 정말 고마워. 담청시티 체육관 관장 원지야.", "설계가 튼튼하면 무너지지 않아. 어디 두드려 볼래?", "이음매를 찾아냈구나. 다시 설계해야겠어.", "동쪽 인주시티를 지나 42번 도로로 가면 황토마을이 나와."], "g6": ["희준", "아지트를 무너뜨렸다고? 대단하구나. 황토마을 체육관 관장 희준이야.", "눈 결정은 언제나 여섯 갈래. 자연은 답을 틀리지 않지.", "풀이가 깔끔하구나. 네 노력이 증명됐어.", "…큰일이다! 로켓단이 금빛시티 방송탑을 점거했다는 방송이 나오고 있어!"], "g7": ["굳건", "검은먹시티 체육관 관장, 굳건이다.\n여기까지 잘 왔다.", "내 이름의 뿌리를 찾아보겠느냐? 두 글자에 다 들어 있다.", "네 이야기는 이제부터가 진짜다.", ""], "k0": ["현창", "어서 와! 갈색시티 체육관 관장 현창이야.", "번개를 가두어 불을 밝힌 게 사람이야. 스위치를 올려 볼까?", "내 회로가 끊겼네. 멋진 한 방이야!", "그 배지를 보여 주면 북쪽 6번 도로를 지날 수 있어. 다음은 노랑시티 체육관이야!"], "k1": ["임성", "어서 오렴. 노랑시티 체육관 관장 임성이야.", "독이 되는 말도, 약이 되는 말도 한 끗 차이란다.", "괄목상대라더니, 바로 너로구나.", "북쪽 5번 도로를 지나면 물의 도시, 블루시티야. 그곳 관장은 물빛 하나도 허투루 보지 않는단다."], "k2": ["민이", "블루시티 체육관 관장 민이야. 물빛 참 곱지?", "물 한 방울에 번지는 색을 봐. 같은 파랑은 하나도 없어.", "네 색이 더 선명했어.", "노랑시티 서쪽 문지기에게 물결배지를 보여 줘. 7번 도로를 지나면 꽃의 도시, 무지개시티야!"], "k3": ["나정", "어서 와. 무지개시티 체육관 관장 나정이야.", "초록이라고 다 같은 초록이 아니야. 네 눈엔 몇 가지가 보이니?", "빈자리까지 아름다운 승부였어.", "노랑시티 동쪽 문지기에게 새싹배지를 보여 줘. 8번 도로 끝의 보라타운에는\n깊은 잠도 깨우는 피리를 아는 할머니가 계셔."], "k4": ["미유", "연분홍시티 체육관 관장 미유! 몸은 풀고 왔어?", "숨이 차? 좋아, 지금부터가 진짜다. 하나, 둘!", "넘어지는 법까지 멋지게 배웠다!", "북쪽 17번 도로와 서쪽 19번 수로가 열려 있어. 서쪽 바다를 건너면 홍련마을이야.\n참, 보라타운 북쪽 발전소에 큰일이 났다더라. 가 보면 고마워할 거야!"], "k5": ["경미", "Hello! 홍련마을 체육관 관장 경미야.", "Are you ready? 뜨거운 대답을 기다릴게!", "You did it! 네가 해냈어!", "북쪽 21번 수로를 건너면 태초마을이야. 발전소 부품 이야기라면 우리 마을 연구소에 물어봐!\n참, 석영고원 아래 승리의길에 불꽃을 두른 새가 나타났다더라. 엄청 뜨겁겠지?"], "k6": ["준승", "회색시티 체육관 관장 준승이다. 먼 길 왔구나.", "이 돌 한 층에 수만 년이 담겨 있다. 서두르지 말자.", "결과보다 네가 걸어온 길이 놀랍구나.", "남은 체육관은 상록시티뿐이야. 문이 닫혀 있다면 발전소 일부터 해결하렴.\n부품 하나가 이 마을 박물관에 있다고 들었어."], "k7": ["람신", "기다리고 있었어. 관동의 마지막 관장, 람신이야.", "마지막 문제다. 답은 하나, 풀이는 네 자유!", "증명 끝! 네가 최고라는 사실을.", "배지 열여섯 개를 모두 모은 사람만 만날 수 있는 분이 있어.\n석영고원 서쪽, 은빛산 꼭대기로 가 봐."]};
 for (const k in LEAD_TALK) { const [name, a, b, win, after] = LEAD_TALK[k], n = +k[1], G = (k[0] === 'g' ? GYMS : KGYMS)[n]; Object.assign(G, { name, intro: [a, b], win, after }); const P = PEOPLE[(k[0] === 'g' ? 'L' : 'LK') + n]; if (P) P.name = name; }
 // 성도 도로 표지판: 길 이름 아래에 방향별 갈 곳(LINKS)을 적는다. 따로 쓴 안내 글은 남긴다
