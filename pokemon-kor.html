@@ -11306,7 +11306,7 @@ async function hbShow(sp) {
   let i = 0; const M = S.keys.map ? hbMapsOf(sp) : [], m = M.length ? 1 : 0;
   while (true) {
     const W = hbWays(sp);
-    i = await chooseList({ title: `<span style="font-size:.7em;opacity:.7">No.${dexNo(sp)}</span> ${SP[sp].name}${hbDot(sp)}`, sub: S.caught[sp] ? '잡은 포켓몬' : S.seen[sp] ? '만난 포켓몬' : '아직 만나지 못했어요', start: i, foot: 'A: 이어서 보기 · B: 돌아가기',
+    i = await chooseList({ title: `<span style="font-size:.7em;opacity:.7">No.${dexNo(sp)}</span> ${SP[sp].name}${hbDot(sp)}`, sub: `전국 ${hbId(sp)}번 · ` + (S.caught[sp] ? '잡은 포켓몬' : S.seen[sp] ? '만난 포켓몬' : '아직 못 만남'), start: i, foot: 'A: 이어서 보기 · B: 돌아가기',
       rows: (m ? [hbMapRow(M)] : []).concat(W.map(w => hbRow(`${w.go ? hbPic(w.go) : ''}<span class="grow">${w.t}<br><span class="sm">${w.d}</span></span>${w.go || w.map ? '<span class="sm">▶</span>' : ''}`))) });
     if (i < 0) return;
     if (m && !i) { await hbOpenMap(SP[sp].name, M); continue; }
@@ -11339,9 +11339,9 @@ async function hbPlaceList(ids = hbPlaces(), title = '장소별로 보기') {
 const hbCho = s => [...s].map(c => { const n = c.charCodeAt(0) - 0xac00; return n >= 0 && n < 11172 ? 'ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ'[Math.floor(n / 588)] : c; }).join('');
 function hbFind(q) {
   q = q.normalize('NFC').replace(/\s/g, ''); if (!q) return { mons: [], maps: [] };
-  const num = /^(?:no\.?)?(\d{1,3})번?$/i.exec(q), nth = num && DEX_ORDER[+num[1] - 1]; // 도감 번호: 25, 025, No.25, 25번
+  const num = /^(?:no\.?)?(\d{1,3})번?$/i.exec(q), nth = num ? [DEX_ORDER[+num[1] - 1], DEX_ORDER.find(sp => hbId(sp) === +num[1])].filter(Boolean) : []; // 우리 도감 번호와 원작의 전국 번호: 25, 025, No.25, 25번
   const cho = /^[ㄱ-ㅎ]+$/.test(q), key = n => { n = n.replace(/\s/g, ''); return cho ? hbCho(n) : n; }, hit = n => key(n).includes(q), first = (a, b) => key(b).startsWith(q) - key(a).startsWith(q);
-  return { mons: DEX_ORDER.filter(sp => sp === nth || hit(SP[sp].name)).sort((a, b) => first(SP[a].name, SP[b].name)), maps: hbPlaces().filter(id => nth ? new RegExp('(^|\\D)' + +num[1] + '(번|·)').test(MAPS[id].name) : hit(hbMap(id))) };
+  return { mons: [...new Set(nth.concat(DEX_ORDER.filter(sp => hit(SP[sp].name))))].sort((a, b) => first(SP[a].name, SP[b].name)), maps: hbPlaces().filter(id => nth.length ? new RegExp('(^|\\D)' + +num[1] + '(번|·)').test(MAPS[id].name) : hit(hbMap(id))) };
 }
 function hbInput(now) {
   return new Promise(res => {
@@ -11364,7 +11364,7 @@ async function hbSearch() {
     let i = 0;
     while (true) {
       i = await chooseList({ title: '찾은 결과', sub: `${n}개`, start: i, foot: 'A: 자세히 보기 · B: 다시 찾기',
-        rows: mons.map(sp => `${hbPic(sp)}<span class="grow"><span class="sm">No.${dexNo(sp)}</span> ${SP[sp].name}${hbDot(sp)}</span>${typeTags(sp)}`).concat(maps.map(id => `<span class="grow">${hbMap(id)}</span><span class="sm">장소</span>`)).map(hbRow) });
+        rows: mons.map(sp => `${hbPic(sp)}<span class="grow">${SP[sp].name}${hbDot(sp)}<br><span class="sm">No.${dexNo(sp)} · 전국 ${hbId(sp)}번</span></span>${typeTags(sp)}`).concat(maps.map(id => `<span class="grow">${hbMap(id)}</span><span class="sm">장소</span>`)).map(hbRow) });
       if (i < 0) break;
       await (i < mons.length ? hbShow(mons[i]) : hbPlace(maps[i - mons.length]));
     }
