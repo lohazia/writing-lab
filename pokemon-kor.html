@@ -276,6 +276,7 @@ button:focus-visible{outline:3px solid #6ab0ff;outline-offset:2px}
 .wm-h b,.wm-h span{white-space:nowrap}.wm-h span{font-size:2.5cqw}
 .tc-bt h4{display:flex;justify-content:space-between;align-items:center}
 .tc-k{display:inline-flex;align-items:center;gap:.5cqw}.tc-k img{width:3.4cqw;height:3.4cqw}.tc-k i{width:2.8cqw;height:2.8cqw;border:.3cqw dashed #b8b4a8;border-radius:50%}
+.wm-spot{position:absolute;transform:translate(-50%,-50%);box-sizing:border-box;border:.5cqw solid #ffd21e;background:rgba(255,210,30,.38);border-radius:.8cqw;animation:wmspot 1s steps(2,jump-none) infinite;pointer-events:none;z-index:2}.wm-spot.dot{width:2.4cqw;height:2.4cqw;border-radius:50%;background:#ffd21e;border-color:#fff}@keyframes wmspot{0%{opacity:1}100%{opacity:.55}}.wm-lb.wm-spl{color:#3a2a00;background:#ffd21e;font-size:2.1cqw;z-index:4}
 .wm-lb.soon{color:#a9b6d4;background:rgba(16,24,44,.6);font-weight:400}
 
 /* 미술 문제의 색 견본: 답을 고르기 전에는 색 이름을 숨긴다 */
@@ -11257,6 +11258,34 @@ const HB_FIX = {
   128: '소용돌이섬 깊은 곳 · Lv.50', 143: '11번 도로 · Lv.52 · 새벽피리로 깨우기', 185: '35번 도로의 수상한 나무 · Lv.20',
 };
 const hbSecret = sp => !!HB_LEG[hbId(sp)] && !S.seen[sp] && !S.caught[sp];
+// ----- 지도에 표시 -----
+// 장소의 지도 위치. 탑·동굴처럼 안에 있는 곳은 밖에서 들어가는 입구를 찾는다
+function hbSpot(id) {
+  if (WORLD[id]) { const W = WORLD[id]; return { region: regionOf(id), name: MAPS[id].name, x: W.x + W.w / 2, y: W.y + W.h / 2, w: W.w, h: W.h }; }
+  const q = [id], seen = new Set(q);
+  while (q.length) {
+    const to = q.shift();
+    for (const [k, m] of Object.entries(MAPS)) for (const [ch, w] of Object.entries(m.warps || {})) {
+      if (w.to !== to || seen.has(k)) continue; seen.add(k);
+      if (!WORLD[k]) { q.push(k); continue; }
+      for (let y = 0; y < m.h; y++) for (let x = 0; x < m.w; x++) if (m.g[y][x] === ch) return { region: regionOf(k), name: MAPS[id].name, x: WORLD[k].x + x + .5, y: WORLD[k].y + y + .5 };
+    }
+  }
+  return null;
+}
+const HB_FIXMAP = { 152: 'lab', 155: 'lab', 158: 'lab', 1: 'kpallLab', 4: 'kpallLab', 7: 'kpallLab', 130: 'lake', 131: 'cave1', 143: 'kroute11', 185: 'route5' };
+function hbSpots(ids) {
+  const out = [];
+  for (const id of new Set(ids)) { const q = hbSpot(id); if (!q) continue; const same = out.find(o => o.region === q.region && o.x === q.x && o.y === q.y); if (!same) out.push(q); else if (same.name !== q.name) { let n = 0; while (n < same.name.length && same.name[n] === q.name[n]) n++; same.name = same.name.slice(0, n).trim() || same.name; } } // 한 탑의 여러 층은 하나로
+  return out;
+}
+function hbMapsOf(sp) {
+  const ids = (hbAll().by[sp] || []).map(h => h.id), id = hbId(sp); if (HB_FIXMAP[id]) ids.push(HB_FIXMAP[id]);
+  if (!hbSecret(sp)) for (const [k, m] of Object.entries(MAPS)) for (const e of m.ents) if (e.kind === 'legend' && hbId(e.sp) === id) ids.push(k);
+  return hbSpots(ids);
+}
+const hbMapRow = L => hbRow(`<span class="grow"><b>지도에서 보기</b><br><span class="sm">${L.length > 1 ? L.length + '곳이' : '이 자리가'} 노랗게 반짝여요</span></span><span class="sm">▶</span>`);
+function hbOpenMap(title, L) { const o = CUR.world ? CUR.id : S.lastOut && S.lastOut.map, r = o && regionOf(o); return worldMap(L.some(q => q.region === r) ? r : L[0].region, { title, spots: L }); }
 // 한 포켓몬을 얻는 모든 방법: [{ t: 큰 글, d: 작은 글, go: 이어서 볼 포켓몬, map: 이어서 볼 장소 }]
 function hbWays(sp) {
   const id = hbId(sp), out = [], leg = HB_LEG[id];
@@ -11274,25 +11303,26 @@ function hbWays(sp) {
 const hbDot = sp => S.caught[sp] ? ' <span style="color:#d79a18">●</span>' : '';
 const hbPic = sp => `<img src="${icon(sp)}" alt=""${S.seen[sp] || S.caught[sp] ? '' : ' style="filter:brightness(0) opacity(.55)"'}>`;
 async function hbShow(sp) {
-  let i = 0;
+  let i = 0; const M = S.keys.map ? hbMapsOf(sp) : [], m = M.length ? 1 : 0;
   while (true) {
     const W = hbWays(sp);
-    i = await chooseList({ title: `${SP[sp].name}${hbDot(sp)}`, sub: S.caught[sp] ? '잡은 포켓몬' : S.seen[sp] ? '만난 포켓몬' : '아직 만나지 못했어요', start: i, foot: 'A: 이어서 보기 · B: 돌아가기',
-      rows: W.map(w => hbRow(`${w.go ? hbPic(w.go) : ''}<span class="grow">${w.t}<br><span class="sm">${w.d}</span></span>${w.go || w.map ? '<span class="sm">▶</span>' : ''}`)) });
+    i = await chooseList({ title: `<span style="font-size:.7em;opacity:.7">No.${dexNo(sp)}</span> ${SP[sp].name}${hbDot(sp)}`, sub: S.caught[sp] ? '잡은 포켓몬' : S.seen[sp] ? '만난 포켓몬' : '아직 만나지 못했어요', start: i, foot: 'A: 이어서 보기 · B: 돌아가기',
+      rows: (m ? [hbMapRow(M)] : []).concat(W.map(w => hbRow(`${w.go ? hbPic(w.go) : ''}<span class="grow">${w.t}<br><span class="sm">${w.d}</span></span>${w.go || w.map ? '<span class="sm">▶</span>' : ''}`))) });
     if (i < 0) return;
-    if (W[i].go) await hbShow(W[i].go); else if (W[i].map) await hbPlace(W[i].map);
+    if (m && !i) { await hbOpenMap(SP[sp].name, M); continue; }
+    const w = W[i - m]; if (w.go) await hbShow(w.go); else if (w.map) await hbPlace(w.map);
   }
 }
 const hbCount = id => { const L = [...new Set((hbAll().at[id] || []).map(h => h.sp))]; return [L.filter(sp => S.caught[sp]).length, L.length]; };
 async function hbPlace(id) {
-  const L = hbAll().at[id] || []; let i = 0;
+  const L = hbAll().at[id] || [], M = S.keys.map ? hbSpots([id]) : [], m = M.length ? 1 : 0; let i = 0;
   if (!L.length) { toast('이곳에는 야생 포켓몬이 나오지 않아요'); return; }
   while (true) {
     const [c, n] = hbCount(id);
     i = await chooseList({ title: hbMap(id), sub: `${n}종 가운데 ${c}종 잡음`, start: i, foot: '● 잡은 포켓몬 · A: 얻는 방법 모두 보기',
-      rows: L.map(h => hbRow(`${hbPic(h.sp)}<span class="grow">${SP[h.sp].name}${hbDot(h.sp)}<br><span class="sm">${h.how} · ${hbLv(h.lv)} · ${hbOften(h.p)}</span></span>${typeTags(h.sp)}`)) });
+      rows: (m ? [hbMapRow(M)] : []).concat(L.map(h => hbRow(`${hbPic(h.sp)}<span class="grow">${SP[h.sp].name}${hbDot(h.sp)}<br><span class="sm">${h.how} · ${hbLv(h.lv)} · ${hbOften(h.p)}</span></span>${typeTags(h.sp)}`))) });
     if (i < 0) return;
-    await hbShow(L[i].sp);
+    if (m && !i) await hbOpenMap(MAPS[id].name, M); else await hbShow(L[i - m].sp);
   }
 }
 const hbPlaces = () => Object.keys(hbAll().at);
@@ -11309,13 +11339,14 @@ async function hbPlaceList(ids = hbPlaces(), title = '장소별로 보기') {
 const hbCho = s => [...s].map(c => { const n = c.charCodeAt(0) - 0xac00; return n >= 0 && n < 11172 ? 'ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ'[Math.floor(n / 588)] : c; }).join('');
 function hbFind(q) {
   q = q.normalize('NFC').replace(/\s/g, ''); if (!q) return { mons: [], maps: [] };
+  const num = /^(?:no\.?)?(\d{1,3})번?$/i.exec(q), nth = num && DEX_ORDER[+num[1] - 1]; // 도감 번호: 25, 025, No.25, 25번
   const cho = /^[ㄱ-ㅎ]+$/.test(q), key = n => { n = n.replace(/\s/g, ''); return cho ? hbCho(n) : n; }, hit = n => key(n).includes(q), first = (a, b) => key(b).startsWith(q) - key(a).startsWith(q);
-  return { mons: DEX_ORDER.filter(sp => hit(SP[sp].name)).sort((a, b) => first(SP[a].name, SP[b].name)), maps: hbPlaces().filter(id => hit(hbMap(id))) };
+  return { mons: DEX_ORDER.filter(sp => sp === nth || hit(SP[sp].name)).sort((a, b) => first(SP[a].name, SP[b].name)), maps: hbPlaces().filter(id => nth ? new RegExp('(^|\\D)' + +num[1] + '(번|·)').test(MAPS[id].name) : hit(hbMap(id))) };
 }
 function hbInput(now) {
   return new Promise(res => {
     const el = document.createElement('div'); el.id = 'nameIn'; el.className = 'box';
-    el.innerHTML = '<label for="pname">누구를 찾고 있니?</label><input id="pname" maxlength="12" placeholder="예: 피카츄, ㅍㅋㅊ, 30번 도로" autocomplete="off"><div style="display:flex;gap:1.6cqw;justify-content:flex-end"><button>돌아가기</button><button>찾기</button></div>';
+    el.innerHTML = '<label for="pname">누구를 찾고 있니?</label><input id="pname" maxlength="12" placeholder="예: 피카츄, ㅍㅋㅊ, 25, 30번 도로" autocomplete="off"><div style="display:flex;gap:1.6cqw;justify-content:flex-end"><button>돌아가기</button><button>찾기</button></div>';
     ui.appendChild(el); const inp = el.querySelector('input'), [no, ok] = el.querySelectorAll('button'); inp.value = now || ''; setTimeout(() => { inp.focus(); inp.select(); }, 50);
     let end = false; const off = pushHandler(a => { if (a === 'b') fin(null); });
     const fin = v => { if (end) return; end = true; off(); el.remove(); SFX.sel(); res(v); };
@@ -11333,7 +11364,7 @@ async function hbSearch() {
     let i = 0;
     while (true) {
       i = await chooseList({ title: '찾은 결과', sub: `${n}개`, start: i, foot: 'A: 자세히 보기 · B: 다시 찾기',
-        rows: mons.map(sp => `${hbPic(sp)}<span class="grow">${SP[sp].name}${hbDot(sp)}</span>${typeTags(sp)}`).concat(maps.map(id => `<span class="grow">${hbMap(id)}</span><span class="sm">장소</span>`)).map(hbRow) });
+        rows: mons.map(sp => `${hbPic(sp)}<span class="grow"><span class="sm">No.${dexNo(sp)}</span> ${SP[sp].name}${hbDot(sp)}</span>${typeTags(sp)}`).concat(maps.map(id => `<span class="grow">${hbMap(id)}</span><span class="sm">장소</span>`)).map(hbRow) });
       if (i < 0) break;
       await (i < mons.length ? hbShow(mons[i]) : hbPlace(maps[i - mons.length]));
     }
@@ -11345,7 +11376,7 @@ dexMenu = async function () {
   while (true) {
     const here = CUR && hbAll().at[CUR.id] ? hbCount(CUR.id) : null, met = sp => S.seen[sp] || S.caught[sp];
     i = await chooseList({ title: '포켓몬 도감', sub: `만남 ${Object.keys(S.seen).length} / ${DEX_ORDER.length} · 잡음 ${Object.keys(S.caught).length}`, start: i, foot: '● 잡은 포켓몬 · A: 설명과 얻는 방법 보기',
-      rows: [`<span class="grow"><b>이름으로 찾기</b><br><span class="sm">어디에서 나오는지, 어떻게 얻는지 알려 줘요</span></span><span class="sm">▶</span>`,
+      rows: [`<span class="grow"><b>이름·번호로 찾기</b><br><span class="sm">어디에서 나오는지, 어떻게 얻는지 알려 줘요</span></span><span class="sm">▶</span>`,
         `<span class="grow"><b>지금 있는 곳의 포켓몬</b><br><span class="sm">${here ? `${CUR.name} · ${here[1]}종 가운데 ${here[0]}종 잡음` : '이곳에는 야생 포켓몬이 나오지 않아요'}</span></span><span class="sm">${here ? '▶' : ''}</span>`,
         `<span class="grow"><b>장소별로 보기</b><br><span class="sm">길, 동굴, 바다마다 나오는 포켓몬</span></span><span class="sm">▶</span>`,
         ...DEX_ORDER.map(sp => met(sp) ? `<img src="${icon(sp)}" alt=""><span class="grow">No.${dexNo(sp)} ${SP[sp].name}${hbDot(sp)}<br><span class="sm">${(SP[sp].dex || [])[0] || ''}</span></span>${typeTags(sp)}` : `<span class="grow sm">No.${dexNo(sp)} ${hbSecret(sp) ? '? ? ?' : SP[sp].name}</span>`)].map(hbRow) });
@@ -11556,11 +11587,12 @@ function fogReach(id) {
     for (let yy = Math.max(0, y - 5); yy <= Math.min(M.h - 1, y + 5); yy++) for (let xx = Math.max(0, x - 7); xx <= Math.min(M.w - 1, x + 7); xx++) rev.add(Math.floor(yy / FOGC) * cw + Math.floor(xx / FOGC));
   return FOG_REACH[id] = rev;
 }
-function worldMap(region) {
+function worldMap(region, find) { // find: 도감에서 찾은 곳 { title, spots }(habitat.js)
   return new Promise(res => {
     const hereAll = CUR.world ? { map: CUR.id, x: P.x, y: P.y } : S.lastOut;
     region = region || (hereAll ? regionOf(hereAll.map) : 'johto');
-    const kanto = region === 'kanto', canSwitch = !!S.flags.kantoIn;
+    const spots = find ? find.spots.filter(q => q.region === region) : [];
+    const kanto = region === 'kanto', canSwitch = !!S.flags.kantoIn || !!(find && find.spots.length > spots.length);
     const ids = Object.keys(WORLD).filter(id => regionOf(id) === region), glades = hiddenGlades().filter(q => regionOf(q.id) === region);
     let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; for (const id of ids) { const W2 = WORLD[id]; x0 = Math.min(x0, W2.x); y0 = Math.min(y0, W2.y); x1 = Math.max(x1, W2.x + W2.w); y1 = Math.max(y1, W2.y + W2.h); }
     if (kanto) for (const n in KANTO_POS) { const [x, y] = kantoXY(n); x0 = Math.min(x0, x - 13); y0 = Math.min(y0, y - 34); x1 = Math.max(x1, x + 13); y1 = Math.max(y1, y + 11); }
@@ -11579,6 +11611,10 @@ function worldMap(region) {
       g.fillStyle = '#34496e';
       for (const [a, b] of KANTO_ROADS) { const [ax, ay] = kantoXY(a), [bx, by] = kantoXY(b); g.fillRect(TX(Math.min(ax, bx)) - 2, TY(ay) - 2, Math.abs(bx - ax) * sc + 4, 4); g.fillRect(TX(bx) - 2, TY(Math.min(ay, by)) - 2, 4, Math.abs(by - ay) * sc + 4); }
       for (const n in KANTO_POS) if (!KANTO_DONE[n]) { const [x, y] = kantoXY(n); g.fillStyle = '#4a628e'; g.fillRect(TX(x - 9), TY(y - 7), 18 * sc, 14 * sc); g.fillStyle = '#2c3f62'; g.fillRect(TX(x - 9) + 2, TY(y - 7) + 2, 18 * sc - 4, 14 * sc - 4); }
+    }
+    if (find) { // 찾는 지도: 안 가 본 곳도 흐린 밑그림으로 보여 주어 어느 쪽인지 알 수 있게 한다
+      g.fillStyle = '#3d5580'; for (const P2 of WPATHS) if (regionOf(P2.a) === region) for (const [qx, qy] of P2.cells) g.fillRect(TX(qx), TY(qy), sc, sc);
+      for (const id of ids) if (!visited(id)) { const W2 = WORLD[id], M = MAPS[id], town = !M.wild && !M.cave; g.fillStyle = town ? '#5a739f' : '#34496e'; g.fillRect(TX(W2.x), TY(W2.y), W2.w * sc, W2.h * sc); }
     }
     // 길 먼저 (지역 그림이 길 끝을 덮도록)
     for (const P2 of WPATHS) {
@@ -11599,26 +11635,28 @@ function worldMap(region) {
     }
     const here = hereAll && regionOf(hereAll.map) === region ? hereAll : null;
     const labels = [];
+    if (find) for (const id of ids) if (!visited(id) && !MAPS[id].wild && !MAPS[id].cave) { const W2 = WORLD[id]; labels.push({ name: MAPS[id].name, x: TX(W2.x + W2.w / 2), y: TY(W2.y + W2.h / 2), town: true, soon: true }); }
     for (const id of ids) { if (!visited(id)) continue; const M = MAPS[id], W2 = WORLD[id]; const town = !M.wild && !M.cave; labels.push({ name: M.name, x: TX(W2.x + M.w / 2), y: town ? TY(W2.y) : TY(W2.y + M.h / 2), top: town, town, here: here && here.map === id }); }
     for (const P2 of WPATHS) if (P2.cave && regionOf(P2.a) === region && (seenAt(P2.a, ...P2.ea) || seenAt(P2.b, ...P2.eb))) { const c = P2.cells[Math.floor(P2.cells.length / 2)]; labels.push({ name: P2.name, x: TX(c[0]), y: TY(c[1]), town: false }); }
     if (kanto) for (const n in KANTO_POS) if (!KANTO_DONE[n]) { const [x, y] = kantoXY(n); labels.push({ name: n, x: TX(x), y: TY(y), town: true, soon: true }); }
 
     const el = document.createElement('div'); el.className = 'worldmap';
-    el.innerHTML = `<div class="wm-h"><b>${canSwitch ? (kanto ? '관동 지도' : '성도 지도') : '모험 지도'}</b><span>${here ? '<em>' + MAPS[here.map].name + '</em> · ' : ''}탐험 ${seenTiles >= allTiles ? 100 : Math.min(99, Math.round(seenTiles / allTiles * 100))}%${glades.length ? ` · 숨은 빈터 ${glades.filter(gladeFound).length}/${glades.length}` : ''}</span></div>
+    el.innerHTML = `<div class="wm-h"><b>${find ? find.title : canSwitch ? (kanto ? '관동 지도' : '성도 지도') : '모험 지도'}</b><span>${find ? `${kanto ? '관동' : '성도'} 지도 · ${spots.length}곳${find.spots.length > spots.length ? ` (${kanto ? '성도' : '관동'}에 ${find.spots.length - spots.length}곳 더)` : ''}` : (here ? '<em>' + MAPS[here.map].name + '</em> · ' : '') + `탐험 ${seenTiles >= allTiles ? 100 : Math.min(99, Math.round(seenTiles / allTiles * 100))}%${glades.length ? ` · 숨은 빈터 ${glades.filter(gladeFound).length}/${glades.length}` : ''}`}</span></div>
       <div class="wm-box"><div class="wm-in"></div><div class="wm-zoom"><button data-z="in" title="확대">＋</button><button data-z="out" title="축소">－</button><button data-z="fit" class="wide">전체</button><button data-z="me" class="wide">나</button>${canSwitch ? `<button data-z="reg" class="wide" title="다른 지방 지도 보기">${kanto ? '성도' : '관동'}</button>` : ''}</div></div>
-      <div class="wm-f">방향키·끌기: 이동 · ＋/－·휠: 확대/축소 · A/B: 닫기 · ${kanto ? '흐린 곳: 아직 길이 열리지 않은 마을' : '빈 곳: 안 가 본 곳·숨은 빈터'}${canSwitch ? ' · R: 지방 바꾸기' : ''}</div>`;
+      <div class="wm-f">${find ? '' : '방향키·끌기: 이동 · '}＋/－·휠: 확대/축소 · A/B: 닫기 · ${find ? '노란 곳: 만날 수 있는 곳 · 흐린 곳: 안 가 본 곳' : kanto ? '흐린 곳: 아직 길이 열리지 않은 마을' : '빈 곳: 안 가 본 곳·숨은 빈터'}${canSwitch ? ' · R: 지방 바꾸기' : ''}</div>`;
     const outer = el.querySelector('.wm-box'), box = el.querySelector('.wm-in');
     box.appendChild(cv);
     const lbEls = labels.map(L2 => { const t = document.createElement('span'); t.className = 'wm-lb' + (L2.town ? ' town' : '') + (L2.soon ? ' soon' : '') + (L2.here ? ' here' : '') + (L2.top ? ' top' : ''); t.textContent = L2.name; box.appendChild(t); return t; });
     let marker = null; if (here) { marker = document.createElement('i'); marker.className = 'wm-me'; marker.innerHTML = '<b>나</b>'; box.appendChild(marker); }
-    const goal = guideMark(region); let goalEl = null; if (goal) { goalEl = document.createElement('i'); goalEl.className = 'wm-me wm-goal'; goalEl.innerHTML = `<b>목표: ${goal.name}</b>`; box.appendChild(goalEl); }
+    const spotEls = spots.map(q => { const a = document.createElement('i'), t = document.createElement('span'); a.className = 'wm-spot' + (q.w ? '' : ' dot'); t.className = 'wm-lb wm-spl'; t.textContent = q.name; box.append(a, t); return [a, t]; });
+    const goal = find ? null : guideMark(region); let goalEl = null; if (goal) { goalEl = document.createElement('i'); goalEl.className = 'wm-me wm-goal'; goalEl.innerHTML = `<b>목표: ${goal.name}</b>`; box.appendChild(goalEl); }
     ui.appendChild(el);
     const vw = () => outer.clientWidth, vh = () => outer.clientHeight;
     const fitZ = () => Math.min(vw() / cv.width, vh() / cv.height);
     const LEVELS = [1, 1.5, 2.2, 3.2, 4.6, 6.5];
     let z = 2.2, cx = cv.width / 2, cy = cv.height / 2; // cx, cy: 화면 가운데에 오는 지도 좌표
     if (here) { const W2 = WORLD[here.map]; cx = TX(W2.x + here.x); cy = TY(W2.y + here.y); }
-    if (kanto || !here || goal) z = 0; // 처음에는 지방 전체를 보여 준다
+    if (kanto || !here || goal || find) z = 0; // 처음에는 지방 전체를 보여 준다
     function apply() {
       const fz = fitZ(); z = clamp(z, fz, 7);
       const w = cv.width * z, h = cv.height * z;
@@ -11631,6 +11669,7 @@ function worldMap(region) {
       // 이름표가 겹치면 덜 중요한 것을 숨긴다 (현재 위치 > 마을 > 도로)
       const order = labels.map((L2, i) => i).sort((a, b) => (labels[b].here ? 2 : labels[b].town ? 1 : 0) - (labels[a].here ? 2 : labels[a].town ? 1 : 0));
       const placed = [];
+      spots.forEach((q, i) => { const [a, t] = spotEls[i], X = TX(q.x) * z, Y = TY(q.y) * z; a.style.left = X + 'px'; a.style.top = Y + 'px'; if (q.w) { a.style.width = q.w * sc * z + 'px'; a.style.height = q.h * sc * z + 'px'; } t.style.display = ''; t.style.left = X + 'px'; let ok = false; for (const dy of [q.w ? 0 : 14, -16, 18, -32, 34]) { t.style.top = Y + dy + 'px'; const p0 = t.getBoundingClientRect(); if (!placed.some(o => p0.left < o.right + 1 && p0.right > o.left - 1 && p0.top < o.bottom && p0.bottom > o.top)) { placed.push(p0); ok = true; break; } } if (!ok) t.style.display = 'none'; });
       for (const i of order) { const t = lbEls[i]; if (t.style.display === 'none') continue; const r = t.getBoundingClientRect(); if (placed.some(q => r.left < q.right + 2 && r.right > q.left - 2 && r.top < q.bottom + 1 && r.bottom > q.top - 1)) t.style.display = 'none'; else placed.push(r); }
       if (goalEl) { goalEl.style.left = (TX(goal.x) * z) + 'px'; goalEl.style.top = (TY(goal.y) * z) + 'px'; }
       if (marker) { const W2 = WORLD[here.map]; marker.style.left = (TX(W2.x + here.x + .5) * z) + 'px'; marker.style.top = (TY(W2.y + here.y + .5) * z) + 'px'; }
@@ -11651,7 +11690,7 @@ function worldMap(region) {
       else if (k === 'me' && here) { const W2 = WORLD[here.map]; cx = TX(W2.x + here.x); cy = TY(W2.y + here.y); if (z < 3.2) z = 3.2; apply(); SFX.mv(); }
     });
     outer.addEventListener('wheel', e => { e.preventDefault(); const r = outer.getBoundingClientRect(); zoomBy(e.deltaY < 0 ? 1 : -1, e.clientX - r.left, e.clientY - r.top); }, { passive: false });
-    const swap = () => { off(); document.removeEventListener('keydown', kd, true); el.remove(); SFX.sel(); worldMap(kanto ? 'johto' : 'kanto').then(res); };
+    const swap = () => { off(); document.removeEventListener('keydown', kd, true); el.remove(); SFX.sel(); worldMap(kanto ? 'johto' : 'kanto', find).then(res); };
     let drag = null;
     outer.addEventListener('pointerdown', e => { if (e.target.closest('.wm-zoom')) return; drag = { x: e.clientX, y: e.clientY, cx, cy }; outer.setPointerCapture(e.pointerId); outer.classList.add('drag'); });
     outer.addEventListener('pointermove', e => { if (!drag) return; cx = drag.cx - (e.clientX - drag.x) / z; cy = drag.cy - (e.clientY - drag.y) / z; apply(); });
