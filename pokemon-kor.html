@@ -10688,13 +10688,13 @@ GEN[37].push(TQ("소비자들이 안 쓴 빨대를 편지와 함께 기업에 �
 // 기술은 배운 단원만 연다. 진도를 나가면 여기에 단원 번호를 더하고 python3 build_tech.py 를 다시 돌린다 (22 기술과 발명, 23 재료와 제품, 24 에너지와 수송, 25 건설, 26 정보 통신·로봇, 27 생명·융합)
 const TECH_OPEN = [24], TECH_ALL = [22, 23, 24, 25, 26, 27];
 const SUBJECTS = [
-  { id: 'kor', name: '국어', units: [1, 2, 3, 4, 5, 6], keys: UORDER.slice(), w: '문제', sec: 8, link: 10, reward: { id: 251, lv: 60, say: '배움이 가득 찬 사람 곁에는 시간을 건너온 포켓몬이\n찾아온다는 전설이 있단다. 저기를 보렴!' } },
-  { id: 'eng', name: '영어', units: [13, 14, 15, 16, 17, 18, 19, 20, 21], keys: [13, 14, 15, 16, 17, 18, 19, 20, 21], w: '문제', sec: 8, link: 10, reward: { id: 230, lv: 60, say: '먼바다 깊은 곳에서 온 세계의 소용돌이를 일으킨다는\n포켓몬이 네 영어 실력에 답하러 바다를 건너왔단다!' } },
-  { id: 'math', name: '수학', units: [7, 8, 9, 10, 11, 12], keys: [7, '8a', '8b', 9, 10, '11a', '11b', 12], w: '유형', sec: 15, link: 20, reward: { id: 248, lv: 60, say: '산의 모습까지 바꿀 만큼 힘이 세다는 포켓몬이\n어려운 풀이의 정상에 오른 너를 찾아왔단다!' } },
-  { id: 'tech', name: '기술', units: TECH_OPEN, keys: TECH_OPEN, locked: TECH_ALL.filter(u => !TECH_OPEN.includes(u)), w: '문제', sec: 8, link: 10, reward: { id: 243, lv: 60, say: '번개와 함께 떨어졌다는 전설의 포켓몬이\n에너지를 잘 아는 너를 찾아 달려왔단다!' } },
-  { id: 'sci', name: '과학', units: [28, 29, 30, 31], keys: [28, 29, 30, 31], w: '문제', sec: 8, link: 10, reward: { id: 244, lv: 60, say: '화산이 터질 때 태어난다는 전설의 포켓몬이\n네 과학 실력을 보러 달려왔단다!' } },
-  { id: 'art', name: '미술', units: [32, 33], keys: [32, 33], w: '문제', sec: 8, link: 10, reward: { id: 94, lv: 60, say: '빛과 그림자 사이에 숨어 지내는 포켓몬이\n밝고 어두움을 잘 아는 네 눈에 딱 걸렸단다!' } },
-  { id: 'mor', name: '도덕', units: [34, 35, 36, 37], keys: [34, 35, 36, 37], w: '문제', sec: 8, link: 10, reward: { id: 245, lv: 60, say: '흐린 물도 맑게 바꾼다는 전설의 포켓몬이\n네 맑고 바른 마음을 알아보고 달려왔단다!' } },
+  { id: 'kor', name: '국어', units: [1, 2, 3, 4, 5, 6], keys: UORDER.slice(), w: '문제', sec: 8, link: 10, reward: { id: 251, say: '배움이 가득 찬 사람 곁에는 시간을 건너온 포켓몬이\n찾아온다는 전설이 있단다. 저기를 보렴!' } },
+  { id: 'eng', name: '영어', units: [13, 14, 15, 16, 17, 18, 19, 20, 21], keys: [13, 14, 15, 16, 17, 18, 19, 20, 21], w: '문제', sec: 8, link: 10, reward: { id: 230, say: '먼바다 깊은 곳에서 온 세계의 소용돌이를 일으킨다는\n포켓몬이 네 영어 실력에 답하러 바다를 건너왔단다!' } },
+  { id: 'math', name: '수학', units: [7, 8, 9, 10, 11, 12], keys: [7, '8a', '8b', 9, 10, '11a', '11b', 12], w: '유형', sec: 15, link: 20, reward: { id: 248, say: '산의 모습까지 바꿀 만큼 힘이 세다는 포켓몬이\n어려운 풀이의 정상에 오른 너를 찾아왔단다!' } },
+  { id: 'tech', name: '기술', units: TECH_OPEN, keys: TECH_OPEN, locked: TECH_ALL.filter(u => !TECH_OPEN.includes(u)), w: '문제', sec: 8, link: 10, reward: { id: 243, say: '번개와 함께 떨어졌다는 전설의 포켓몬이\n에너지를 잘 아는 너를 찾아 달려왔단다!' } },
+  { id: 'sci', name: '과학', units: [28, 29, 30, 31], keys: [28, 29, 30, 31], w: '문제', sec: 8, link: 10, reward: { id: 244, say: '화산이 터질 때 태어난다는 전설의 포켓몬이\n네 과학 실력을 보러 달려왔단다!' } },
+  { id: 'art', name: '미술', units: [32, 33], keys: [32, 33], w: '문제', sec: 8, link: 10, reward: { id: 94, say: '빛과 그림자 사이에 숨어 지내는 포켓몬이\n밝고 어두움을 잘 아는 네 눈에 딱 걸렸단다!' } },
+  { id: 'mor', name: '도덕', units: [34, 35, 36, 37], keys: [34, 35, 36, 37], w: '문제', sec: 8, link: 10, reward: { id: 245, say: '흐린 물도 맑게 바꾼다는 전설의 포켓몬이\n네 맑고 바른 마음을 알아보고 달려왔단다!' } },
 ];
 { // 수학의 소단원과 과목별 단원 이름표
   const up = (k, u, old) => { SUBS[k] = [u, MATH_SUBS[old]]; };
@@ -10749,6 +10749,7 @@ function qPick(sub) {
 const MYTH = [151, 251]; // 보상으로만 얻는 포켓몬
 const MEW_GOAL = 200; // 뮤를 받는 데 필요한 도감 종 수 (혼자 모을 수 있는 최대 229종, 교환까지 249종)
 const dexGoal = () => { const L = DEX_ORDER.filter(sp => !MYTH.some(n => g2sp(n) === sp)); return [L.filter(sp => S.caught[sp]).length, MEW_GOAL]; };
+const rewardLv = () => Math.max(5, ...S.party.map(m => m.lvl || 0)); // 공박사의 보상은 데리고 다니는 포켓몬 가운데 가장 높은 레벨에 맞춘다
 async function giveMyth(id, lv, flag, shiny) {
   const sp = g2sp(id), m = mkMon(sp, lv, true), box = S.party.length >= 6; if (shiny) m.shiny = 1; movesOf(m); (box ? S.box : S.party).push(m);
   const first = !S.caught[sp]; S.caught[sp] = 1; S.seen[sp] = 1; S.flags[flag] = 1; SFX.badge(); save();
@@ -10759,9 +10760,9 @@ const profTalk = H.prof;
 H.prof = async e => {
   if (S.party.length) {
     for (const sub of SUBJECTS) { const [n, all] = qCount(sub.id), fl = legFlag(sub.id); if (sub.reward && all && n >= all && !S.flags[fl]) {
-      await sayAll([`공박사: 이럴 수가! ${sub.name} ${sub.w === '유형' ? `${all}개 유형을` : `문제 ${all}개를`} 하나도 빠짐없이 맞혔구나!`, '공박사: ' + sub.reward.say]); return giveMyth(sub.reward.id, sub.reward.lv, fl, sub.reward.shiny); } }
+      await sayAll([`공박사: 이럴 수가! ${sub.name} ${sub.w === '유형' ? `${all}개 유형을` : `문제 ${all}개를`} 하나도 빠짐없이 맞혔구나!`, '공박사: ' + sub.reward.say]); return giveMyth(sub.reward.id, rewardLv(), fl, sub.reward.shiny); } }
     const [c, goal] = dexGoal(); if (c >= goal && !S.flags.myth_dex) {
-      await sayAll([`공박사: 도감을 ${c}종이나 채웠다고? 이렇게 부지런한 트레이너는 처음이구나!`, '공박사: 그런데… 아까부터 네 뒤를 졸졸 따라다니는 저 포켓몬은 누구지?']); return giveMyth(151, 50, 'myth_dex'); }
+      await sayAll([`공박사: 도감을 ${c}종이나 채웠다고? 이렇게 부지런한 트레이너는 처음이구나!`, '공박사: 그런데… 아까부터 네 뒤를 졸졸 따라다니는 저 포켓몬은 누구지?']); return giveMyth(151, rewardLv(), 'myth_dex'); }
   }
   return profTalk(e);
 };
@@ -11846,6 +11847,23 @@ function recTick() {
 }
 setInterval(recTick, 1000);
 addEventListener('pagehide', () => { try { if (recOn() && recOk() && CUR && scene !== 'title' && Date.now() - recAt > 60000) { const d = recData(); if (S.rec.id + recKey(d) !== recBody) navigator.sendBeacon(REC_URL, JSON.stringify(d)); } } catch (e) { } });
+// ---------- 새해 인사: 2027년 1월 한 달, 학생마다 한 번. 공박사가 전화하고 메리프 Lv.5를 보낸다 ----------
+// 다음 해에 쓰려면 NY 의 날짜·flag·포켓몬과 아래 말을 바꾼다
+const NY = { from: new Date(2027, 0, 1), to: new Date(2027, 1, 1), flag: 'ny2027', id: 179, lv: 5 };
+let nyS = null, nyT = 0;
+const nyOn = (d = new Date()) => d >= NY.from && d < NY.to;
+function nyTick() {
+  if (!S || scene !== 'world' || !CUR || !S.party.length || S.flags[NY.flag] || !nyOn()) return;
+  if (nyS !== S) { nyS = S; nyT = Date.now(); }
+  if (busy || P.moving || CUR.id === 'lab' || Date.now() - nyT < 3500) return; // 첫 포켓몬을 받고 연구소를 나온 뒤
+  if (recOn() && !recLater && (!S.rec || S.rec.c && !S.rec.v || S.rec.skip && S.rec.w !== 2)) return; // 이름 확인 전화가 먼저
+  run(nyCall);
+}
+async function nyCall() {
+  await sayAll(['♪ 띠리리리~ (전화가 왔다!)', '공박사: 새해 복 많이 받으렴. 올해도 건강하게 지내거라.', `공박사: 2027년은 양의 해란다.\n양을 닮은 포켓몬 ${jo(SP[g2sp(NY.id)].name, '을를')} 선물로 보내마.`]);
+  await giveMyth(NY.id, NY.lv, NY.flag); hideTb();
+}
+setInterval(nyTick, 1000);
 // ================== 트레이너 이름: 게임을 시작할 때마다(저장마다) 섞어서 나누어 준다 ==================
 // 이름 모음은 build_mates.py 로 만든다. 악역, 수도승·할아버지처럼 역할이 정해진 사람, 놀림이 될 수 있는 칭호는 원래 별명을 둔다. 그림·대사·이긴 기록은 바뀌지 않는다
 const MATES = "가림 가빈 가연 가영 가현 강리 강윤 건후 건희 경진 관우 교원 규리 규림 규태 기민 나경 나연 나윤 나율 나은 노영 다교 다빛 다솔 다연 다원 다윤 다은 다인 다진 다현 도겸 도연 도영 도원 도윤 도은 도준 도현 도희 동건 동호 두현 라희 려희 리나 리안 리우 리혜 린아 명은 미나 미소 민경 민교 민서 민석 민설 민솔 민승 민아 민재 민정 민제 민주 민준 민지 민채 민하 보경 보민 비단 새솔 서빈 서연 서영 서우 서원 서윤 서은 서준 서진 서현 서후 서희 석훈 선우 성원 세민 세빈 세연 세인 세주 세희 소민 소연 소영 소윤 소율 소은 송하 수경 수린 수민 수빈 수아 수연 수예 수이 수지 수현 수환 승민 승아 승연 승욱 승은 승찬 승표 승현 승호 시언 시연 시우 시윤 시은 아윤 아율 아인 안민 언준 여원 연서 연아 연우 연제 연진 연후 영아 예나 예담 예리 예린 예빈 예솔 예슬 예원 예은 예준 예지 예진 요운 우솔 우찬 우형 원규 원주 원희 유나 유니 유림 유민 유빈 유정 유지 유진 유하 윤서 윤슬 윤아 윤주 윤채 율하 은비 은서 은설 은채 은호 이안 인규 인서 재서 재영 재은 재희 정연 정원 정인 정하 정현 제인 주원 주하 주헌 주현 준영 지민 지수 지아 지안 지연 지영 지예 지오 지우 지원 지윤 지인 지후 진서 진우 채빈 채연 채영 채원 채은 채이 채인 채현 초원 태규 태영 하경 하랑 하린 하연 하영 하온 하율 해영 해인 현서 현아 현윤 현준 현진 혜린 혜서 혜원 효경 효린 효서 효주 흠재 희서 희원 희정 희찬".split(' ');
