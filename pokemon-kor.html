@@ -10749,7 +10749,7 @@ function qPick(sub) {
 const MYTH = [151, 251]; // 보상으로만 얻는 포켓몬
 const MEW_GOAL = 200; // 뮤를 받는 데 필요한 도감 종 수 (혼자 모을 수 있는 최대 229종, 교환까지 249종)
 const dexGoal = () => { const L = DEX_ORDER.filter(sp => !MYTH.some(n => g2sp(n) === sp)); return [L.filter(sp => S.caught[sp]).length, MEW_GOAL]; };
-const rewardLv = () => Math.max(5, ...S.party.map(m => m.lvl || 0)); // 공박사의 보상은 데리고 다니는 포켓몬 가운데 가장 높은 레벨에 맞춘다
+const rewardLv = () => Math.max(5, Math.round(Math.max(...S.party.map(m => m.lvl || 0)) * (.8 + Math.random() * .1))); // 공박사의 보상: 데리고 다니는 포켓몬의 최고 레벨보다 10~20% 낮게, 최소 Lv.5
 async function giveMyth(id, lv, flag, shiny) {
   const sp = g2sp(id), m = mkMon(sp, lv, true), box = S.party.length >= 6; if (shiny) m.shiny = 1; movesOf(m); (box ? S.box : S.party).push(m);
   const first = !S.caught[sp]; S.caught[sp] = 1; S.seen[sp] = 1; S.flags[flag] = 1; SFX.badge(); save();
